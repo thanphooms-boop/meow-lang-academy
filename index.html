@@ -617,6 +617,94 @@
       .welcome { max-width: 820px; }
       .welcome h1 { font-size: 32px; }
     }
+
+    /* V6.4 GAME + DESKTOP 2-COLUMN + STAGE BANNERS */
+    .learn-layout { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
+    .side-panel { display: none; flex-direction: column; gap: 12px; position: sticky; top: 72px; }
+    .mobile-xp-strip {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--surface); backdrop-filter: blur(12px);
+      border: 1.5px solid var(--border); border-radius: 15px;
+      padding: 9px 13px; margin-bottom: 12px; font-size: 12px; font-weight: 800;
+    }
+    @media (min-width: 960px) {
+      .main-area, .topbar-inner { max-width: 1080px; }
+      .learn-layout { grid-template-columns: minmax(0, 1.55fr) minmax(290px, 0.9fr); gap: 22px; }
+      .side-panel { display: flex; }
+      .mobile-xp-strip { display: none; }
+    }
+    .side-card {
+      background: var(--surface); backdrop-filter: blur(14px);
+      border: 1.5px solid var(--border); border-radius: 20px;
+      padding: 15px 16px; box-shadow: var(--card-shadow);
+    }
+    .side-title { font-size: 13px; font-weight: 900; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; }
+    .xp-head { display: flex; align-items: center; gap: 10px; }
+    .lv-badge {
+      width: 44px; height: 44px; border-radius: 14px; flex-shrink: 0;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff;
+      display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 14px;
+      box-shadow: 0 6px 16px var(--accent-glow);
+    }
+    .quest-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 12px; font-weight: 700; padding: 7px 0; border-top: 1px dashed var(--border);
+    }
+    .quest-row:first-of-type { border-top: none; padding-top: 2px; }
+    .quest-row.done { color: var(--good); }
+
+    /* Stage Banner Card */
+    .stage-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: linear-gradient(135deg, var(--surface-2), var(--surface));
+      border: 1.5px solid var(--border-strong); border-radius: 16px;
+      padding: 11px 14px; margin: 22px 0 11px;
+    }
+    .stage-banner .st-title { font-size: 13px; font-weight: 900; color: var(--accent); }
+    .stage-banner .st-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .stage-prog { width: 78px; flex-shrink: 0; text-align: right; }
+    .stage-prog .sp-txt { font-size: 11px; font-weight: 900; color: var(--text); margin-bottom: 4px; }
+
+    /* Lesson Thematic Icon Badge */
+    .path-num .p-ico { font-size: 19px; line-height: 1; }
+    .path-num .p-num-sm { font-size: 9.5px; font-weight: 900; opacity: 0.78; margin-top: -1px; }
+    .path-num { flex-direction: column; gap: 0; }
+
+    /* Game Hub Cards */
+    .quota-bar {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 14px;
+    }
+    .quota-pill {
+      background: var(--surface); border: 1.5px solid var(--border); border-radius: 16px;
+      padding: 11px 13px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 12.5px; font-weight: 800;
+    }
+    .game-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+    @media (max-width: 520px) { .game-grid { grid-template-columns: 1fr; } }
+    .game-card {
+      background: var(--surface); backdrop-filter: blur(12px);
+      border: 1.5px solid var(--border); border-radius: 20px; padding: 16px;
+      text-align: left; color: var(--text); box-shadow: var(--btn-shadow);
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .game-card:hover { border-color: var(--border-strong); transform: translateY(-2px); }
+    .game-card.wide { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; }
+    .game-ico {
+      width: 44px; height: 44px; border-radius: 14px; font-size: 22px;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--surface-2); border: 1px solid var(--border);
+    }
+    .game-title { font-size: 15px; font-weight: 900; }
+    .game-desc { font-size: 12px; color: var(--muted); line-height: 1.4; flex: 1; }
+    .game-meta { font-size: 11px; font-weight: 800; color: var(--accent); margin-top: 2px; }
+
+    .listen-big-btn {
+      width: 86px; height: 86px; border-radius: 28px; margin: 6px auto 12px;
+      border: none; background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff;
+      font-size: 36px; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 6px 0 rgba(2, 6, 23, 0.35), 0 12px 26px var(--accent-glow);
+    }
+    .heart-row { font-size: 17px; letter-spacing: 2px; }
   </style>
 </head>
 <body>
@@ -624,12 +712,13 @@
 
   <div class="modal-bg" id="setModal">
     <div class="modal">
-      <div style="font-size:17px;font-weight:900;">⚙️ ตั้งค่า &amp; เครื่องมือ V6.3</div>
+      <div style="font-size:17px;font-weight:900;">⚙️ ตั้งค่า &amp; เครื่องมือ V6.4</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
         <button class="btn-secondary" id="mTheme">☀️ ธีมสว่าง</button>
         <button class="btn-secondary" id="mSpeed">🔊 เสียง 1.0x</button>
         <button class="btn-secondary" id="mReadOpt">🔊 อ่านช้อยส์: เปิด</button>
         <button class="btn-secondary" id="mDailyGoal">🎯 เป้า: 1 บท/วัน</button>
+        <button class="btn-secondary" id="mGameLimit">🎮 ลิมิต 5 รอบ: เปิด</button>
         <button class="btn-secondary" id="mUnlock">🔓 ปลดล็อกทุกบท</button>
         <button class="btn-secondary" id="mAddWord">➕ เพิ่มศัพท์เอง</button>
       </div>
@@ -714,7 +803,14 @@
     }
 
     function blankLangProg() {
-      return { stars: {}, streak: 0, lastDay: '', srs: {}, history: {}, freezes: 2, bestMatch: 0 };
+      return {
+        stars: {}, streak: 0, lastDay: '', srs: {}, history: {}, freezes: 2,
+        bestMatch: 0, bestListen: 0, bestBuild: 0, bestSurvive: 0,
+        xp: 0,
+        playsDay: '', playsLeft: 5,
+        hearts: 3, heartNextAt: 0,
+        qDay: '', qLessons: 0, qGames: 0, qSrs: 0
+      };
     }
     function blankTrack() {
       return { lang: 'en', unlockAll: false, custom: [], langs: { en: blankLangProg(), zh: blankLangProg(), ja: blankLangProg() } };
@@ -729,7 +825,19 @@
         srs: (p.srs && typeof p.srs === 'object') ? p.srs : {},
         history: (p.history && typeof p.history === 'object') ? p.history : {},
         freezes: (typeof p.freezes === 'number') ? p.freezes : 2,
-        bestMatch: Number(p.bestMatch) || 0
+        bestMatch: Number(p.bestMatch) || 0,
+        bestListen: Number(p.bestListen) || 0,
+        bestBuild: Number(p.bestBuild) || 0,
+        bestSurvive: Number(p.bestSurvive) || 0,
+        xp: Number(p.xp) || 0,
+        playsDay: String(p.playsDay || ''),
+        playsLeft: (typeof p.playsLeft === 'number') ? p.playsLeft : 5,
+        hearts: (typeof p.hearts === 'number') ? Math.max(0, Math.min(3, p.hearts)) : 3,
+        heartNextAt: Number(p.heartNextAt) || 0,
+        qDay: String(p.qDay || ''),
+        qLessons: Number(p.qLessons) || 0,
+        qGames: Number(p.qGames) || 0,
+        qSrs: Number(p.qSrs) || 0
       };
     }
     function normTrack(t) {
@@ -763,13 +871,14 @@
           quiet: !!s.quiet,
           readOpt: s.readOpt === false ? false : true,
           dailyGoal: [1, 2, 3].includes(Number(s.dailyGoal)) ? Number(s.dailyGoal) : 1,
+          gameLimit: s.gameLimit === false ? false : true,
           everyday: normTrack(s.everyday),
           account: normTrack(s.account),
         };
       } catch (e) {
         return {
           track: null, light: false, speed: 1.0, quiet: false,
-          readOpt: true, dailyGoal: 1, everyday: blankTrack(), account: blankTrack()
+          readOpt: true, dailyGoal: 1, gameLimit: true, everyday: blankTrack(), account: blankTrack()
         };
       }
     }
@@ -784,7 +893,7 @@
       showOptThQ2: false,
       search: '',
       vocabMode: 'single', // 'single' | 'cmp3' | 'cheat'
-      reviewMode: 'srs',   // 'srs' | 'all' | 'match'
+      reviewMode: 'hub',   // 'hub' | 'srs' | 'all' | 'match' | 'listen' | 'build' | 'survive'
       fcIdx: 0,
       fcFlip: false,
       srsQueue: [],
@@ -820,6 +929,86 @@
         p.lastDay = t;
       }
       save();
+    }
+
+    
+    // --- V6.4 LESSON ICONS, XP/LEVEL, DAILY QUOTA & 15-MIN HEART REGEN ---
+    const HEART_REGEN_MS = 15 * 60 * 1000;
+    const EV_ICONS = ['👋','🐢','⏰','🚻','📶','🌅','👨‍👩‍👧','🌦️','💬','🛒','🍜','☕','🚇','🚕','🏨','✈️','🛂','🧳','🏥','🏪','🎮','📅','📱','💭','🏃','💼','💊','🚨','🏦','🤝','🔗','⚡','🆘','📖','🌟'];
+    const AC_ICONS = ['📑','🧾','📦','🧾','💰','🏛️','💼','📉','👥','🏦','💳','🧮','📊','📈','📚','🔍','⚖️','💻','🗓️','🎯','✉️','📗','💱','📝','🎤','🤝','🛠️','⏰','💡','📞'];
+
+    function lessonIcon(l) {
+      const idx = Math.max(0, (l.num || 1) - 1);
+      const arr = curTrack() === 'account' ? AC_ICONS : EV_ICONS;
+      return arr[idx % arr.length];
+    }
+    function syncDailyState(code) {
+      const p = lp(code);
+      const t = todayStr();
+      if (p.playsDay !== t) { p.playsDay = t; p.playsLeft = 5; }
+      if (p.qDay !== t) { p.qDay = t; p.qLessons = 0; p.qGames = 0; p.qSrs = 0; }
+      // Regenerate hearts (1 heart every 15 minutes)
+      if (p.hearts < 3 && p.heartNextAt > 0) {
+        const now = Date.now();
+        while (p.hearts < 3 && now >= p.heartNextAt) {
+          p.hearts++;
+          p.heartNextAt = p.hearts < 3 ? p.heartNextAt + HEART_REGEN_MS : 0;
+        }
+      }
+      if (p.hearts >= 3) p.heartNextAt = 0;
+      return p;
+    }
+    function heartCountdownStr(code) {
+      const p = syncDailyState(code);
+      if (p.hearts >= 3 || !p.heartNextAt) return 'เต็ม';
+      const sec = Math.max(0, Math.ceil((p.heartNextAt - Date.now()) / 1000));
+      const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+      const ss = String(sec % 60).padStart(2, '0');
+      return `${mm}:${ss}`;
+    }
+    function consumeGamePlay(code) {
+      const p = syncDailyState(code);
+      if (!store.gameLimit) return true;
+      if (p.playsLeft <= 0) {
+        toast('🎮 ใช้ครบ 5 รอบวันนี้แล้ว! สอบผ่านบทใหม่รับ +2 รอบ หรือทบทวน SRS ฟรีครับ');
+        return false;
+      }
+      p.playsLeft--;
+      p.qGames = (p.qGames || 0) + 1;
+      save();
+      return true;
+    }
+    function loseHeart(code) {
+      const p = syncDailyState(code);
+      if (p.hearts > 0) p.hearts--;
+      if (p.hearts < 3 && !p.heartNextAt) p.heartNextAt = Date.now() + HEART_REGEN_MS;
+      save();
+      return p.hearts;
+    }
+    function addXp(amount, code) {
+      const p = syncDailyState(code);
+      p.xp = (p.xp || 0) + amount;
+      save();
+    }
+    function getLevelInfo(xp) {
+      const lv = Math.min(20, Math.floor((xp || 0) / 150) + 1);
+      const into = (xp || 0) % 150;
+      const titlesEv = ['ผู้เริ่มต้น','นักทักทาย','นักเดินทาง','นักชิมต่างแดน','นักสื่อสาร','นักลุยเมืองนอก','นักเล่าเรื่อง','คู่สนทนาคล่อง','จอมศัพท์ประจำวัน','มาสเตอร์ชีวิตจริง'];
+      const titlesAc = ['เด็กฝึกงานบัญชี','ผู้ช่วยเอกสาร','นักตรวจใบเสร็จ','มือภาษี','นักบัญชีต้นทุน','ผู้คุมงบการเงิน','นักวิเคราะห์','ผู้เชี่ยวชาญงบ','นักเจรจาธุรกิจ','CFO มือโปร'];
+      const arr = curTrack() === 'account' ? titlesAc : titlesEv;
+      const title = arr[Math.min(arr.length - 1, Math.floor((lv - 1) / 2))];
+      return { lv, into, need: 150, pct: Math.min(100, Math.round((into / 150) * 100)), title };
+    }
+    // Pull words ONLY from passed + currently unlocked lessons (never locked lessons!)
+    function unlockedWordsPool(code) {
+      const ls = curLessons();
+      const pool = [];
+      ls.forEach((l, i) => {
+        if (isUnlocked(i, code) || (lp(code).stars[l.id] || 0) >= 1) {
+          pool.push(...l.words);
+        }
+      });
+      return pool.length >= 5 ? pool : ls[0].words.slice();
     }
 
     // --- Spaced Repetition (SRS) Helpers ---
@@ -1231,7 +1420,7 @@
       if (!store.track) {
         app.innerHTML = `<div class="welcome anim-in">
           <div class="brand-logo"><img src="./icon-192.png" alt="Meow Lang Academy" /></div>
-          <h1>Meow Lang Academy<span class="v-badge">V6.3</span></h1>
+          <h1>Meow Lang Academy<span class="v-badge">V6.4</span></h1>
           <div class="sub">รวม 2 สายการเรียนไว้ในเว็บเดียว แยกหน้าเรียน ดาว และ SRS ขาดกัน 100% ไม่นับรวมกันครับ</div>
           <div class="profile-grid">
             <button class="profile-card ev" id="pickEv">
@@ -1286,7 +1475,7 @@
           <div class="bottom-inner">
             <button class="nav-btn ${ui.tab === 'learn' ? 'active' : ''}" data-tab="learn"><span class="ni">🗺️</span><span>เรียน</span></button>
             <button class="nav-btn ${ui.tab === 'vocab' ? 'active' : ''}" data-tab="vocab"><span class="ni">📚</span><span>คลังคำ</span></button>
-            <button class="nav-btn ${ui.tab === 'review' ? 'active' : ''}" data-tab="review"><span class="ni">🎴</span><span>ทบทวน</span></button>
+            <button class="nav-btn ${ui.tab === 'review' ? 'active' : ''}" data-tab="review"><span class="ni">🎮</span><span>เกม</span></button>
             <button class="nav-btn ${ui.tab === 'stats' ? 'active' : ''}" data-tab="stats"><span class="ni">📊</span><span>สถิติ</span></button>
           </div>
         </div>
@@ -1314,12 +1503,13 @@
     }
 
     function renderLearnPath(area) {
-      const code = curLang(), p = lp(code), ls = curLessons();
+      const code = curLang(), p = syncDailyState(code), ls = curLessons();
       const passedCount = ls.filter(l => (p.stars[l.id] || 0) >= 1).length;
       const nextIdx = ls.findIndex((l, i) => isUnlocked(i, code) && (p.stars[l.id] || 0) === 0);
       const target = ls[nextIdx >= 0 ? nextIdx : 0];
       const phases = [...new Set(ls.map(l => l.phase))];
       const due = getDueWords(code);
+      const lvInfo = getLevelInfo(p.xp);
 
       const langBar = `<div class="lang-bar">
         ${['en','zh','ja'].map(c => {
@@ -1332,6 +1522,12 @@
         }).join('')}
       </div>`;
 
+      const mobileStrip = `<div class="mobile-xp-strip">
+        <span>🏅 Lv.${lvInfo.lv} (${p.xp} XP)</span>
+        <span>🎮 ${store.gameLimit ? `${p.playsLeft}/5` : '∞'}</span>
+        <span>${'❤️'.repeat(p.hearts)}${'🖤'.repeat(3 - p.hearts)}</span>
+      </div>`;
+
       const srsCard = due.length ? `<div class="srs-banner">
         <div>
           <strong>🔥 ทบทวนตามรอบวันนี้ (${due.length} คำ)</strong>
@@ -1340,23 +1536,35 @@
         <button class="btn-secondary" id="goDueBtn" style="border-color:var(--warn);color:var(--warn);white-space:nowrap;">เริ่ม ▶</button>
       </div>` : '';
 
-      let html = langBar + srsCard + `<div class="hero-next">
+      let leftHtml = langBar + mobileStrip + srsCard + `<div class="hero-next">
         <div>
           <div style="font-size:11.5px;font-weight:800;opacity:0.92;">${langMeta(code).flag} ผ่าน ${passedCount}/${ls.length} บท • ต่อเนื่อง 🔥 ${p.streak || 0} วัน</div>
-          <div style="font-size:17.5px;font-weight:900;margin-top:3px;">บทที่ ${target.num}: ${esc(target.title)}</div>
+          <div style="font-size:17.5px;font-weight:900;margin-top:3px;">${lessonIcon(target)} บทที่ ${target.num}: ${esc(target.title)}</div>
         </div>
         <button class="hn-btn" data-start="${target.id}">เรียนต่อ ▶</button>
       </div>`;
 
       phases.forEach(ph => {
-        html += `<div class="level-head">${esc(ph)}</div><div class="path-list">`;
+        const group = ls.filter(l => l.phase === ph);
+        const phDone = group.filter(l => (p.stars[l.id] || 0) >= 1).length;
+        const phPct = Math.round((phDone / group.length) * 100);
+        leftHtml += `<div class="stage-banner">
+          <div>
+            <div class="st-title">${esc(ph)}</div>
+            <div class="st-sub">${group.length} บท • ${group.length * 15} วลีใช้งานจริง</div>
+          </div>
+          <div class="stage-prog">
+            <div class="sp-txt">${phDone}/${group.length} บท</div>
+            <div class="bar-track" style="height:6px;"><div class="bar-fill" style="width:${phPct}%;"></div></div>
+          </div>
+        </div><div class="path-list">`;
         ls.forEach((l, i) => {
           if (l.phase !== ph) return;
           const unlocked = isUnlocked(i, code);
           const st = p.stars[l.id] || 0;
           const isCur = unlocked && st === 0 && (nextIdx === i);
-          html += `<button class="path-item ${st >= 1 ? 'passed' : (isCur ? 'current' : '')} ${!unlocked ? 'locked' : ''}" data-start="${unlocked ? l.id : ''}" ${!unlocked ? 'data-lock="1"' : ''}>
-            <div class="path-num">${!unlocked ? '🔒' : (st >= 1 ? '✓' : l.num)}</div>
+          leftHtml += `<button class="path-item ${st >= 1 ? 'passed' : (isCur ? 'current' : '')} ${!unlocked ? 'locked' : ''}" data-start="${unlocked ? l.id : ''}" ${!unlocked ? 'data-lock="1"' : ''}>
+            <div class="path-num">${!unlocked ? '🔒' : `<span class="p-ico">${lessonIcon(l)}</span><span class="p-num-sm">${st >= 1 ? '✓' : l.num}</span>`}</div>
             <div class="path-meta">
               <div class="path-title">บทที่ ${l.num}: ${esc(l.title)}</div>
               <div class="path-sub">${l.words.length} วลีจริง • แชท ${l.dialogue.length} บรรทัด • สอบจำลอง 6 ข้อ</div>
@@ -1364,12 +1572,45 @@
             <div class="path-stars">${st >= 1 ? '⭐'.repeat(st) + '☆'.repeat(3 - st) : (unlocked ? '▶' : '')}</div>
           </button>`;
         });
-        html += `</div>`;
+        leftHtml += `</div>`;
       });
-      area.innerHTML = html;
+
+      const q1Done = (p.qLessons || 0) >= 1;
+      const q2Done = (p.qGames || 0) >= 1;
+      const q3Done = (p.qSrs || 0) >= 5;
+      const rightHtml = `
+        <div class="side-card">
+          <div class="xp-head">
+            <div class="lv-badge">Lv.${lvInfo.lv}</div>
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:14.5px;font-weight:900;">${esc(lvInfo.title)}</div>
+              <div style="font-size:11.5px;color:var(--muted);">${p.xp} XP • ขาดอีก ${lvInfo.need - lvInfo.into} XP อัปเลเวล</div>
+            </div>
+          </div>
+          <div class="bar-track" style="margin-top:10px;"><div class="bar-fill" style="width:${lvInfo.pct}%;"></div></div>
+        </div>
+        <div class="side-card">
+          <div class="side-title"><span>🎯 ภารกิจวันนี้</span><span style="color:var(--muted);font-size:11px;">${[q1Done,q2Done,q3Done].filter(Boolean).length}/3</span></div>
+          <div class="quest-row ${q1Done ? 'done' : ''}"><span>${q1Done ? '✅' : '⬜'} สอบผ่าน 1 บทเรียน</span><span>+100 XP</span></div>
+          <div class="quest-row ${q2Done ? 'done' : ''}"><span>${q2Done ? '✅' : '⬜'} เล่นมินิเกม 1 รอบ</span><span>+30 XP</span></div>
+          <div class="quest-row ${q3Done ? 'done' : ''}"><span>${q3Done ? '✅' : '⬜'} ทบทวน SRS 5 คำ (${Math.min(5, p.qSrs||0)}/5)</span><span>+50 XP</span></div>
+        </div>
+        <div class="side-card">
+          <div class="side-title"><span>🎮 โควตาเกม &amp; หัวใจ</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:800;margin-bottom:8px;">
+            <span>โควตาวันนี้: ${store.gameLimit ? `${p.playsLeft}/5 รอบ` : 'ไม่จำกัด'}</span>
+            <span>${'❤️'.repeat(p.hearts)}${'🖤'.repeat(3 - p.hearts)}</span>
+          </div>
+          ${p.hearts < 3 ? `<div style="font-size:11px;color:var(--muted);margin-bottom:8px;">⏳ หัวใจดวงถัดไปรีใน ${heartCountdownStr(code)}</div>` : ''}
+          <button class="btn-primary" id="sideGoGames" style="padding:10px 14px;font-size:13.5px;">🎮 เปิดมินิเกม 4 โหมด →</button>
+        </div>`;
+
+      area.innerHTML = `<div class="learn-layout"><div>${leftHtml}</div><aside class="side-panel">${rightHtml}</aside></div>`;
       area.querySelectorAll('[data-lpick]').forEach(b => b.onclick = () => { trState().lang = b.dataset.lpick; save(); render(); });
       const gdb = document.getElementById('goDueBtn');
       if (gdb) gdb.onclick = () => { ui.tab = 'review'; ui.reviewMode = 'srs'; ui.srsQueue = due.slice(); ui.srsIdx = 0; ui.fcFlip = false; render(); };
+      const sgg = document.getElementById('sideGoGames');
+      if (sgg) sgg.onclick = () => { ui.tab = 'review'; ui.reviewMode = 'hub'; render(); };
       area.querySelectorAll('[data-start]').forEach(b => b.onclick = () => {
         if (b.dataset.lock) return toast(`🔒 สอบผ่านบทก่อนหน้า (${langMeta(code).name}) ≥ 80% เพื่อปลดล็อกครับ`);
         ui.lessonId = b.dataset.start; ui.wordIdx = 0; ui.screen = 'vocab_step'; render();
@@ -1466,7 +1707,17 @@
         const stars = pct >= 95 ? 3 : (pct >= 80 ? 2 : 0);
         const p = lp(lang);
         if (passed && stars > (p.stars[lesson.id] || 0)) p.stars[lesson.id] = stars;
-        if (passed) { touchActivity(lang, 1); sfx('win'); launchConfetti(); }
+        if (passed) {
+          const pp = syncDailyState(lang);
+          const isNewPass = !(p.stars[lesson.id] >= 1);
+          pp.qLessons = (pp.qLessons || 0) + 1;
+          addXp(isNewPass ? 100 : 40, lang);
+          if (isNewPass && store.gameLimit) {
+            pp.playsLeft = Math.min(10, (pp.playsLeft || 0) + 2);
+            toast('🎁 สอบผ่านบทใหม่! +100 XP และเติมโควตาเกม +2 รอบ');
+          }
+          touchActivity(lang, 1); sfx('win'); launchConfetti();
+        }
         save();
         app.innerHTML = `<div class="focus-wrap">
           <div class="focus-body">
@@ -1794,49 +2045,121 @@
       area.querySelectorAll('[data-vshow]').forEach(b => b.onclick = () => openShowCard(decodeURIComponent(b.dataset.vshow), decodeURIComponent(b.dataset.vread), decodeURIComponent(b.dataset.vt), lang));
     }
 
-    // --- REVIEW HUB: SRS / ALL FLASHCARDS / 60s MATCH MADNESS ---
+    // --- V6.4 GAME & REVIEW HUB (Hub + 4 Mini-Games + Unlimited SRS/3D Flashcards!) ---
     let matchInterval = null;
     function stopMatchTimer() { if (matchInterval) { clearInterval(matchInterval); matchInterval = null; } }
 
-    function renderReviewHub(area) {
-      const modeTabs = `<div class="pill-tabs">
-        <button class="pill-tab ${ui.reviewMode === 'srs' ? 'active' : ''}" data-rm="srs">🔥 ตามรอบ SRS</button>
-        <button class="pill-tab ${ui.reviewMode === 'all' ? 'active' : ''}" data-rm="all">🗂️ ทั้งหมด</button>
-        <button class="pill-tab ${ui.reviewMode === 'match' ? 'active' : ''}" data-rm="match">⚡ จับคู่ 60 วิ</button>
+    function quotaHeaderHtml(code) {
+      const p = syncDailyState(code);
+      return `<div class="quota-bar">
+        <div class="quota-pill">
+          <span>🎮 โควตาวันนี้</span>
+          <span style="color:var(--accent);">${store.gameLimit ? `${p.playsLeft}/5 รอบ` : '∞ ไม่จำกัด'}</span>
+        </div>
+        <div class="quota-pill">
+          <span class="heart-row">${'❤️'.repeat(p.hearts)}${'🖤'.repeat(3 - p.hearts)}</span>
+          <span style="font-size:11px;color:var(--muted);">${p.hearts < 3 ? heartCountdownStr(code) : 'เต็ม'}</span>
+        </div>
       </div>`;
+    }
 
-      const bindTabs = () => {
-        area.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => {
+    function backHubBtn() {
+      return `<button class="icon-pill" id="backToHub" style="margin-bottom:10px;">← กลับหน้าเกมทั้งหมด</button>`;
+    }
+
+    function renderReviewHub(area) {
+      const lang = curLang(), p = syncDailyState(lang);
+      if (ui.reviewMode === 'hub') {
+        const dueCount = getDueWords(lang).length;
+        const poolCount = unlockedWordsPool(lang).length;
+        area.innerHTML = quotaHeaderHtml(lang) +
+          `<div style="font-size:12px;color:var(--muted);margin-bottom:11px;">
+            เล่นจากคำศัพท์ <b>บทที่เรียนผ่านแล้ว + บทปัจจุบัน (${poolCount} คำ)</b> เพื่อไม่ให้เจอคำที่ยังไม่เคยเรียนครับ • สอบผ่านบทใหม่รับ <b>+2 รอบเกม</b>
+          </div>
+          <div class="game-grid">
+            <button class="game-card" data-gmode="match">
+              <div class="game-ico">⚡</div>
+              <div class="game-title">จับคู่ 60 วิ</div>
+              <div class="game-desc">แตะจับคู่คำไทย ↔ คำศัพท์ที่เรียนแล้วให้ไวที่สุดใน 60 วินาที</div>
+              <div class="game-meta">สถิติสูงสุด: ${p.bestMatch || 0} คู่</div>
+            </button>
+            <button class="game-card" data-gmode="listen">
+              <div class="game-ico">🎧</div>
+              <div class="game-title">ฟังแล้วทายไว (45 วิ)</div>
+              <div class="game-desc">ซ่อนตัวหนังสือ! ฟังเสียงอย่างเดียวแล้วเลือกความหมายไทยให้ทันเวลา</div>
+              <div class="game-meta">สถิติสูงสุด: ${p.bestListen || 0} ข้อ</div>
+            </button>
+            <button class="game-card" data-gmode="build">
+              <div class="game-ico">🧩</div>
+              <div class="game-title">เรียงประโยคสปีด</div>
+              <div class="game-desc">เรียงบล็อกคำที่สลับอยู่ให้เป็นวลี/ประโยคที่ถูกต้อง (5 ข้อ/รอบ)</div>
+              <div class="game-meta">สถิติสูงสุด: ${p.bestBuild || 0}/5 ข้อ</div>
+            </button>
+            <button class="game-card" data-gmode="survive">
+              <div class="game-ico">❤️</div>
+              <div class="game-title">เอาตัวรอด 3 หัวใจ</div>
+              <div class="game-desc">สุ่มโจทย์ผสมไม่มีจับเวลา ผิดเสีย 1 หัวใจ (รีดวงละ 15 นาที)</div>
+              <div class="game-meta">สถิติสูงสุด: ${p.bestSurvive || 0} ข้อ</div>
+            </button>
+            <button class="game-card wide" data-gmode="srs">
+              <div style="display:flex;align-items:center;gap:12px;">
+                <div class="game-ico" style="background:rgba(245,158,11,0.16);border-color:rgba(245,158,11,0.4);">🔥</div>
+                <div>
+                  <div class="game-title">ทบทวน SRS &amp; พลิกการ์ด 3D (ฟรี ไม่จำกัดรอบ)</div>
+                  <div class="game-desc">ค้างทบทวนวันนี้ ${dueCount} คำ • ทบทวนได้ตลอดแม้โควตาเกม/หัวใจหมด</div>
+                </div>
+              </div>
+              <span style="font-size:18px;font-weight:900;color:var(--accent);">→</span>
+            </button>
+            <button class="game-card wide" data-gmode="all">
+              <div style="display:flex;align-items:center;gap:12px;">
+                <div class="game-ico">🗂️</div>
+                <div>
+                  <div class="game-title">แฟลชการ์ดทั้งหมด (${allWords().length} คำ)</div>
+                  <div class="game-desc">เปิดไล่ดูพลิกการ์ด 3D ทั้งแทร็กแบบไม่จำกัด</div>
+                </div>
+              </div>
+              <span style="font-size:18px;font-weight:900;color:var(--muted);">→</span>
+            </button>
+          </div>`;
+        area.querySelectorAll('[data-gmode]').forEach(b => b.onclick = () => {
           stopMatchTimer();
-          ui.reviewMode = b.dataset.rm; ui.fcFlip = false;
-          if (ui.reviewMode === 'srs') { ui.srsQueue = getDueWords(curLang()); ui.srsIdx = 0; }
-          if (ui.reviewMode === 'match') ui.match = null;
+          ui.reviewMode = b.dataset.gmode;
+          ui.fcFlip = false;
+          ui.match = null; ui.listenGame = null; ui.buildGame = null; ui.surviveGame = null;
+          if (ui.reviewMode === 'srs') { ui.srsQueue = getDueWords(lang); ui.srsIdx = 0; }
           renderReviewHub(area);
         });
-      };
-
-      const lang = curLang();
-      if (ui.reviewMode === 'match') {
-        renderMatchGame(area, modeTabs, bindTabs);
         return;
       }
+
+      const bindBack = () => {
+        const bb = document.getElementById('backToHub');
+        if (bb) bb.onclick = () => { stopMatchTimer(); ui.reviewMode = 'hub'; renderReviewHub(area); };
+      };
+
+      if (ui.reviewMode === 'match') return renderMatchGame(area, backHubBtn(), bindBack);
+      if (ui.reviewMode === 'listen') return renderListenGame(area, backHubBtn(), bindBack);
+      if (ui.reviewMode === 'build') return renderBuildGame(area, backHubBtn(), bindBack);
+      if (ui.reviewMode === 'survive') return renderSurviveGame(area, backHubBtn(), bindBack);
+
       if (ui.reviewMode === 'srs') {
         if (!ui.srsQueue.length) ui.srsQueue = getDueWords(lang);
         if (!ui.srsQueue.length) {
-          area.innerHTML = modeTabs + `<div class="focus-card" style="margin-top:8px;">
+          area.innerHTML = backHubBtn() + `<div class="focus-card" style="margin-top:8px;">
             <div style="font-size:40px;">🎉</div>
             <div style="font-size:17px;font-weight:900;margin:6px 0;">วันนี้ไม่มีคำค้างทบทวนแล้วครับ!</div>
-            <div style="font-size:13px;color:var(--muted);line-height:1.5;">ระบบจะบันทึกคำที่ตอบถูก/ผิดจากข้อสอบท้ายบท แล้วจัดรอบทบทวนให้อัตโนมัติ (หรือกดฝึกเล่น <b>จับคู่ 60 วิ</b> ได้เลย)</div>
-            <button class="btn-primary" id="srsGoMatch" style="margin-top:14px;">⚡ เล่นเกมจับคู่ 60 วินาที</button>
+            <div style="font-size:13px;color:var(--muted);line-height:1.5;">คำที่ตอบพลาดในข้อสอบหรือมินิเกมจะถูกส่งมาเก็บที่นี่ให้อัตโนมัติครับ</div>
+            <button class="btn-primary" id="srsGoHub" style="margin-top:14px;">🎮 กลับไปเลือกมินิเกม</button>
           </div>`;
-          bindTabs();
-          document.getElementById('srsGoMatch').onclick = () => { ui.reviewMode = 'match'; ui.match = null; renderReviewHub(area); };
+          bindBack();
+          document.getElementById('srsGoHub').onclick = () => { ui.reviewMode = 'hub'; renderReviewHub(area); };
           return;
         }
         const w = ui.srsQueue[0];
         const st = lp(lang).srs[w.id] || { interval: 0 };
         const nextEasy = st.interval <= 0 ? 3 : Math.min(30, st.interval * 2);
-        area.innerHTML = modeTabs +
+        area.innerHTML = backHubBtn() +
           `<div style="text-align:center;font-size:12px;color:var(--muted);margin-bottom:8px;">${langMeta(lang).flag} เหลือทบทวนวันนี้ <b>${ui.srsQueue.length}</b> คำ</div>
           <div class="fc-scene">
             <div class="fc-inner ${ui.fcFlip ? 'flipped' : ''}" id="srsCard">
@@ -1857,11 +2180,12 @@
             <button class="btn-secondary" id="gHard" style="border-color:var(--warn);color:var(--warn);">ลังเล (1 วัน)</button>
             <button class="btn-secondary" id="gEasy" style="border-color:var(--good);color:var(--good);">แม่น (+${nextEasy} วัน)</button>
           </div>` : ''}`;
-        bindTabs();
+        bindBack();
         document.getElementById('srsCard').onclick = e => { if (!e.target.closest('button')) { ui.fcFlip = !ui.fcFlip; if (ui.fcFlip) speak(getText(w, lang), lang, null, true); renderReviewHub(area); } };
         const ss = document.getElementById('srsSay'); if (ss) ss.onclick = () => speak(getText(w, lang), lang);
         const doGrade = (g) => {
           gradeSrs(w.id, g, lang);
+          { const qp = syncDailyState(lang); qp.qSrs = (qp.qSrs || 0) + 1; addXp(10, lang); }
           ui.srsQueue.shift();
           if (g === 'again') ui.srsQueue.push(w);
           ui.fcFlip = false;
@@ -1876,10 +2200,9 @@
 
       // All Flashcards
       const list = allWords();
-      if (!list.length) return;
       if (ui.fcIdx >= list.length) ui.fcIdx = 0;
       const w = list[ui.fcIdx];
-      area.innerHTML = modeTabs +
+      area.innerHTML = backHubBtn() +
         `<div style="text-align:center;font-size:12px;color:var(--muted);margin-bottom:8px;">${langMeta(lang).flag} ทบทวนใบที่ ${ui.fcIdx + 1}/${list.length}</div>
         <div class="fc-scene">
           <div class="fc-inner ${ui.fcFlip ? 'flipped' : ''}" id="fcCard">
@@ -1899,37 +2222,35 @@
           <button class="btn-secondary" id="fcPrev" style="flex:1;">← ก่อนหน้า</button>
           <button class="btn-primary" id="fcNext" style="flex:1;">ถัดไป →</button>
         </div>`;
-      bindTabs();
+      bindBack();
       document.getElementById('fcCard').onclick = e => { if (!e.target.closest('button')) { ui.fcFlip = !ui.fcFlip; if (ui.fcFlip) speak(getText(w, lang), lang, null, true); renderReviewHub(area); } };
       const fs = document.getElementById('fcSay'); if (fs) fs.onclick = () => speak(getText(w, lang), lang);
       document.getElementById('fcPrev').onclick = () => { ui.fcIdx = (ui.fcIdx - 1 + list.length) % list.length; ui.fcFlip = false; renderReviewHub(area); };
       document.getElementById('fcNext').onclick = () => { ui.fcIdx = (ui.fcIdx + 1) % list.length; ui.fcFlip = false; renderReviewHub(area); };
     }
 
+    // GAME 1: Match Madness 60s
     function newMatchBoard() {
       const lang = curLang();
-      const pool = shuffle(allWords()).slice(0, 5);
+      const pool = shuffle(unlockedWordsPool(lang)).slice(0, 5);
       return {
         left: shuffle(pool.map(w => ({ id: w.id, text: w.th }))),
         right: shuffle(pool.map(w => ({ id: w.id, text: getText(w, lang), sub: getRead(w, lang) }))),
         matched: []
       };
     }
-
-    function renderMatchGame(area, modeTabs, bindTabs) {
-      const lang = curLang(), p = lp(lang);
+    function renderMatchGame(area, topBack, bindBack) {
+      const lang = curLang(), p = syncDailyState(lang);
       if (!ui.match) {
-        area.innerHTML = modeTabs + `<div class="focus-card" style="margin-top:8px;">
-          <div style="font-size:46px;">⚡</div>
-          <div style="font-size:20px;font-weight:900;margin:6px 0;">เกมจับคู่คำศัพท์แข่งเวลา 60 วินาที</div>
-          <div style="font-size:13px;color:var(--muted);line-height:1.55;max-width:360px;margin:0 auto;">
-            แตะจับคู่ <b>คำแปลไทย (ฝั่งซ้าย)</b> ↔ <b>คำศัพท์ ${langMeta(lang).flag} ${langMeta(lang).name} (ฝั่งขวา)</b> ให้ได้มากที่สุดก่อนหมดเวลาครับ<br/>
-            สถิติสูงสุดของคุณ: <b>${p.bestMatch || 0} คู่</b>
-          </div>
-          <button class="btn-primary" id="mStartBtn" style="margin-top:16px;">เริ่มเกมเลย! ▶</button>
+        area.innerHTML = topBack + quotaHeaderHtml(lang) + `<div class="focus-card">
+          <div style="font-size:44px;">⚡</div>
+          <div style="font-size:20px;font-weight:900;margin:6px 0;">จับคู่คำศัพท์แข่งเวลา 60 วินาที</div>
+          <div style="font-size:13px;color:var(--muted);line-height:1.5;">ดึงเฉพาะคำจากบทที่ปลดล็อกแล้ว • สถิติสูงสุด: <b>${p.bestMatch || 0} คู่</b></div>
+          <button class="btn-primary" id="mStartBtn" style="margin-top:14px;">เริ่มเกมเลย! (ใช้ 1 รอบ) ▶</button>
         </div>`;
-        bindTabs();
+        bindBack();
         document.getElementById('mStartBtn').onclick = () => {
+          if (!consumeGamePlay(lang)) return;
           ui.match = { timeLeft: 60, score: 0, combo: 0, selL: null, selR: null, errId: null, board: newMatchBoard(), done: false };
           stopMatchTimer();
           matchInterval = setInterval(() => {
@@ -1941,6 +2262,7 @@
             if (barEl) barEl.style.width = `${Math.max(0, (ui.match.timeLeft / 60) * 100)}%`;
             if (ui.match.timeLeft <= 0) {
               ui.match.done = true; stopMatchTimer();
+              addXp(30, lang);
               if (ui.match.score > (p.bestMatch || 0)) { p.bestMatch = ui.match.score; save(); launchConfetti(); }
               sfx('win');
               const ma = document.getElementById('mainArea');
@@ -1951,86 +2273,267 @@
         };
         return;
       }
-
       const m = ui.match;
-      if (!m.board || !Array.isArray(m.board.matched)) m.board = newMatchBoard();
       if (m.done) {
-        area.innerHTML = modeTabs + `<div class="focus-card" style="margin-top:8px;">
+        area.innerHTML = topBack + `<div class="focus-card">
           <div style="font-size:44px;">🏆</div>
-          <div style="font-size:22px;font-weight:900;margin:6px 0;">จับคู่ได้ ${m.score} คู่!</div>
+          <div style="font-size:22px;font-weight:900;margin:6px 0;">จับคู่ได้ ${m.score} คู่! (+30 XP)</div>
           <div style="font-size:13px;color:var(--muted);">สถิติสูงสุดภาษา${langMeta(lang).name}: <b>${p.bestMatch || 0} คู่</b></div>
           <button class="btn-primary" id="mAgainBtn" style="margin-top:14px;">เล่นอีกรอบ ▶</button>
         </div>`;
-        bindTabs();
+        bindBack();
         document.getElementById('mAgainBtn').onclick = () => { ui.match = null; renderReviewHub(area); };
         return;
       }
-
       const timePct = Math.max(0, Math.round((m.timeLeft / 60) * 100));
-      area.innerHTML = modeTabs +
-        `<div class="match-head">
-          <span id="matchTimer">⏱️ ${m.timeLeft}s</span>
-          <span>✅ ${m.score} คู่</span>
-          <span>🔥 x${Math.max(1, m.combo)}</span>
-          <button class="icon-pill" id="mStopBtn" style="padding:3px 8px;font-size:11px;">หยุด</button>
-        </div>
+      area.innerHTML = topBack +
+        `<div class="match-head"><span id="matchTimer">⏱️ ${m.timeLeft}s</span><span>✅ ${m.score} คู่</span><span>🔥 x${Math.max(1, m.combo)}</span><button class="icon-pill" id="mStopBtn" style="padding:3px 8px;font-size:11px;">หยุด</button></div>
         <div class="match-timer-bar"><div class="match-timer-fill" id="matchTimerFill" style="width:${timePct}%;"></div></div>
         <div class="match-grid">
-          <div class="match-col">
-            ${m.board.left.map(it => {
-              const cls = 'match-tile' + (m.board.matched.includes(it.id) ? ' hit' : '') + (m.selL === it.id ? ' sel' : '') + (m.errId === 'L:' + it.id ? ' err' : '');
-              return `<button class="${cls}" data-ml="${it.id}">${esc(it.text)}</button>`;
-            }).join('')}
-          </div>
-          <div class="match-col">
-            ${m.board.right.map(it => {
-              const cls = 'match-tile' + (m.board.matched.includes(it.id) ? ' hit' : '') + (m.selR === it.id ? ' sel' : '') + (m.errId === 'R:' + it.id ? ' err' : '');
-              return `<button class="${cls}" data-mr="${it.id}">
-                <div>${esc(it.text)}</div>
-                ${it.sub ? `<div style="font-size:10.5px;color:var(--muted);font-weight:600;">${esc(it.sub)}</div>` : ''}
-              </button>`;
-            }).join('')}
-          </div>
+          <div class="match-col">${m.board.left.map(it => `<button class="match-tile ${m.board.matched.includes(it.id) ? 'hit' : ''} ${m.selL === it.id ? 'sel' : ''} ${m.errId === 'L:' + it.id ? 'err' : ''}" data-ml="${it.id}">${esc(it.text)}</button>`).join('')}</div>
+          <div class="match-col">${m.board.right.map(it => `<button class="match-tile ${m.board.matched.includes(it.id) ? 'hit' : ''} ${m.selR === it.id ? 'sel' : ''} ${m.errId === 'R:' + it.id ? 'err' : ''}" data-mr="${it.id}"><div>${esc(it.text)}</div>${it.sub ? `<div style="font-size:10.5px;color:var(--muted);font-weight:600;">${esc(it.sub)}</div>` : ''}</button>`).join('')}</div>
         </div>`;
-      bindTabs();
-      const sb = document.getElementById('mStopBtn');
-      if (sb) sb.onclick = () => { stopMatchTimer(); ui.match = null; renderReviewHub(area); };
-
+      bindBack();
+      document.getElementById('mStopBtn').onclick = () => { stopMatchTimer(); ui.match = null; renderReviewHub(area); };
       const checkPair = () => {
         if (!m.selL || !m.selR) return false;
         if (m.selL === m.selR) {
-          m.board.matched.push(m.selL);
-          m.score++; m.combo++;
-          sfx('ok');
+          m.board.matched.push(m.selL); m.score++; m.combo++; sfx('ok');
           m.selL = null; m.selR = null;
           if (m.board.matched.length === 5) m.board = newMatchBoard();
         } else {
-          m.combo = 0; sfx('bad');
-          const badL = m.selL;
-          m.errId = 'L:' + badL;
-          m.selL = null; m.selR = null;
-          setTimeout(() => {
-            if (ui.match) {
-              ui.match.errId = null;
-              const ma = document.getElementById('mainArea');
-              if (ma && ui.tab === 'review' && ui.reviewMode === 'match') renderReviewHub(ma);
-            }
-          }, 320);
+          m.combo = 0; sfx('bad'); recordSrs(m.selL, false, lang);
+          m.errId = 'L:' + m.selL; m.selL = null; m.selR = null;
+          setTimeout(() => { if (ui.match) { ui.match.errId = null; const ma = document.getElementById('mainArea'); if (ma && ui.tab === 'review' && ui.reviewMode === 'match') renderReviewHub(ma); } }, 300);
         }
-        renderReviewHub(area);
-        return true;
+        renderReviewHub(area); return true;
       };
+      area.querySelectorAll('[data-ml]').forEach(b => b.onclick = () => { m.selL = b.dataset.ml; if (!checkPair()) renderReviewHub(area); });
+      area.querySelectorAll('[data-mr]').forEach(b => b.onclick = () => { const id = b.dataset.mr; const it = m.board.right.find(x => x.id === id); if (it && !store.quiet) speak(it.text, lang, null, true); m.selR = id; if (!checkPair()) renderReviewHub(area); });
+    }
 
-      area.querySelectorAll('[data-ml]').forEach(b => b.onclick = () => {
-        m.selL = b.dataset.ml;
-        if (!checkPair()) renderReviewHub(area);
+    // GAME 2: Listening Blitz 45s (Audio-only!)
+    function newListenQ(lang) {
+      const pool = unlockedWordsPool(lang);
+      const w = shuffle(pool)[0];
+      const wrong = pickDistinctDistractors(allWords(), w.th, getText(w, lang), lang, 3);
+      return { w, opts: shuffle([...wrong, w]) };
+    }
+    function renderListenGame(area, topBack, bindBack) {
+      const lang = curLang(), p = syncDailyState(lang);
+      if (!ui.listenGame) {
+        area.innerHTML = topBack + quotaHeaderHtml(lang) + `<div class="focus-card">
+          <div style="font-size:44px;">🎧</div>
+          <div style="font-size:20px;font-weight:900;margin:6px 0;">ฟังแล้วทายไว (45 วินาที)</div>
+          <div style="font-size:13px;color:var(--muted);line-height:1.5;">ระบบพูดอย่างเดียว (ซ่อนตัวหนังสือ) เลือกความหมายไทยให้ทันเวลา • สถิติสูงสุด: <b>${p.bestListen || 0} ข้อ</b></div>
+          <button class="btn-primary" id="lStartBtn" style="margin-top:14px;">เริ่มฝึกฟัง! (ใช้ 1 รอบ) ▶</button>
+        </div>`;
+        bindBack();
+        document.getElementById('lStartBtn').onclick = () => {
+          if (!consumeGamePlay(lang)) return;
+          const cur = newListenQ(lang);
+          ui.listenGame = { timeLeft: 45, score: 0, missed: [], cur, done: false };
+          stopMatchTimer();
+          matchInterval = setInterval(() => {
+            if (!ui.listenGame || ui.listenGame.done) { stopMatchTimer(); return; }
+            ui.listenGame.timeLeft--;
+            const el = document.getElementById('matchTimer');
+            const bar = document.getElementById('matchTimerFill');
+            if (el) el.textContent = `⏱️ ${ui.listenGame.timeLeft}s`;
+            if (bar) bar.style.width = `${Math.max(0, (ui.listenGame.timeLeft / 45) * 100)}%`;
+            if (ui.listenGame.timeLeft <= 0) {
+              ui.listenGame.done = true; stopMatchTimer(); addXp(30, lang);
+              if (ui.listenGame.score > (p.bestListen || 0)) { p.bestListen = ui.listenGame.score; save(); launchConfetti(); }
+              sfx('win');
+              const ma = document.getElementById('mainArea'); if (ma && ui.tab === 'review' && ui.reviewMode === 'listen') renderReviewHub(ma);
+            }
+          }, 1000);
+          speak(getText(cur.w, lang), lang, null, true);
+          renderReviewHub(area);
+        };
+        return;
+      }
+      const g = ui.listenGame;
+      if (g.done) {
+        area.innerHTML = topBack + `<div class="focus-card">
+          <div style="font-size:44px;">🎧</div>
+          <div style="font-size:22px;font-weight:900;margin:6px 0;">ฟังถูก ${g.score} ข้อ! (+30 XP)</div>
+          <div style="font-size:13px;color:var(--muted);">สถิติสูงสุด: <b>${p.bestListen || 0} ข้อ</b></div>
+          <button class="btn-primary" id="lAgainBtn" style="margin-top:14px;">เล่นอีกรอบ ▶</button>
+        </div>` + (g.missed.length ? `<div class="v-card" style="margin-top:10px;"><strong style="font-size:13px;">คำที่พลาดในรอบนี้ (ส่งเข้า SRS แล้ว):</strong>${g.missed.slice(0, 6).map(w => `<div style="font-size:12.5px;padding-top:5px;"><b>${esc(getText(w, lang))}</b> — ${esc(w.th)}</div>`).join('')}</div>` : '');
+        bindBack();
+        document.getElementById('lAgainBtn').onclick = () => { ui.listenGame = null; renderReviewHub(area); };
+        return;
+      }
+      const pct = Math.max(0, Math.round((g.timeLeft / 45) * 100));
+      area.innerHTML = topBack +
+        `<div class="match-head"><span id="matchTimer">⏱️ ${g.timeLeft}s</span><span>✅ ${g.score} ข้อ</span><button class="icon-pill" id="lStopBtn" style="padding:3px 8px;font-size:11px;">หยุด</button></div>
+        <div class="match-timer-bar"><div class="match-timer-fill" id="matchTimerFill" style="width:${pct}%;"></div></div>
+        <div class="focus-card">
+          <div style="font-size:12.5px;color:var(--muted);font-weight:700;">กดฟังแล้วเลือกความหมายภาษาไทยที่ตรงที่สุด</div>
+          <button class="listen-big-btn" id="lPlayBtn">🔊</button>
+          <div style="display:grid;gap:8px;">
+            ${g.cur.opts.map(o => `<button class="opt-btn" data-lopt="${o.id}">${esc(o.th)}</button>`).join('')}
+          </div>
+        </div>`;
+      bindBack();
+      document.getElementById('lStopBtn').onclick = () => { stopMatchTimer(); ui.listenGame = null; renderReviewHub(area); };
+      document.getElementById('lPlayBtn').onclick = () => speak(getText(g.cur.w, lang), lang);
+      area.querySelectorAll('[data-lopt]').forEach(b => b.onclick = () => {
+        const ok = b.dataset.lopt === g.cur.w.id;
+        if (ok) { g.score++; sfx('ok'); recordSrs(g.cur.w.id, true, lang); }
+        else { g.missed.push(g.cur.w); sfx('bad'); recordSrs(g.cur.w.id, false, lang); }
+        g.cur = newListenQ(lang);
+        speak(getText(g.cur.w, lang), lang, null, true);
+        renderReviewHub(area);
       });
-      area.querySelectorAll('[data-mr]').forEach(b => b.onclick = () => {
-        const id = b.dataset.mr;
-        const it = m.board.right.find(x => x.id === id);
-        if (it && !store.quiet) speak(it.text, lang, null, true);
-        m.selR = id;
-        if (!checkPair()) renderReviewHub(area);
+    }
+
+    // GAME 3: Sentence Builder Speed (5 phrases/round)
+    function makeBuildRound(lang) {
+      const pool = unlockedWordsPool(lang).filter(w => {
+        const s = lang === 'en' ? w.en : (lang === 'zh' ? w.zhPy : w.jaRo);
+        return s.trim().split(/\s+/).length >= 2;
+      });
+      const src = pool.length >= 5 ? pool : unlockedWordsPool(lang);
+      return shuffle(src).slice(0, 5).map(w => {
+        const ans = lang === 'en' ? w.en : (lang === 'zh' ? w.zhPy : w.jaRo);
+        return { w, tokens: shuffle(ans.trim().split(/\s+/).filter(Boolean)), accept: lang === 'zh' ? [w.zh, w.zhPy] : (lang === 'ja' ? [w.ja, w.jaRo] : [w.en]) };
+      });
+    }
+    function renderBuildGame(area, topBack, bindBack) {
+      const lang = curLang(), p = syncDailyState(lang);
+      if (!ui.buildGame) {
+        area.innerHTML = topBack + quotaHeaderHtml(lang) + `<div class="focus-card">
+          <div style="font-size:44px;">🧩</div>
+          <div style="font-size:20px;font-weight:900;margin:6px 0;">เรียงประโยคสปีด (5 ข้อ)</div>
+          <div style="font-size:13px;color:var(--muted);line-height:1.5;">ฝึกเรียงบล็อกคำให้เป็นประโยคที่ถูกโดยอัตโนมัติ • สถิติสูงสุด: <b>${p.bestBuild || 0}/5 ข้อ</b></div>
+          <button class="btn-primary" id="bStartBtn" style="margin-top:14px;">เริ่มเรียงประโยค! (ใช้ 1 รอบ) ▶</button>
+        </div>`;
+        bindBack();
+        document.getElementById('bStartBtn').onclick = () => {
+          if (!consumeGamePlay(lang)) return;
+          ui.buildGame = { qs: makeBuildRound(lang), idx: 0, score: 0, picked: [], fb: null, done: false };
+          renderReviewHub(area);
+        };
+        return;
+      }
+      const g = ui.buildGame;
+      if (g.done) {
+        area.innerHTML = topBack + `<div class="focus-card">
+          <div style="font-size:44px;">🧩</div>
+          <div style="font-size:22px;font-weight:900;margin:6px 0;">เรียงถูก ${g.score}/${g.qs.length} ข้อ! (+30 XP)</div>
+          <button class="btn-primary" id="bAgainBtn" style="margin-top:14px;">เล่นอีกรอบ ▶</button>
+        </div>`;
+        bindBack();
+        document.getElementById('bAgainBtn').onclick = () => { ui.buildGame = null; renderReviewHub(area); };
+        return;
+      }
+      const item = g.qs[g.idx];
+      const avail = item.tokens.map((tok, i) => ({ tok, i })).filter(x => !g.picked.includes(x.i));
+      area.innerHTML = topBack +
+        `<div class="match-head"><span>ข้อ ${g.idx + 1}/${g.qs.length}</span><span>✅ ${g.score} คะแนน</span></div>
+        <div class="focus-card">
+          <div style="font-size:12.5px;color:var(--muted);font-weight:700;">เรียงคำให้ตรงกับความหมาย:</div>
+          <div style="font-size:20px;font-weight:900;margin:6px 0;">“${esc(item.w.th)}”</div>
+          <div class="wb-answer">${g.picked.length ? g.picked.map(pi => `<button class="wb-chip" data-brm="${pi}">${esc(item.tokens[pi])}</button>`).join('') : `<span style="font-size:12px;color:var(--muted);">แตะบล็อกคำด้านล่าง</span>`}</div>
+          <div class="wb-pool">${avail.map(x => `<button class="wb-chip" data-badd="${x.i}">${esc(x.tok)}</button>`).join('')}</div>
+          ${g.fb ? `<div class="fb-box ${g.fb.status === 'ok' ? 'ok pop-now' : (g.fb.status === 'order' || g.fb.status === 'fuzzy') ? 'warn' : 'bad shake-now'}" style="margin-top:12px;text-align:left;"><b>${esc(g.fb.msg)}</b>${g.fb.detail ? `<div style="margin-top:4px;">${g.fb.detail}</div>` : ''}</div>` : ''}
+          ${(!g.fb || g.fb.status === 'order') ? `<button class="btn-primary" id="bCheckBtn" style="margin-top:12px;" ${!g.picked.length ? 'disabled' : ''}>ตรวจคำตอบ ✓</button>` : `<button class="btn-good" id="bNextBtn" style="margin-top:12px;">${g.idx + 1 === g.qs.length ? 'ดูสรุปคะแนน ▶' : 'ข้อถัดไป →'}</button>`}
+        </div>`;
+      bindBack();
+      area.querySelectorAll('[data-badd]').forEach(b => b.onclick = () => { g.picked.push(Number(b.dataset.badd)); renderReviewHub(area); });
+      area.querySelectorAll('[data-brm]').forEach(b => b.onclick = () => { const pi = Number(b.dataset.brm); g.picked = g.picked.filter(x => x !== pi); renderReviewHub(area); });
+      const bc = document.getElementById('bCheckBtn');
+      if (bc) bc.onclick = () => {
+        const res = checkTyped(g.picked.map(pi => item.tokens[pi]).join(' '), { lang, accept: item.accept, displayAns: getText(item.w, lang), readAns: getRead(item.w, lang) });
+        const first = !g.fb || g.fb.status === 'order';
+        g.fb = res;
+        if (first && (res.status === 'ok' || res.status === 'fuzzy')) { g.score++; sfx('ok'); recordSrs(item.w.id, true, lang); }
+        else if (first && res.status === 'bad') { sfx('bad'); recordSrs(item.w.id, false, lang); }
+        renderReviewHub(area);
+      };
+      const bn = document.getElementById('bNextBtn');
+      if (bn) bn.onclick = () => {
+        if (g.idx + 1 >= g.qs.length) {
+          g.done = true; addXp(30, lang);
+          if (g.score > (p.bestBuild || 0)) { p.bestBuild = g.score; save(); launchConfetti(); }
+          sfx('win');
+        } else { g.idx++; g.picked = []; g.fb = null; }
+        renderReviewHub(area);
+      };
+    }
+
+    // GAME 4: Survival 3 Hearts (15 min/heart regen!)
+    function newSurviveQ(lang) {
+      const pool = unlockedWordsPool(lang);
+      const w = shuffle(pool)[0];
+      const wrong = pickDistinctDistractors(allWords(), w.th, getText(w, lang), lang, 3);
+      const mode = Math.random() < 0.45 ? 'listen' : 'meaning';
+      return { w, mode, opts: shuffle([...wrong, w]) };
+    }
+    function renderSurviveGame(area, topBack, bindBack) {
+      const lang = curLang(), p = syncDailyState(lang);
+      if (!ui.surviveGame) {
+        area.innerHTML = topBack + quotaHeaderHtml(lang) + `<div class="focus-card">
+          <div style="font-size:44px;">❤️</div>
+          <div style="font-size:20px;font-weight:900;margin:6px 0;">เอาตัวรอด 3 หัวใจ</div>
+          <div style="font-size:13px;color:var(--muted);line-height:1.5;">ตอบผิดเสีย 1 หัวใจ (รีอัตโนมัติ <b>ดวงละ 15 นาที</b>) • สถิติสูงสุด: <b>${p.bestSurvive || 0} ข้อ</b></div>
+          ${p.hearts > 0
+            ? `<button class="btn-primary" id="sStartBtn" style="margin-top:14px;">ลุยเลย! (${p.hearts}/3 หัวใจ) ▶</button>`
+            : `<div class="fb-box warn" style="margin-top:14px;">⏳ หัวใจหมดแล้ว รีกลับดวงแรกใน <b>${heartCountdownStr(lang)}</b> — ไปกดทบทวน SRS ฟรีระหว่างรอได้เลยครับ</div>`}
+        </div>`;
+        bindBack();
+        const sb = document.getElementById('sStartBtn');
+        if (sb) sb.onclick = () => {
+          if (!consumeGamePlay(lang)) return;
+          const q = newSurviveQ(lang);
+          ui.surviveGame = { score: 0, missed: [], cur: q, done: false };
+          if (q.mode === 'listen') speak(getText(q.w, lang), lang, null, true);
+          renderReviewHub(area);
+        };
+        return;
+      }
+      const g = ui.surviveGame;
+      if (g.done) {
+        area.innerHTML = topBack + `<div class="focus-card">
+          <div style="font-size:44px;">💔</div>
+          <div style="font-size:22px;font-weight:900;margin:6px 0;">หัวใจหมด! ทำได้ ${g.score} ข้อ (+30 XP)</div>
+          <div style="font-size:13px;color:var(--muted);">หัวใจดวงถัดไปจะรีใน <b>${heartCountdownStr(lang)}</b> • สถิติสูงสุด: <b>${p.bestSurvive || 0} ข้อ</b></div>
+          <button class="btn-secondary" id="sGoSrs" style="margin-top:14px;width:100%;">🔥 ไปทบทวน SRS ฟรี (ไม่จำกัดรอบ)</button>
+        </div>` + (g.missed.length ? `<div class="v-card" style="margin-top:10px;"><strong style="font-size:13px;">คำที่พลาดในรอบนี้ (ส่งเข้า SRS แล้ว):</strong>${g.missed.slice(0, 6).map(w => `<div style="font-size:12.5px;padding-top:5px;"><b>${esc(getText(w, lang))}</b> — ${esc(w.th)}</div>`).join('')}</div>` : '');
+        bindBack();
+        document.getElementById('sGoSrs').onclick = () => { ui.reviewMode = 'srs'; ui.srsQueue = getDueWords(lang); renderReviewHub(area); };
+        return;
+      }
+      const q = g.cur;
+      area.innerHTML = topBack +
+        `<div class="match-head"><span class="heart-row">${'❤️'.repeat(p.hearts)}${'🖤'.repeat(3 - p.hearts)}</span><span>🔥 ต่อเนื่อง ${g.score} ข้อ</span></div>
+        <div class="focus-card">
+          ${q.mode === 'listen'
+            ? `<div style="font-size:12.5px;color:var(--muted);font-weight:700;">🎧 ฟังเสียงแล้วเลือกคำแปลไทย</div><button class="listen-big-btn" id="svPlay">🔊</button>`
+            : `<div style="font-size:12.5px;color:var(--muted);font-weight:700;">คำนี้แปลว่าอะไร?</div><div style="font-size:24px;font-weight:900;color:var(--accent);margin:10px 0 14px;">${esc(getText(q.w, lang))}</div>`}
+          <div style="display:grid;gap:8px;">
+            ${q.opts.map(o => `<button class="opt-btn" data-svopt="${o.id}">${esc(o.th)}</button>`).join('')}
+          </div>
+        </div>`;
+      bindBack();
+      const svp = document.getElementById('svPlay'); if (svp) svp.onclick = () => speak(getText(q.w, lang), lang);
+      area.querySelectorAll('[data-svopt]').forEach(b => b.onclick = () => {
+        if (b.dataset.svopt === q.w.id) {
+          g.score++; sfx('ok'); recordSrs(q.w.id, true, lang);
+        } else {
+          g.missed.push(q.w); sfx('bad'); recordSrs(q.w.id, false, lang);
+          const left = loseHeart(lang);
+          if (left <= 0) {
+            g.done = true; addXp(30, lang);
+            if (g.score > (p.bestSurvive || 0)) { p.bestSurvive = g.score; save(); launchConfetti(); }
+            renderReviewHub(area); return;
+          }
+        }
+        g.cur = newSurviveQ(lang);
+        if (g.cur.mode === 'listen') speak(getText(g.cur.w, lang), lang, null, true);
+        renderReviewHub(area);
       });
     }
 
@@ -2188,6 +2691,7 @@
       document.getElementById('mSpeed').textContent = store.speed < 1 ? '🐢 เสียงช้า 0.75x' : '🔊 เสียงปกติ 1.0x';
       document.getElementById('mReadOpt').textContent = store.readOpt ? '🔊 อ่านช้อยส์: เปิด' : '🔇 อ่านช้อยส์: ปิด';
       document.getElementById('mDailyGoal').textContent = `🎯 เป้า: ${store.dailyGoal} บท/วัน`;
+      document.getElementById('mGameLimit').textContent = store.gameLimit ? '🎮 ลิมิต 5 รอบ: เปิด' : '🎮 ลิมิต 5 รอบ: ปิด';
       document.getElementById('mUnlock').textContent = trState().unlockAll ? '🔒 ล็อกตามลำดับ' : '🔓 ปลดล็อกทุกบท';
       setModal.classList.add('open');
     }
@@ -2195,6 +2699,7 @@
     document.getElementById('mSpeed').onclick = () => { store.speed = store.speed < 1 ? 1.0 : 0.75; save(); openSettings(); };
     document.getElementById('mReadOpt').onclick = () => { store.readOpt = !store.readOpt; save(); openSettings(); };
     document.getElementById('mDailyGoal').onclick = () => { store.dailyGoal = store.dailyGoal >= 3 ? 1 : store.dailyGoal + 1; save(); openSettings(); };
+    document.getElementById('mGameLimit').onclick = () => { store.gameLimit = !store.gameLimit; save(); openSettings(); render(); };
     document.getElementById('mUnlock').onclick = () => { trState().unlockAll = !trState().unlockAll; save(); openSettings(); render(); };
     document.getElementById('mClose').onclick = () => setModal.classList.remove('open');
     document.getElementById('mSwitchCourse').onclick = () => { stopMatchTimer(); setModal.classList.remove('open'); store.track = null; ui.screen = 'home'; ui.tab = 'learn'; save(); render(); };

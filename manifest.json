@@ -1,7 +1,7 @@
 {
   "name": "Meow Lang Academy",
   "short_name": "Meow Lang",
-  "description": "รวมชีวิตประจำวัน (30 บท × 15 คำ) และสายบัญชี (25 บท × 15 คำ) ในเว็บเดียว แยกเครื่องและแยกความคืบหน้าขาดกัน 100%",
+  "description": "ชีวิตประจำวัน (35 บท × 15 คำ = 525 คำ) & สายบัญชี (30 บท × 15 คำ = 450 คำ) แยกหน้าเรียนขาดกัน 100%",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#060d1b",

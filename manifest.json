@@ -1,7 +1,7 @@
 {
   "name": "Meow Lang Academy",
   "short_name": "Meow Lang",
-  "description": "ชีวิตประจำวัน (35 บท) & สายบัญชี (30 บท) พร้อม 4 มินิเกม, XP/เลเวล, หัวใจรีทุก 15 นาที และโควตา 5 รอบ/วัน",
+  "description": "ชีวิตประจำวัน (35 บท) & สายบัญชี (30 บท) V6.6 PRO — แถบบนมือถือรองรับ Notch/Safe Area และอัปเกรด 4 มินิเกมเต็มรูปแบบ",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#060d1b",

@@ -1,8 +1,9 @@
-const CACHE_NAME = 'meow-lang-v6-1-visual-pro';
+const CACHE_NAME = 'meow-lang-v6-2-final';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
+  './favicon.png',
   './icon-192.png',
   './icon-512.png',
   './track-everyday.webp',

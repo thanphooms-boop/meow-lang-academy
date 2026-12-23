@@ -8,8 +8,11 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Meow Lang" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="apple-touch-icon" href="icon-192.png" />
-  <title>Meow Lang Academy V5.1 — ชีวิตประจำวัน &amp; สายบัญชี (เว็บเดียวแยกขาด 100%)</title>
+  <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="shortcut icon" href="./favicon.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>Meow Lang Academy</title>
   <style>
     :root {
       --bg: #060d1b;
@@ -141,11 +144,26 @@
     .shell { display: flex; flex-direction: column; min-height: 100vh; }
     .topbar {
       position: sticky; top: 0; z-index: 40;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
       padding: 10px 14px;
-      background: rgba(6, 13, 27, 0.72); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      background: rgba(6, 13, 27, 0.76); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--border);
     }
+    .topbar-inner {
+      max-width: 700px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .top-brand-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: transparent; border: none; color: var(--text); padding: 0;
+    }
+    .switch-chip {
+      border: 1.5px solid var(--border-strong); background: var(--surface-2); color: var(--accent);
+      border-radius: 999px; padding: 5px 11px; font-size: 11.5px; font-weight: 900;
+      display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+    }
+    .switch-chip:hover { filter: brightness(1.12); }
+    .match-timer-bar { height: 7px; background: var(--surface-2); border-radius: 99px; overflow: hidden; margin: -6px 0 12px; }
+    .match-timer-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--good)); transition: width 0.25s linear; }
     body.light .topbar { background: rgba(238, 245, 251, 0.80); }
     body.light.track-account .topbar { background: rgba(251, 246, 238, 0.82); }
     .top-left { display: flex; align-items: center; gap: 8px; }
@@ -514,7 +532,7 @@
 
   <div class="modal-bg" id="setModal">
     <div class="modal">
-      <div style="font-size:17px;font-weight:900;">⚙️ ตั้งค่า &amp; เครื่องมือ V6.1</div>
+      <div style="font-size:17px;font-weight:900;">⚙️ ตั้งค่า &amp; เครื่องมือ V6.2</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
         <button class="btn-secondary" id="mTheme">☀️ ธีมสว่าง</button>
         <button class="btn-secondary" id="mSpeed">🔊 เสียง 1.0x</button>
@@ -1057,7 +1075,7 @@
       if (!store.track) {
         app.innerHTML = `<div class="welcome anim-in">
           <div class="brand-logo"><img src="./icon-192.png" alt="Meow Lang Academy" /></div>
-          <h1>Meow Lang Academy<span class="v-badge">V6.1</span></h1>
+          <h1>Meow Lang Academy<span class="v-badge">V6.2</span></h1>
           <div class="sub">รวม 2 สายการเรียนไว้ในเว็บเดียว แยกหน้าเรียน ดาว และ SRS ขาดกัน 100% ไม่นับรวมกันครับ</div>
           <div class="profile-grid">
             <button class="profile-card ev" id="pickEv">
@@ -1093,13 +1111,18 @@
       const trLabel = store.track === 'account' ? '📊 สายบัญชี (25 บท)' : '🌍 ชีวิตประจำวัน (30 บท)';
       app.innerHTML = `<div class="shell">
         <div class="topbar">
-          <div class="top-left">
-            <div class="top-mini-icon"><img src="./icon-192.png" alt="" /></div>
-            <span class="app-chip">${trLabel}</span>
-          </div>
-          <div style="display:flex;gap:6px;align-items:center;">
-            <button class="icon-pill ${store.quiet ? 'on' : ''}" id="btnQuiet">${store.quiet ? '🤫 เงียบ' : '🔊'}</button>
-            <button class="icon-pill" id="btnGear">⚙️</button>
+          <div class="topbar-inner">
+            <div class="top-left">
+              <button class="top-brand-btn" id="btnHomeBrand" title="กลับหน้าเลือกคอร์ส">
+                <div class="top-mini-icon"><img src="./icon-192.png" alt="Meow Lang" /></div>
+                <span class="app-chip">${trLabel}</span>
+              </button>
+              <button class="switch-chip" id="btnSwitchTop" title="สลับระหว่างชีวิตประจำวันและสายบัญชี">⇄ สลับคอร์ส</button>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <button class="icon-pill ${store.quiet ? 'on' : ''}" id="btnQuiet">${store.quiet ? '🤫 เงียบ' : '🔊'}</button>
+              <button class="icon-pill" id="btnGear">⚙️</button>
+            </div>
           </div>
         </div>
         <div class="main-area" id="mainArea"></div>
@@ -1112,6 +1135,9 @@
           </div>
         </div>
       </div>`;
+      const goPicker = () => { stopMatchTimer(); store.track = null; ui.screen = 'home'; ui.tab = 'learn'; save(); render(); };
+      document.getElementById('btnHomeBrand').onclick = goPicker;
+      document.getElementById('btnSwitchTop').onclick = goPicker;
       document.getElementById('btnQuiet').onclick = () => {
         store.quiet = !store.quiet; save();
         toast(store.quiet ? '🤫 เปิดโหมดที่ทำงานแล้ว (งดไมค์/เสียง)' : '🔊 กลับเป็นโหมดเสียงปกติ');
@@ -1721,10 +1747,13 @@
       const lang = curLang(), p = lp(lang);
       if (!ui.match) {
         area.innerHTML = modeTabs + `<div class="focus-card" style="margin-top:8px;">
-          <div style="font-size:44px;">⚡</div>
-          <div style="font-size:19px;font-weight:900;margin:6px 0;">จับคู่คำศัพท์แข่งเวลา 60 วินาที</div>
-          <div style="font-size:13px;color:var(--muted);line-height:1.5;">ฝึกความเร็วในการจำศัพท์ ${langMeta(lang).flag} ภาษา${langMeta(lang).name} • สถิติสูงสุดของคุณ: <b>${p.bestMatch || 0} คู่</b></div>
-          <button class="btn-primary" id="mStartBtn" style="margin-top:14px;">เริ่มเกมเลย! ▶</button>
+          <div style="font-size:46px;">⚡</div>
+          <div style="font-size:20px;font-weight:900;margin:6px 0;">เกมจับคู่คำศัพท์แข่งเวลา 60 วินาที</div>
+          <div style="font-size:13px;color:var(--muted);line-height:1.55;max-width:360px;margin:0 auto;">
+            แตะจับคู่ <b>คำแปลไทย (ฝั่งซ้าย)</b> ↔ <b>คำศัพท์ ${langMeta(lang).flag} ${langMeta(lang).name} (ฝั่งขวา)</b> ให้ได้มากที่สุดก่อนหมดเวลาครับ<br/>
+            สถิติสูงสุดของคุณ: <b>${p.bestMatch || 0} คู่</b>
+          </div>
+          <button class="btn-primary" id="mStartBtn" style="margin-top:16px;">เริ่มเกมเลย! ▶</button>
         </div>`;
         bindTabs();
         document.getElementById('mStartBtn').onclick = () => {
@@ -1734,7 +1763,9 @@
             if (!ui.match || ui.match.done) { stopMatchTimer(); return; }
             ui.match.timeLeft--;
             const timerEl = document.getElementById('matchTimer');
+            const barEl = document.getElementById('matchTimerFill');
             if (timerEl) timerEl.textContent = `⏱️ ${ui.match.timeLeft}s`;
+            if (barEl) barEl.style.width = `${Math.max(0, (ui.match.timeLeft / 60) * 100)}%`;
             if (ui.match.timeLeft <= 0) {
               ui.match.done = true; stopMatchTimer();
               if (ui.match.score > (p.bestMatch || 0)) { p.bestMatch = ui.match.score; save(); }
@@ -1749,6 +1780,7 @@
       }
 
       const m = ui.match;
+      if (!m.board || !Array.isArray(m.board.matched)) m.board = newMatchBoard();
       if (m.done) {
         area.innerHTML = modeTabs + `<div class="focus-card" style="margin-top:8px;">
           <div style="font-size:44px;">🏆</div>
@@ -1761,22 +1793,25 @@
         return;
       }
 
+      const timePct = Math.max(0, Math.round((m.timeLeft / 60) * 100));
       area.innerHTML = modeTabs +
         `<div class="match-head">
           <span id="matchTimer">⏱️ ${m.timeLeft}s</span>
           <span>✅ ${m.score} คู่</span>
           <span>🔥 x${Math.max(1, m.combo)}</span>
+          <button class="icon-pill" id="mStopBtn" style="padding:3px 8px;font-size:11px;">หยุด</button>
         </div>
+        <div class="match-timer-bar"><div class="match-timer-fill" id="matchTimerFill" style="width:${timePct}%;"></div></div>
         <div class="match-grid">
           <div class="match-col">
             ${m.board.left.map(it => {
-              const cls = 'match-tile' + (m.matched.includes(it.id) ? ' hit' : '') + (m.selL === it.id ? ' sel' : '') + (m.errId === 'L:' + it.id ? ' err' : '');
+              const cls = 'match-tile' + (m.board.matched.includes(it.id) ? ' hit' : '') + (m.selL === it.id ? ' sel' : '') + (m.errId === 'L:' + it.id ? ' err' : '');
               return `<button class="${cls}" data-ml="${it.id}">${esc(it.text)}</button>`;
             }).join('')}
           </div>
           <div class="match-col">
             ${m.board.right.map(it => {
-              const cls = 'match-tile' + (m.matched.includes(it.id) ? ' hit' : '') + (m.selR === it.id ? ' sel' : '') + (m.errId === 'R:' + it.id ? ' err' : '');
+              const cls = 'match-tile' + (m.board.matched.includes(it.id) ? ' hit' : '') + (m.selR === it.id ? ' sel' : '') + (m.errId === 'R:' + it.id ? ' err' : '');
               return `<button class="${cls}" data-mr="${it.id}">
                 <div>${esc(it.text)}</div>
                 ${it.sub ? `<div style="font-size:10.5px;color:var(--muted);font-weight:600;">${esc(it.sub)}</div>` : ''}
@@ -1785,32 +1820,44 @@
           </div>
         </div>`;
       bindTabs();
+      const sb = document.getElementById('mStopBtn');
+      if (sb) sb.onclick = () => { stopMatchTimer(); ui.match = null; renderReviewHub(area); };
 
       const checkPair = () => {
-        if (!m.selL || !m.selR) return;
+        if (!m.selL || !m.selR) return false;
         if (m.selL === m.selR) {
-          m.matched.push(m.selL);
+          m.board.matched.push(m.selL);
           m.score++; m.combo++;
           sfx('ok');
           m.selL = null; m.selR = null;
-          if (m.matched.length === 5) m.board = newMatchBoard();
-          renderReviewHub(area);
+          if (m.board.matched.length === 5) m.board = newMatchBoard();
         } else {
           m.combo = 0; sfx('bad');
           const badL = m.selL;
           m.errId = 'L:' + badL;
           m.selL = null; m.selR = null;
-          renderReviewHub(area);
-          setTimeout(() => { if (ui.match) { ui.match.errId = null; const ma = document.getElementById('mainArea'); if (ma && ui.tab === 'review' && ui.reviewMode === 'match') renderReviewHub(ma); } }, 320);
+          setTimeout(() => {
+            if (ui.match) {
+              ui.match.errId = null;
+              const ma = document.getElementById('mainArea');
+              if (ma && ui.tab === 'review' && ui.reviewMode === 'match') renderReviewHub(ma);
+            }
+          }, 320);
         }
+        renderReviewHub(area);
+        return true;
       };
 
-      area.querySelectorAll('[data-ml]').forEach(b => b.onclick = () => { m.selL = b.dataset.ml; checkPair(); renderReviewHub(area); });
+      area.querySelectorAll('[data-ml]').forEach(b => b.onclick = () => {
+        m.selL = b.dataset.ml;
+        if (!checkPair()) renderReviewHub(area);
+      });
       area.querySelectorAll('[data-mr]').forEach(b => b.onclick = () => {
         const id = b.dataset.mr;
         const it = m.board.right.find(x => x.id === id);
         if (it && !store.quiet) speak(it.text, lang, null, true);
-        m.selR = id; checkPair(); renderReviewHub(area);
+        m.selR = id;
+        if (!checkPair()) renderReviewHub(area);
       });
     }
 

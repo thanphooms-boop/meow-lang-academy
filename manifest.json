@@ -1,0 +1,23 @@
+{
+  "name": "Meow Lang Academy V6.0 Pro",
+  "short_name": "Meow Lang",
+  "description": "รวมชีวิตประจำวัน (30 บท × 15 คำ) และสายบัญชี (25 บท × 15 คำ) ในเว็บเดียว พร้อม SRS, จับคู่ 60 วิ, กระดานคัดจีน-ญี่ปุ่น, อ่านช้อยส์ & เฉลยแปลไทยหลังตรวจ",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#070f1d",
+  "theme_color": "#0ea5e9",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

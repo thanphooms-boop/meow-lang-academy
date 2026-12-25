@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meow-lang-v6-6-pro';
+const CACHE_NAME = 'meow-lang-v6-7-mega';
 const ASSETS = [
   './',
   './index.html',
@@ -14,6 +14,9 @@ self.addEventListener('install', e => {
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+});
+self.addEventListener('message', e => {
+  if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;

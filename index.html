@@ -12,7 +12,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="shortcut icon" href="./favicon.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <title>Meow Lang Academy V7.5 VELVET AUDIO PRO — คอร์ส 3 ภาษา + คุยโต้ตอบยาว</title>
+  <title>Meow Lang Academy V7.6 STORYTELLER FLOW — คอร์ส 3 ภาษา + คุยโต้ตอบยาว</title>
   <style>
     :root {
       --bg: #060d1b;
@@ -2057,7 +2057,7 @@
           theaterAutoPlay: !!s.theaterAutoPlay,
           storiesDone: Array.isArray(s.storiesDone) ? s.storiesDone : [],
           storiesFav: Array.isArray(s.storiesFav) ? s.storiesFav : [],
-          storySpeed: [0.75, 0.85, 0.95, 1.08].includes(Number(s.storySpeed)) ? Number(s.storySpeed) : 0.85,
+          storySpeed: [0.78, 0.90, 1.00, 1.12].includes(Number(s.storySpeed)) ? Number(s.storySpeed) : 0.90,
           storyShowTh: s.storyShowTh === false ? false : true,
           storyAutoNext: s.storyAutoNext === false ? false : true,
           storyAmbient: ['auto', 'off', 'rain', 'space'].includes(s.storyAmbient) ? s.storyAmbient : 'auto',
@@ -3171,7 +3171,7 @@
       if (!store.track) {
         app.innerHTML = `<div class="welcome anim-in">
           <div class="brand-logo"><img src="./icon-192.png" alt="Meow Lang Academy" /></div>
-          <h1>Meow Lang Academy<span class="v-badge">V7.5 VELVET</span></h1>
+          <h1>Meow Lang Academy<span class="v-badge">V7.6 FLOW</span></h1>
           <div class="sub">รวม 4 สายการเรียน • 125 บท • 1,875 คำหลัก • 24 ฉากคุยโต้ตอบยาว (B1–B2) แยกหน้าเรียน ดาว และ SRS ขาดกัน 100% ครับ</div>
           <div class="profile-grid">
             <button class="profile-card ev" id="pickEv">
@@ -5401,72 +5401,40 @@
       updateSleepBadge();
     }
 
-    function analyzeStoryBeat(enText, idx, total) {
+    function analyzeStoryBeat(enText, idx, total, nextText) {
       const t = String(enText || '');
       const tl = t.toLowerCase();
-      // Subtle, natural studio pitch (0.98 - 1.02 only so voices NEVER sound distorted or robotic!)
-      if (idx === 0) return { label: '🌙 เปิดเรื่องนุ่มนวล', rateMul: 0.96, pitch: 0.99, pauseAfter: 780 };
-      if (idx === total - 1) return { label: '💫 บทสรุปชวนคิด', rateMul: 0.93, pitch: 0.98, pauseAfter: 950 };
+      const nt = String(nextText || '').trim();
+      // Real human narrator pacing: tight 240-310ms breath within a paragraph,
+      // thoughtful 540-660ms dramatic beat ONLY before a turn/twist or after a question/reveal!
+      const nextIsTurn = /^(Yet|However|Then|Finally|Instead|Shockingly|Even more|In truth|Amazingly|So tonight)/i.test(nt);
+      const isReveal = t.includes('?') || t.includes('!') || nextIsTurn;
+
+      if (idx === 0) return { label: '🌙 เปิดเรื่องนุ่มนวล', rateMul: 0.97, pitch: 0.99, pauseAfter: nextIsTurn ? 540 : 300, swell: false };
+      if (idx === total - 1) return { label: '💫 บทสรุปชวนคิด', rateMul: 0.94, pitch: 0.98, pauseAfter: 850, swell: true };
       if (t.includes('?') || /mystery|secret|puzzle|strange|baffling|wonder|impossible|nobody/.test(tl)) {
-        return { label: '🔮 จังหวะลึกลับ', rateMul: 0.97, pitch: 1.01, pauseAfter: 820 };
+        return { label: '🔮 จังหวะลึกลับ', rateMul: 0.98, pitch: 1.01, pauseAfter: isReveal ? 560 : 320, swell: isReveal };
       }
       if (t.includes('!') || /astonishing|shockingly|incredible|colossal|breathtaking|suddenly|magical|amazingly/.test(tl)) {
-        return { label: '✨ จังหวะตื่นตา', rateMul: 1.01, pitch: 1.02, pauseAfter: 740 };
+        return { label: '✨ จังหวะตื่นตา', rateMul: 1.02, pitch: 1.02, pauseAfter: isReveal ? 520 : 280, swell: isReveal };
       }
       if (/quiet|silent|dark|deep|sleep|softly|gently|peaceful|midnight|whisper|dream|glow/.test(tl)) {
-        return { label: '🌌 โทนละมุนลึก', rateMul: 0.94, pitch: 0.98, pauseAfter: 800 };
+        return { label: '🌌 โทนละมุนลึก', rateMul: 0.95, pitch: 0.98, pauseAfter: nextIsTurn ? 540 : 310, swell: nextIsTurn };
       }
-      return { label: '📖 เล่าเรื่องลื่นไหล', rateMul: 0.98, pitch: 1.00, pauseAfter: 680 };
+      return { label: '📖 เล่าเรื่องต่อเนื่อง', rateMul: 1.00, pitch: 1.00, pauseAfter: nextIsTurn ? 520 : 250, swell: nextIsTurn };
     }
 
-    function playStoryFrom(idx) {
+    function formatNaturalSpeechText(enText) {
+      // Convert em-dashes and semicolons to natural commas so TTS breathes smoothly without awkward jumps
+      return String(enText || '')
+        .replace(/\s*—\s*/g, ', ')
+        .replace(/\s*;\s*/g, ', ')
+        .trim();
+    }
+
+    function playStoryFrom(idx, isSeamlessNext) {
       const st = SCIENCE_STORIES.find(x => x.id === storyState.activeId);
       if (!st) return;
-      if (!HAS_NATIVE_TTS) {
-        if (idx >= st.lines.length) {
-          stopStoryPlaybackOnly(); duckAmbient(false);
-          if (!Array.isArray(store.storiesDone)) store.storiesDone = [];
-          if (!store.storiesDone.includes(st.id)) { store.storiesDone.push(st.id); save(); }
-          updateStoryPlayerControls();
-          toast('✨ จบเรื่อง "' + st.titleTh + '" แล้วครับ');
-          return;
-        }
-        stopStoryPlaybackOnly();
-        storyState.playing = true;
-        storyState.lineIdx = Math.max(0, idx);
-        const tok = storyState.playToken;
-        if (IS_ANDROID) showWebViewHelperBanner('กำลังใช้เสียงสำรองให้อัตโนมัติ (เปิดใน Chrome จะได้เสียง Neural + ไมค์ครบครับ)');
-        const sndInfo = getStorySoundInfo(st.id);
-        if (sndInfo.id !== 'off') { startAmbient(sndInfo.id); duckAmbient(true); }
-        updateStoryLineClasses(storyState.lineIdx);
-        document.querySelectorAll('.k-line').forEach(el => el.classList.toggle('speaking', Number(el.dataset.li) === storyState.lineIdx));
-        updateStoryPlayerControls();
-        const line = st.lines[storyState.lineIdx];
-        const { meta } = buildWordSpans(line.en);
-        const rate = Number(store.storySpeed || 0.85);
-        playAudioFallback(line.en, 'en', rate, () => {
-          if (tok !== storyState.playToken) return;
-          highlightKaraokeWord(storyState.lineIdx, 0);
-          const totalC = Math.max(1, line.en.length);
-          const estMs = (totalC / (14.0 * rate)) * 1000;
-          const t0 = Date.now();
-          storyState.karaokeTimer = setInterval(() => {
-            if (tok !== storyState.playToken) { clearInterval(storyState.karaokeTimer); return; }
-            const tc = Math.min(0.99, (Date.now() - t0) / Math.max(700, estMs)) * totalC;
-            let hit = 0;
-            for (let i = 0; i < meta.length; i++) { if (tc >= meta[i].start) hit = i; else break; }
-            highlightKaraokeWord(storyState.lineIdx, hit);
-          }, 85);
-        }, () => {
-          if (tok !== storyState.playToken) return;
-          if (storyState.karaokeTimer) { clearInterval(storyState.karaokeTimer); storyState.karaokeTimer = null; }
-          highlightKaraokeWord(storyState.lineIdx, meta.length);
-          document.querySelectorAll('.k-line.speaking').forEach(el => el.classList.remove('speaking'));
-          duckAmbient(false);
-          storyState.pauseTimer = setTimeout(() => { if (tok === storyState.playToken && storyState.playing) playStoryFrom(storyState.lineIdx + 1); }, 700);
-        });
-        return;
-      }
 
       if (idx >= st.lines.length) {
         stopStoryPlaybackOnly();
@@ -5486,15 +5454,67 @@
             storyState.activeId = nextSt.id;
             storyState.lineIdx = 0;
             renderScienceStoriesApp(document.getElementById('app'));
-            playStoryFrom(0);
-          }, 1900);
+            playStoryFrom(0, false);
+          }, 2200);
         } else {
           toast('✨ จบเรื่อง "' + st.titleTh + '" แล้วครับ');
         }
         return;
       }
 
-      stopStoryPlaybackOnly();
+      if (!HAS_NATIVE_TTS) {
+        if (!isSeamlessNext) stopStoryPlaybackOnly();
+        else {
+          storyState.playToken++;
+          if (storyState.karaokeTimer) { clearInterval(storyState.karaokeTimer); storyState.karaokeTimer = null; }
+        }
+        storyState.playing = true;
+        storyState.lineIdx = Math.max(0, idx);
+        const tok = storyState.playToken;
+        if (IS_ANDROID && !isSeamlessNext) showWebViewHelperBanner('กำลังใช้เสียงสำรองให้อัตโนมัติ (เปิดใน Chrome จะได้เสียงต่อเนื่องลื่นที่สุดครับ)');
+        const sndInfo = getStorySoundInfo(st.id);
+        if (sndInfo.id !== 'off') { startAmbient(sndInfo.id); duckAmbient(true); }
+        updateStoryLineClasses(storyState.lineIdx);
+        document.querySelectorAll('.k-line').forEach(el => el.classList.toggle('speaking', Number(el.dataset.li) === storyState.lineIdx));
+        updateStoryPlayerControls();
+        const line = st.lines[storyState.lineIdx];
+        const nextLn = st.lines[storyState.lineIdx + 1];
+        const beat = analyzeStoryBeat(line.en, storyState.lineIdx, st.lines.length, nextLn && nextLn.en);
+        const { meta } = buildWordSpans(line.en);
+        const rate = Number(store.storySpeed || 0.90);
+        playAudioFallback(formatNaturalSpeechText(line.en), 'en', rate, () => {
+          if (tok !== storyState.playToken) return;
+          highlightKaraokeWord(storyState.lineIdx, 0);
+          const totalC = Math.max(1, line.en.length);
+          const estMs = (totalC / (14.2 * rate)) * 1000;
+          const t0 = Date.now();
+          storyState.karaokeTimer = setInterval(() => {
+            if (tok !== storyState.playToken) { clearInterval(storyState.karaokeTimer); return; }
+            const tc = Math.min(0.99, (Date.now() - t0) / Math.max(700, estMs)) * totalC;
+            let hit = 0;
+            for (let i = 0; i < meta.length; i++) { if (tc >= meta[i].start) hit = i; else break; }
+            highlightKaraokeWord(storyState.lineIdx, hit);
+          }, 80);
+        }, () => {
+          if (tok !== storyState.playToken) return;
+          if (storyState.karaokeTimer) { clearInterval(storyState.karaokeTimer); storyState.karaokeTimer = null; }
+          highlightKaraokeWord(storyState.lineIdx, meta.length);
+          document.querySelectorAll('.k-line.speaking').forEach(el => el.classList.remove('speaking'));
+          if (beat.swell) duckAmbient(false);
+          storyState.pauseTimer = setTimeout(() => { if (tok === storyState.playToken && storyState.playing) playStoryFrom(storyState.lineIdx + 1, true); }, beat.pauseAfter);
+        });
+        return;
+      }
+
+      // Seamless continuation: avoid speechSynthesis.cancel() between sentences so audio never clicks or resets!
+      if (!isSeamlessNext) {
+        stopStoryPlaybackOnly();
+      } else {
+        storyState.playToken++;
+        if (storyState.karaokeTimer) { clearInterval(storyState.karaokeTimer); storyState.karaokeTimer = null; }
+        if (storyState.pauseTimer) { clearTimeout(storyState.pauseTimer); storyState.pauseTimer = null; }
+      }
+
       storyState.playing = true;
       storyState.lineIdx = Math.max(0, idx);
       const tok = storyState.playToken;
@@ -5512,14 +5532,15 @@
       updateStoryPlayerControls();
 
       const line = st.lines[storyState.lineIdx];
+      const nextLn = st.lines[storyState.lineIdx + 1];
       const { meta } = buildWordSpans(line.en);
-      const beat = analyzeStoryBeat(line.en, storyState.lineIdx, st.lines.length);
-      const baseRate = Number(store.storySpeed || 0.85);
-      const finalRate = Math.max(0.68, Math.min(1.28, baseRate * beat.rateMul));
+      const beat = analyzeStoryBeat(line.en, storyState.lineIdx, st.lines.length, nextLn && nextLn.en);
+      const baseRate = Number(store.storySpeed || 0.90);
+      const finalRate = Math.max(0.70, Math.min(1.28, baseRate * beat.rateMul));
       const v = pickVoiceFor('story');
 
-      // Speak full sentence smoothly without choppy mid-sentence cuts!
-      const u = new SpeechSynthesisUtterance(line.en);
+      const spokenText = formatNaturalSpeechText(line.en);
+      const u = new SpeechSynthesisUtterance(spokenText);
       u.lang = (v && v.lang) || 'en-US';
       if (v) u.voice = v;
       u.rate = finalRate;
@@ -5545,21 +5566,21 @@
         startKeepAlive();
         highlightKaraokeWord(storyState.lineIdx, 0);
         const totalC = Math.max(1, line.en.length);
-        const estMs = (totalC / (13.8 * finalRate)) * 1000;
+        const estMs = (totalC / (14.2 * finalRate)) * 1000;
         const t0 = Date.now();
         storyState.karaokeTimer = setInterval(() => {
           if (tok !== storyState.playToken || gotBoundary) {
             clearInterval(storyState.karaokeTimer); storyState.karaokeTimer = null; return;
           }
           const elap = Date.now() - t0;
-          if (elap < 280) return;
-          const tc = Math.min(0.99, elap / Math.max(700, estMs)) * totalC;
+          if (elap < 260) return;
+          const tc = Math.min(0.99, elap / Math.max(680, estMs)) * totalC;
           let hit = 0;
           for (let i = 0; i < meta.length; i++) {
             if (tc >= meta[i].start) hit = i; else break;
           }
           highlightKaraokeWord(storyState.lineIdx, hit);
-        }, 85);
+        }, 80);
       };
 
       let ended = false;
@@ -5570,19 +5591,25 @@
         stopKeepAlive();
         highlightKaraokeWord(storyState.lineIdx, meta.length);
         document.querySelectorAll('.k-line.speaking').forEach(el => el.classList.remove('speaking'));
-        duckAmbient(false);
+        // Only gently swell background music on real dramatic story beats (never pumping on every sentence!)
+        if (beat.swell) duckAmbient(false);
         storyState.pauseTimer = setTimeout(() => {
           if (tok !== storyState.playToken || !storyState.playing) return;
-          playStoryFrom(storyState.lineIdx + 1);
+          playStoryFrom(storyState.lineIdx + 1, true);
         }, beat.pauseAfter);
       };
       u.onend = onFinish;
       u.onerror = onFinish;
 
-      setTimeout(() => {
-        if (tok !== storyState.playToken) return;
+      // Launch immediately when chaining seamlessly, small 30ms settle only after manual cancel
+      if (isSeamlessNext) {
         try { window.speechSynthesis.speak(u); } catch (e) { onFinish(); }
-      }, 45);
+      } else {
+        setTimeout(() => {
+          if (tok !== storyState.playToken) return;
+          try { window.speechSynthesis.speak(u); } catch (e) { onFinish(); }
+        }, 30);
+      }
     }
 
     function renderScienceStoriesApp(app) {
@@ -5704,10 +5731,10 @@
       const stIdx = SCIENCE_STORIES.findIndex(x => x.id === st.id);
       const isFavS = favArr.includes(st.id);
       const speeds = [
-        { v: 0.75, lb: '🐢 0.75x ช้า' },
-        { v: 0.85, lb: '🌙 0.85x ฟังสบาย' },
-        { v: 0.95, lb: '🔊 0.95x ปกติ' },
-        { v: 1.08, lb: '⚡ 1.08x เร็ว' }
+        { v: 0.78, lb: '🐢 0.78x ช้า' },
+        { v: 0.90, lb: '🌙 0.90x เล่านิทาน' },
+        { v: 1.00, lb: '🔊 1.0x ปกติ' },
+        { v: 1.12, lb: '⚡ 1.12x เร็ว' }
       ];
       const curSnd = getStorySoundInfo(st.id);
       const ambLabels = { auto: curSnd.label, rain: '🎼 พิณสายน้ำนุ่มๆ', space: '🎹 เปียโนดวงดาว', off: '🔇 เพลงประกอบ: ปิด' };
@@ -7105,7 +7132,7 @@
       const rows = words.map((w, i) => `<tr><td>${i + 1}</td><td><b>${esc(getText(w, lang))}</b><br><small style="color:#475569;">${esc(getRead(w, lang))}</small></td><td>${esc(w.th)}</td><td style="color:#64748b;font-size:11px;">${esc(w.scene || '')}</td></tr>`).join('');
       const win = window.open('', '_blank');
       if (!win) return toast('กรุณาอนุญาตหน้าต่างป๊อปอัปเพื่อพิมพ์ PDF ครับ');
-      win.document.write(`<!doctype html><html lang="th"><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font-family:-apple-system,BlinkMacSystemFont,'Noto Sans Thai',sans-serif;padding:24px;color:#0f172a}h1{font-size:18px;margin:0 0 6px}p{font-size:12px;color:#475569;margin:0 0 14px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #cbd5e1;padding:7px 9px;text-align:left;vertical-align:top}th{background:#f1f5f9}@media print{.no-p{display:none}}</style></head><body><div class="no-p" style="margin-bottom:12px;"><button onclick="window.print()" style="padding:8px 16px;background:#0ea5e9;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;">🖨️ พิมพ์ / บันทึกเป็น PDF</button></div><h1>${esc(title)}</h1><p>จำนวน ${words.length} คำ • สร้างจาก Meow Lang Academy V7.5 VELVET AUDIO PRO</p><table><thead><tr><th>#</th><th>คำศัพท์ (${esc(langMeta(lang).name)})</th><th>ความหมายภาษาไทย</th><th>สถานการณ์</th></tr></thead><tbody>${rows}</tbody></table></body></html>`);
+      win.document.write(`<!doctype html><html lang="th"><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font-family:-apple-system,BlinkMacSystemFont,'Noto Sans Thai',sans-serif;padding:24px;color:#0f172a}h1{font-size:18px;margin:0 0 6px}p{font-size:12px;color:#475569;margin:0 0 14px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #cbd5e1;padding:7px 9px;text-align:left;vertical-align:top}th{background:#f1f5f9}@media print{.no-p{display:none}}</style></head><body><div class="no-p" style="margin-bottom:12px;"><button onclick="window.print()" style="padding:8px 16px;background:#0ea5e9;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;">🖨️ พิมพ์ / บันทึกเป็น PDF</button></div><h1>${esc(title)}</h1><p>จำนวน ${words.length} คำ • สร้างจาก Meow Lang Academy V7.6 STORYTELLER FLOW</p><table><thead><tr><th>#</th><th>คำศัพท์ (${esc(langMeta(lang).name)})</th><th>ความหมายภาษาไทย</th><th>สถานการณ์</th></tr></thead><tbody>${rows}</tbody></table></body></html>`);
       win.document.close();
       setTimeout(() => { try { win.print(); } catch (e) {} }, 250);
     }

@@ -1,4 +1,4 @@
-const CACHE = 'meow-lang-v7-5-velvet';
+const CACHE = 'meow-lang-v7-6-flow';
 const ASSETS = [
   './',
   './index.html',

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meow-lang-v6-7-mega';
+const CACHE_NAME = 'meow-lang-v6-8-market';
 const ASSETS = [
   './',
   './index.html',
@@ -7,7 +7,8 @@ const ASSETS = [
   './icon-192.png',
   './icon-512.png',
   './track-everyday.webp',
-  './track-account.webp'
+  './track-account.webp',
+  './track-market.webp'
 ];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));

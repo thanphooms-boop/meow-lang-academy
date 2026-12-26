@@ -12,7 +12,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="shortcut icon" href="./favicon.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <title>Meow Lang Academy V7.3 PRO KARAOKE — คอร์ส 3 ภาษา + คุยโต้ตอบยาว</title>
+  <title>Meow Lang Academy V7.4 ANDROID PRO — คอร์ส 3 ภาษา + คุยโต้ตอบยาว</title>
   <style>
     :root {
       --bg: #060d1b;
@@ -1767,6 +1767,30 @@
       box-shadow: 0 8px 26px rgba(56, 189, 248, 0.24) !important;
     }
 
+  
+    /* ===== V7.4 ANDROID / WEBVIEW SMART LAUNCHER BANNER ===== */
+    .wv-banner {
+      position: fixed; top: calc(8px + env(safe-area-inset-top, 0px)); left: 10px; right: 10px; z-index: 9999;
+      max-width: 560px; margin: 0 auto;
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.97), rgba(30, 27, 75, 0.97));
+      border: 1.5px solid rgba(56, 189, 248, 0.55); border-radius: 18px;
+      padding: 12px 14px; color: #f8fafc;
+      box-shadow: 0 14px 36px rgba(2, 6, 23, 0.72);
+      display: flex; flex-direction: column; gap: 9px;
+      animation: thPop 0.25s ease;
+    }
+    .wv-banner-acts { display: flex; gap: 7px; flex-wrap: wrap; }
+    .wv-btn-chrome {
+      flex: 1; min-width: 170px; border: none; border-radius: 12px; padding: 9px 12px;
+      background: linear-gradient(135deg, #0ea5e9, #10b981); color: #fff;
+      font-size: 12.5px; font-weight: 900; cursor: pointer; text-align: center; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .wv-btn-sub {
+      border: 1px solid rgba(148,163,184,0.34); background: rgba(255,255,255,0.08); color: #e2e8f0;
+      border-radius: 12px; padding: 8px 11px; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+
   </style>
 </head>
 <body>
@@ -2369,6 +2393,84 @@
       const ranked = getRankedVoices(code);
       return ranked[0] || null;
     }
+    const IS_ANDROID = /Android/i.test(navigator.userAgent || '');
+    const IS_INAPP_WV = /Line\/|FBAN|FBAV|Instagram|Messenger|KAKAOTALK|MicroMessenger|; wv\)/i.test(navigator.userAgent || '');
+    const HAS_NATIVE_TTS = ('speechSynthesis' in window) && (typeof SpeechSynthesisUtterance !== 'undefined');
+    let _fallbackAudio = null;
+
+    function stopFallbackAudio() {
+      try {
+        if (_fallbackAudio) {
+          _fallbackAudio.pause();
+          _fallbackAudio.onended = null;
+          _fallbackAudio.onerror = null;
+          _fallbackAudio.src = '';
+          _fallbackAudio = null;
+        }
+      } catch (e) {}
+    }
+
+    function openInAndroidChromeUrl() {
+      try {
+        const u = window.location.href.replace(/^https?:\/\//i, '');
+        return 'intent://' + u + '#Intent;scheme=https;package=com.android.chrome;end';
+      } catch (e) { return window.location.href; }
+    }
+
+    function showWebViewHelperBanner(reasonText) {
+      if (document.getElementById('wvHelperBanner')) return;
+      const div = document.createElement('div');
+      div.id = 'wvHelperBanner';
+      div.className = 'wv-banner';
+      const chromeUrl = openInAndroidChromeUrl();
+      div.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+          <div style="font-size:12.5px;line-height:1.45;">
+            <b>📱 เปิดผ่านแอปอื่นอยู่ (In-App Browser)</b><br/>
+            <span style="color:#cbd5e1;">${esc(reasonText || 'ระบบกำลังใช้เสียงสำรองให้แทน แต่ถ้าเปิดใน Chrome หรือ Edge จะได้เสียง AI พรีเมียม + อัดเสียงไมค์ครบ 100% ครับ')}</span>
+          </div>
+          <button class="wv-btn-sub" id="wvClose" style="padding:4px 9px;">✕</button>
+        </div>
+        <div class="wv-banner-acts">
+          ${IS_ANDROID ? `<a class="wv-btn-chrome" href="${chromeUrl}">🌐 เปิดใน Chrome ทันที</a>` : ''}
+          <button class="wv-btn-sub" id="wvCopy">📋 คัดลอกลิงก์</button>
+        </div>`;
+      document.body.appendChild(div);
+      document.getElementById('wvClose').onclick = () => div.remove();
+      document.getElementById('wvCopy').onclick = async () => {
+        try { await navigator.clipboard.writeText(window.location.href); toast('📋 คัดลอกลิงก์แล้ว นำไปวางใน Chrome/Edge ได้เลยครับ'); }
+        catch (e) { toast('ลิงก์: ' + window.location.href); }
+      };
+    }
+
+    function playAudioFallback(text, code, rate, onStartCb, onEndCb) {
+      stopFallbackAudio();
+      const tl = code === 'zh' ? 'zh-CN' : (code === 'ja' ? 'ja' : (code === 'th' ? 'th' : 'en'));
+      const clean = String(text || '').trim().slice(0, 190);
+      if (!clean) { if (onEndCb) onEndCb(); return; }
+      const url = 'https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=' + encodeURIComponent(tl) + '&q=' + encodeURIComponent(clean);
+      try {
+        const a = new Audio(url);
+        a.playbackRate = Math.max(0.65, Math.min(1.5, Number(rate || 1.0)));
+        _fallbackAudio = a;
+        let finished = false;
+        const done = () => { if (finished) return; finished = true; if (onEndCb) onEndCb(); };
+        a.onplay = () => { if (onStartCb) onStartCb(); };
+        a.onended = done;
+        a.onerror = () => {
+          if (IS_ANDROID || IS_INAPP_WV) showWebViewHelperBanner('แอปนี้บล็อกเสียงอ่านอัตโนมัติ กดปุ่มด้านล่างเพื่อเปิดใน Chrome ได้เลยครับ');
+          done();
+        };
+        const p = a.play();
+        if (p && p.catch) p.catch(() => {
+          if (IS_ANDROID || IS_INAPP_WV) showWebViewHelperBanner('แตะปุ่มด้านล่างเพื่อเปิดใน Chrome (เสียง AI + ไมค์ใช้ได้ครบ 100% ครับ)');
+          done();
+        });
+      } catch (e) {
+        if (onEndCb) onEndCb();
+      }
+    }
+
     let _speechToken = 0;
     let _keepAliveTimer = null;
     function stopKeepAlive() {
@@ -2376,6 +2478,8 @@
     }
     function startKeepAlive() {
       stopKeepAlive();
+      // Skip resume() heartbeat on Android Chrome because calling resume() mid-speech can stutter on Samsung/Android
+      if (IS_ANDROID) return;
       _keepAliveTimer = setInterval(() => {
         try {
           if (window.speechSynthesis && window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
@@ -2388,9 +2492,11 @@
     }
     function speak(text, code, rateOverride, silentIfQuiet, onEndCb) {
       if (silentIfQuiet && store.quiet) { if (onEndCb) onEndCb(); return; }
-      if (!('speechSynthesis' in window)) {
-        if (!silentIfQuiet) toast('เครื่องนี้ไม่รองรับเสียงอ่านครับ');
-        if (onEndCb) onEndCb();
+      if (!HAS_NATIVE_TTS) {
+        stopFallbackAudio();
+        const rate = Math.max(0.65, Math.min(1.5, Number(rateOverride || store.speed || 1.0)));
+        if (IS_ANDROID && IS_INAPP_WV) showWebViewHelperBanner();
+        playAudioFallback(text, code, rate, null, onEndCb);
         return;
       }
       try {
@@ -2531,7 +2637,7 @@
       const pl = ui.playlist;
       if (pl && pl.timer) { clearTimeout(pl.timer); pl.timer = null; }
       if (pl) pl.playing = false;
-      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+      stopFallbackAudio(); try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
     }
     function getAchievements(code) {
       const p = syncDailyState(code), ls = curLessons();
@@ -2567,10 +2673,15 @@
       if (_chatKaraokeTimer) { clearInterval(_chatKaraokeTimer); _chatKaraokeTimer = null; }
       stopKeepAlive();
       document.querySelectorAll('.chat-row.speaking').forEach(el => el.classList.remove('speaking'));
-      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+      stopFallbackAudio(); try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
     }
     function speakLessonChatLine(ln, idx, code, onDone) {
-      if (!('speechSynthesis' in window)) { if (onDone) onDone(); return; }
+      if (!HAS_NATIVE_TTS) {
+        const txt = getText(ln, code);
+        if (IS_ANDROID) showWebViewHelperBanner();
+        playAudioFallback(txt, code, Number(store.speed || 1.0), null, onDone);
+        return;
+      }
       stopLessonChatAudio();
       const tok = _chatToken;
       const txt = getText(ln, code);
@@ -2938,7 +3049,7 @@
     function stopShadowing() {
       ui.shadowing = false;
       if (ui.shadowTimer) { clearTimeout(ui.shadowTimer); ui.shadowTimer = null; }
-      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+      stopFallbackAudio(); try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
     }
     function cycleSpeed() {
       const speeds = [0.6, 1.0, 1.35];
@@ -3060,7 +3171,7 @@
       if (!store.track) {
         app.innerHTML = `<div class="welcome anim-in">
           <div class="brand-logo"><img src="./icon-192.png" alt="Meow Lang Academy" /></div>
-          <h1>Meow Lang Academy<span class="v-badge">V7.3 PRO</span></h1>
+          <h1>Meow Lang Academy<span class="v-badge">V7.4 PRO</span></h1>
           <div class="sub">รวม 4 สายการเรียน • 125 บท • 1,875 คำหลัก • 24 ฉากคุยโต้ตอบยาว (B1–B2) แยกหน้าเรียน ดาว และ SRS ขาดกัน 100% ครับ</div>
           <div class="profile-grid">
             <button class="profile-card ev" id="pickEv">
@@ -5266,7 +5377,7 @@
       if (storyState.karaokeTimer) { clearInterval(storyState.karaokeTimer); storyState.karaokeTimer = null; }
       if (storyState.pauseTimer) { clearTimeout(storyState.pauseTimer); storyState.pauseTimer = null; }
       stopKeepAlive();
-      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+      stopFallbackAudio(); try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
     }
 
     function stopStoryAll() {
@@ -5380,8 +5491,50 @@
     function playStoryFrom(idx) {
       const st = SCIENCE_STORIES.find(x => x.id === storyState.activeId);
       if (!st) return;
-      if (!('speechSynthesis' in window)) {
-        toast('เครื่องนี้ไม่รองรับเสียงอ่านครับ');
+      if (!HAS_NATIVE_TTS) {
+        // Still play full story + karaoke using HTML5 Audio fallback on Android WebView!
+        if (idx >= st.lines.length) {
+          stopStoryPlaybackOnly(); duckAmbient(false);
+          if (!Array.isArray(store.storiesDone)) store.storiesDone = [];
+          if (!store.storiesDone.includes(st.id)) { store.storiesDone.push(st.id); save(); }
+          updateStoryPlayerControls();
+          toast('✨ จบเรื่อง "' + st.titleTh + '" แล้วครับ');
+          return;
+        }
+        stopStoryPlaybackOnly();
+        storyState.playing = true;
+        storyState.lineIdx = Math.max(0, idx);
+        const tok = storyState.playToken;
+        if (IS_ANDROID) showWebViewHelperBanner('กำลังใช้เสียงสำรองให้อัตโนมัติ (เปิดใน Chrome จะได้เสียง Neural + ไมค์ครบครับ)');
+        const sndInfo = getStorySoundInfo(st.id);
+        if (sndInfo.id !== 'off') { startAmbient(sndInfo.id); duckAmbient(true); }
+        updateStoryLineClasses(storyState.lineIdx);
+        document.querySelectorAll('.k-line').forEach(el => el.classList.toggle('speaking', Number(el.dataset.li) === storyState.lineIdx));
+        updateStoryPlayerControls();
+        const line = st.lines[storyState.lineIdx];
+        const { meta } = buildWordSpans(line.en);
+        const rate = Number(store.storySpeed || 0.90);
+        playAudioFallback(line.en, 'en', rate, () => {
+          if (tok !== storyState.playToken) return;
+          highlightKaraokeWord(storyState.lineIdx, 0);
+          const totalC = Math.max(1, line.en.length);
+          const estMs = (totalC / (14.0 * rate)) * 1000;
+          const t0 = Date.now();
+          storyState.karaokeTimer = setInterval(() => {
+            if (tok !== storyState.playToken) { clearInterval(storyState.karaokeTimer); return; }
+            const tc = Math.min(0.99, (Date.now() - t0) / Math.max(700, estMs)) * totalC;
+            let hit = 0;
+            for (let i = 0; i < meta.length; i++) { if (tc >= meta[i].start) hit = i; else break; }
+            highlightKaraokeWord(storyState.lineIdx, hit);
+          }, 85);
+        }, () => {
+          if (tok !== storyState.playToken) return;
+          if (storyState.karaokeTimer) { clearInterval(storyState.karaokeTimer); storyState.karaokeTimer = null; }
+          highlightKaraokeWord(storyState.lineIdx, meta.length);
+          document.querySelectorAll('.k-line.speaking').forEach(el => el.classList.remove('speaking'));
+          duckAmbient(false);
+          storyState.pauseTimer = setTimeout(() => { if (tok === storyState.playToken && storyState.playing) playStoryFrom(storyState.lineIdx + 1); }, 650);
+        });
         return;
       }
       if (idx >= st.lines.length) {
@@ -5875,7 +6028,7 @@
       if (theaterState.karaokeTimer) { clearInterval(theaterState.karaokeTimer); theaterState.karaokeTimer = null; }
       if (theaterState.autoTimer) { clearTimeout(theaterState.autoTimer); theaterState.autoTimer = null; }
       stopKeepAlive();
-      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+      stopFallbackAudio(); try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
     }
 
     function highlightTheaterWord(lineIdx, activeWi) {
@@ -5891,8 +6044,40 @@
 
     function speakTheaterLine(conv, lineIdx, rateOverride) {
       if (!conv || !conv.lines[lineIdx]) return;
-      if (!('speechSynthesis' in window)) {
-        toast('เครื่องนี้ไม่รองรับเสียงอ่านครับ');
+      if (!HAS_NATIVE_TTS) {
+        stopTheaterAll();
+        theaterState.activeIdx = lineIdx;
+        theaterState.speaking = true;
+        const tok = theaterState.playToken;
+        if (IS_ANDROID) showWebViewHelperBanner('กำลังใช้เสียงสำรองให้อัตโนมัติ (เปิดใน Chrome จะแยกเสียง AI หลายคน + ใช้ไมค์ได้ครับ)');
+        document.querySelectorAll('.th-bubble').forEach(el => {
+          const isMe = Number(el.dataset.ti) === lineIdx;
+          el.classList.toggle('active', isMe);
+          el.classList.toggle('speaking', isMe);
+        });
+        const ln = conv.lines[lineIdx];
+        const { meta } = buildWordSpans(ln.en);
+        const rate = Number(rateOverride || store.theaterSpeed || 0.95);
+        playAudioFallback(ln.en, 'en', rate, () => {
+          if (tok !== theaterState.playToken) return;
+          highlightTheaterWord(lineIdx, 0);
+          const totalC = Math.max(1, ln.en.length);
+          const estMs = (totalC / (14.2 * rate)) * 1000;
+          const t0 = Date.now();
+          theaterState.karaokeTimer = setInterval(() => {
+            if (tok !== theaterState.playToken) { clearInterval(theaterState.karaokeTimer); return; }
+            const tc = Math.min(0.99, (Date.now() - t0) / Math.max(700, estMs)) * totalC;
+            let hit = 0;
+            for (let i = 0; i < meta.length; i++) { if (tc >= meta[i].start) hit = i; else break; }
+            highlightTheaterWord(lineIdx, hit);
+          }, 85);
+        }, () => {
+          if (tok !== theaterState.playToken) return;
+          theaterState.speaking = false;
+          if (theaterState.karaokeTimer) { clearInterval(theaterState.karaokeTimer); theaterState.karaokeTimer = null; }
+          highlightTheaterWord(lineIdx, meta.length);
+          document.querySelectorAll('.th-bubble.speaking').forEach(el => el.classList.remove('speaking'));
+        });
         return;
       }
       stopTheaterAll();
@@ -6922,27 +7107,43 @@
         return;
       }
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
-        return toast('⚠️ เบราว์เซอร์นี้ไม่รองรับการอัดเสียงในเครื่องครับ');
+        if (IS_ANDROID || IS_INAPP_WV) {
+          showWebViewHelperBanner('แอปนี้ไม่อนุญาตให้ใช้ไมโครโฟน กดปุ่ม "เปิดใน Chrome ทันที" เพื่ออัดเสียงเทียบได้ 100% ครับ');
+        }
+        return toast('⚠️ เปิดเว็บนี้ใน Chrome เพื่อใช้ไมโครโฟนอัดเสียงครับ');
       }
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         clearVoiceRec();
-        const mr = new MediaRecorder(stream);
+        let mrOpts = {};
+        if (typeof MediaRecorder.isTypeSupported === 'function') {
+          if (MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) mrOpts = { mimeType: 'audio/webm;codecs=opus' };
+          else if (MediaRecorder.isTypeSupported('audio/webm')) mrOpts = { mimeType: 'audio/webm' };
+          else if (MediaRecorder.isTypeSupported('audio/mp4')) mrOpts = { mimeType: 'audio/mp4' };
+        }
+        const mr = Object.keys(mrOpts).length ? new MediaRecorder(stream, mrOpts) : new MediaRecorder(stream);
         ui.rec = { recording: true, mr, chunks: [], url: '', wordId };
         mr.ondataavailable = ev => { if (ev.data && ev.data.size) ui.rec.chunks.push(ev.data); };
         mr.onstop = () => {
           stream.getTracks().forEach(t => t.stop());
-          const blob = new Blob(ui.rec.chunks, { type: mr.mimeType || 'audio/webm' });
+          const mime = mr.mimeType || (ui.rec.chunks[0] && ui.rec.chunks[0].type) || 'audio/webm';
+          const blob = new Blob(ui.rec.chunks, { type: mime });
           ui.rec.url = URL.createObjectURL(blob);
           ui.rec.recording = false;
           toast('✅ อัดเสียงเสร็จแล้ว กด "▶️ ฟังเสียงเรา" เพื่อเทียบได้เลยครับ');
           render();
         };
         mr.start();
-        toast('🎙️ กำลังอัดเสียง... กดอีกครั้งเพื่อหยุดครับ');
+        toast('🎙️ กำลังอัดเสียง... พูดแล้วกดหยุดได้เลยครับ');
         render();
+        setTimeout(() => { if (ui.rec.recording && ui.rec.mr === mr) { try { mr.stop(); } catch (e) {} } }, 10000);
       } catch (e) {
-        toast('⚠️ กรุณาอนุญาตการใช้ไมโครโฟนในเบราว์เซอร์ก่อนครับ');
+        ui.rec.recording = false;
+        if (IS_ANDROID && IS_INAPP_WV) {
+          showWebViewHelperBanner('แอปนี้บล็อกสิทธิ์ไมโครโฟน กดปุ่ม "เปิดใน Chrome ทันที" แล้วอนุญาตไมค์ได้เลยครับ');
+        } else {
+          toast('⚠️ แตะไอคอนตั้งค่าข้างช่องเว็บใน Chrome แล้วอนุญาต "ไมโครโฟน" ครับ');
+        }
       }
     }
     function playVoiceRec() {
@@ -6997,7 +7198,7 @@
       const rows = words.map((w, i) => `<tr><td>${i + 1}</td><td><b>${esc(getText(w, lang))}</b><br><small style="color:#475569;">${esc(getRead(w, lang))}</small></td><td>${esc(w.th)}</td><td style="color:#64748b;font-size:11px;">${esc(w.scene || '')}</td></tr>`).join('');
       const win = window.open('', '_blank');
       if (!win) return toast('กรุณาอนุญาตหน้าต่างป๊อปอัปเพื่อพิมพ์ PDF ครับ');
-      win.document.write(`<!doctype html><html lang="th"><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font-family:-apple-system,BlinkMacSystemFont,'Noto Sans Thai',sans-serif;padding:24px;color:#0f172a}h1{font-size:18px;margin:0 0 6px}p{font-size:12px;color:#475569;margin:0 0 14px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #cbd5e1;padding:7px 9px;text-align:left;vertical-align:top}th{background:#f1f5f9}@media print{.no-p{display:none}}</style></head><body><div class="no-p" style="margin-bottom:12px;"><button onclick="window.print()" style="padding:8px 16px;background:#0ea5e9;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;">🖨️ พิมพ์ / บันทึกเป็น PDF</button></div><h1>${esc(title)}</h1><p>จำนวน ${words.length} คำ • สร้างจาก Meow Lang Academy V7.3 PRO KARAOKE</p><table><thead><tr><th>#</th><th>คำศัพท์ (${esc(langMeta(lang).name)})</th><th>ความหมายภาษาไทย</th><th>สถานการณ์</th></tr></thead><tbody>${rows}</tbody></table></body></html>`);
+      win.document.write(`<!doctype html><html lang="th"><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font-family:-apple-system,BlinkMacSystemFont,'Noto Sans Thai',sans-serif;padding:24px;color:#0f172a}h1{font-size:18px;margin:0 0 6px}p{font-size:12px;color:#475569;margin:0 0 14px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #cbd5e1;padding:7px 9px;text-align:left;vertical-align:top}th{background:#f1f5f9}@media print{.no-p{display:none}}</style></head><body><div class="no-p" style="margin-bottom:12px;"><button onclick="window.print()" style="padding:8px 16px;background:#0ea5e9;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;">🖨️ พิมพ์ / บันทึกเป็น PDF</button></div><h1>${esc(title)}</h1><p>จำนวน ${words.length} คำ • สร้างจาก Meow Lang Academy V7.4 ANDROID PRO</p><table><thead><tr><th>#</th><th>คำศัพท์ (${esc(langMeta(lang).name)})</th><th>ความหมายภาษาไทย</th><th>สถานการณ์</th></tr></thead><tbody>${rows}</tbody></table></body></html>`);
       win.document.close();
       setTimeout(() => { try { win.print(); } catch (e) {} }, 250);
     }
@@ -7075,6 +7276,7 @@
       });
     }
     render();
+    if (IS_ANDROID && (IS_INAPP_WV || !HAS_NATIVE_TTS)) { setTimeout(() => showWebViewHelperBanner('คุณเปิดผ่านแอปอื่น (WebView) อยู่ — เสียงอ่านจะใช้ระบบสำรองให้ทันที แต่แนะนำกดเปิดใน Chrome เพื่อใช้ไมโครโฟนและเสียง AI เต็มประสิทธิภาพครับ'), 700); }
   </script>
 </body>
 </html>

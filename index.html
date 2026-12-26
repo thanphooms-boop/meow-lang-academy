@@ -12,7 +12,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="shortcut icon" href="./favicon.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <title>Meow Lang Academy V7.2 AUDIO THEATER PRO — คอร์ส 3 ภาษา + คุยโต้ตอบยาว</title>
+  <title>Meow Lang Academy V7.3 PRO KARAOKE — คอร์ส 3 ภาษา + คุยโต้ตอบยาว</title>
   <style>
     :root {
       --bg: #060d1b;
@@ -1728,6 +1728,45 @@
     }
     body.light .sound-badge-pill { color: #0369a1; background: rgba(56, 189, 248, 0.12); }
 
+  
+    /* ===== V7.3 LIVE REAL-TIME EQUALIZER WAVE & UNIFIED KARAOKE POLISH ===== */
+    .live-eq {
+      display: inline-flex; align-items: flex-end; gap: 2.5px; height: 13px; vertical-align: middle;
+    }
+    .live-eq i {
+      display: block; width: 2.8px; border-radius: 99px; background: #fde68a;
+      animation: eqBounce 0.72s ease-in-out infinite;
+    }
+    .live-eq i:nth-child(1) { height: 5px; animation-delay: 0s; }
+    .live-eq i:nth-child(2) { height: 11px; animation-delay: 0.16s; }
+    .live-eq i:nth-child(3) { height: 7px; animation-delay: 0.32s; }
+    .live-eq i:nth-child(4) { height: 12px; animation-delay: 0.48s; }
+    body.light .live-eq i { background: #7c3aed; }
+    @keyframes eqBounce {
+      0%, 100% { transform: scaleY(0.38); opacity: 0.7; }
+      50% { transform: scaleY(1.0); opacity: 1; }
+    }
+    .k-live-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 7px; font-size: 11px; font-weight: 800; color: #c4b5fd;
+    }
+    .k-beat-pill {
+      display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px;
+      background: rgba(167,139,250,0.18); border: 1px solid rgba(167,139,250,0.34); color: #e9d5ff;
+    }
+    body.light .k-beat-pill { color: #5b21b6; background: rgba(139,92,246,0.12); }
+    .k-live-tag {
+      display: none; align-items: center; gap: 6px; color: #fde68a; font-size: 11px; font-weight: 900;
+    }
+    body.light .k-live-tag { color: #6d28d9; }
+    .k-line.speaking .k-live-tag,
+    .th-bubble.speaking .k-live-tag,
+    .chat-row.speaking .k-live-tag { display: inline-flex; }
+    .chat-row.speaking .chat-bubble {
+      border-color: var(--accent) !important;
+      box-shadow: 0 8px 26px rgba(56, 189, 248, 0.24) !important;
+    }
+
   </style>
 </head>
 <body>
@@ -2521,19 +2560,103 @@
         { ico: '⭐', name: 'นักสะสมคำโปรด', desc: 'กดดาวเก็บคำโปรด ≥ 5 คำ', ok: favCount >= 5 },
       ];
     }
+    let _chatToken = 0;
+    let _chatKaraokeTimer = null;
+    function stopLessonChatAudio() {
+      _chatToken++;
+      if (_chatKaraokeTimer) { clearInterval(_chatKaraokeTimer); _chatKaraokeTimer = null; }
+      stopKeepAlive();
+      document.querySelectorAll('.chat-row.speaking').forEach(el => el.classList.remove('speaking'));
+      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+    }
+    function speakLessonChatLine(ln, idx, code, onDone) {
+      if (!('speechSynthesis' in window)) { if (onDone) onDone(); return; }
+      stopLessonChatAudio();
+      const tok = _chatToken;
+      const txt = getText(ln, code);
+      const row = document.querySelector(`.chat-row[data-ci="${idx}"]`);
+      if (row) {
+        row.classList.add('speaking');
+        try { row.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+      }
+      const u = new SpeechSynthesisUtterance(txt);
+      u.lang = langMeta(code).bcp;
+      // Distinct male/female voices + natural expressive intonation for lesson dialogues
+      const v = (code === 'en') ? pickCastVoice(ln.who === 'me' ? 'm1' : 'f1') : pickVoiceFor(code);
+      if (v) u.voice = v;
+      const baseSpd = Number(store.speed || 1.0);
+      const isQ = /[?？]/.test(txt);
+      const isExc = /[!！]/.test(txt);
+      u.rate = Math.max(0.55, Math.min(1.5, baseSpd * (isExc ? 1.04 : 0.96)));
+      const baseP = ln.who === 'me' ? 0.94 : 1.05;
+      u.pitch = Math.max(0.78, Math.min(1.24, baseP + (isQ ? 0.05 : (isExc ? 0.04 : 0))));
+
+      const { meta } = buildWordSpans(txt);
+      const hlWord = (wi) => {
+        if (!row) return;
+        row.querySelectorAll('.k-word').forEach((sp, k) => {
+          if (k < wi) { sp.classList.add('spoken'); sp.classList.remove('current'); }
+          else if (k === wi) { sp.classList.add('current'); sp.classList.remove('spoken'); }
+          else { sp.classList.remove('spoken', 'current'); }
+        });
+      };
+
+      let gotB = false;
+      u.onboundary = (ev) => {
+        if (tok !== _chatToken || (ev.name && ev.name !== 'word')) return;
+        gotB = true;
+        if (_chatKaraokeTimer) { clearInterval(_chatKaraokeTimer); _chatKaraokeTimer = null; }
+        const ci = ev.charIndex || 0;
+        let hit = 0;
+        for (let k = 0; k < meta.length; k++) { if (ci >= meta[k].start) hit = k; else break; }
+        hlWord(hit);
+      };
+      u.onstart = () => {
+        if (tok !== _chatToken) return;
+        startKeepAlive();
+        hlWord(0);
+        if (code === 'en' && meta.length > 1) {
+          const totalC = Math.max(1, txt.length);
+          const estMs = (totalC / (14.2 * u.rate)) * 1000;
+          const t0 = Date.now();
+          _chatKaraokeTimer = setInterval(() => {
+            if (tok !== _chatToken || gotB) { clearInterval(_chatKaraokeTimer); _chatKaraokeTimer = null; return; }
+            const elap = Date.now() - t0;
+            if (elap < 280) return;
+            const tc = Math.min(0.99, elap / Math.max(650, estMs)) * totalC;
+            let hit = 0;
+            for (let k = 0; k < meta.length; k++) { if (tc >= meta[k].start) hit = k; else break; }
+            hlWord(hit);
+          }, 85);
+        }
+      };
+      let fin = false;
+      const done = () => {
+        if (fin || tok !== _chatToken) return;
+        fin = true;
+        if (_chatKaraokeTimer) { clearInterval(_chatKaraokeTimer); _chatKaraokeTimer = null; }
+        stopKeepAlive();
+        hlWord(meta.length);
+        if (row) row.classList.remove('speaking');
+        if (onDone) onDone();
+      };
+      u.onend = done;
+      u.onerror = done;
+      setTimeout(() => { if (tok === _chatToken) try { window.speechSynthesis.speak(u); } catch (e) { done(); } }, 35);
+    }
     function playChatAll(lines, code) {
       if (!('speechSynthesis' in window)) return;
-      window.speechSynthesis.cancel();
+      stopLessonChatAudio();
       let i = 0;
-      const next = () => {
+      const runNext = () => {
         if (i >= lines.length) return;
-        const u = new SpeechSynthesisUtterance(getText(lines[i++], code));
-        u.lang = langMeta(code).bcp; const v = pickVoiceFor(code); if (v) u.voice = v; u.rate = Number(store.speed || 1.0);
-        u.onend = () => setTimeout(next, 220);
-        window.speechSynthesis.speak(u);
+        const curIdx = i++;
+        speakLessonChatLine(lines[curIdx], curIdx, code, () => {
+          setTimeout(runNext, 420);
+        });
       };
-      next();
-      toast('🔊 กำลังเล่นบทสนทนาต่อเนื่อง');
+      runNext();
+      toast('🎙️ กำลังเล่นบทสนทนาแบบแยกเสียง + คาราโอเกะ');
     }
     function runMic(code, cb) {
       if (!navigator.onLine) { toast('ออฟไลน์อยู่ครับ เปลี่ยนเป็นพิมพ์ตอบแทน'); cb({ ok: false, offline: true }); return; }
@@ -2937,7 +3060,7 @@
       if (!store.track) {
         app.innerHTML = `<div class="welcome anim-in">
           <div class="brand-logo"><img src="./icon-192.png" alt="Meow Lang Academy" /></div>
-          <h1>Meow Lang Academy<span class="v-badge">V7.2 THEATER</span></h1>
+          <h1>Meow Lang Academy<span class="v-badge">V7.3 PRO</span></h1>
           <div class="sub">รวม 4 สายการเรียน • 125 บท • 1,875 คำหลัก • 24 ฉากคุยโต้ตอบยาว (B1–B2) แยกหน้าเรียน ดาว และ SRS ขาดกัน 100% ครับ</div>
           <div class="profile-grid">
             <button class="profile-card ev" id="pickEv">
@@ -3329,15 +3452,18 @@
           </div>
           <div class="chat-list">
             ${lesson.dialogue.map((ln, i) => `
-              <div class="chat-row ${ln.who === 'me' ? 'me' : ''}">
+              <div class="chat-row ${ln.who === 'me' ? 'me' : ''}" data-ci="${i}">
                 <div class="chat-bubble">
                   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-                    <div style="font-size:11px;font-weight:800;color:var(--muted);">${ln.who === 'me' ? 'คุณ' : 'คู่สนทนา'}</div>
+                    <div style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:800;color:var(--muted);">
+                      <span>${ln.who === 'me' ? '🧑🏻 คุณ' : '👩🏻 คู่สนทนา'}</span>
+                      <span class="k-live-tag"><span class="live-eq"><i></i><i></i><i></i><i></i></span> กำลังพูด</span>
+                    </div>
                     <button class="icon-pill" style="padding:3px 7px;font-size:11px;" data-csay="${i}">🔊</button>
                   </div>
                   ${(ui.roleplay && ln.who === 'me' && !ui.roleplayShown[i])
                     ? `<button class="roleplay-mask" data-rprev="${i}">🗣️ ลองพูดตอบเอง... แตะเพื่อดูเฉลย</button>`
-                    : `<div class="chat-main">${esc(getText(ln, lang))}</div>
+                    : `<div class="chat-main">${lang === 'en' ? buildWordSpans(getText(ln, lang)).htmlStr : esc(getText(ln, lang))}</div>
                   ${getRead(ln, lang) ? `<div class="chat-sub">${esc(getRead(ln, lang))}</div>` : ''}
                   ${ui.showChatTh ? `<div class="chat-th">${esc(ln.th)}</div>` : ''}`}
                 </div>
@@ -3357,7 +3483,7 @@
         speak(getText(lesson.dialogue[idx], lang), lang);
         render();
       });
-      app.querySelectorAll('[data-csay]').forEach(b => b.onclick = () => speak(getText(lesson.dialogue[Number(b.dataset.csay)], lang), lang));
+      app.querySelectorAll('[data-csay]').forEach(b => b.onclick = () => { const idx = Number(b.dataset.csay); speakLessonChatLine(lesson.dialogue[idx], idx, lang); });
       document.getElementById('cStartExam').onclick = () => {
         ui.showPromptTh = false; ui.showOptThQ2 = false;
         ui.exam = buildExam(lesson); ui.screen = 'exam'; render();
@@ -5136,6 +5262,7 @@
     function stopStoryPlaybackOnly() {
       storyState.playToken++;
       storyState.playing = false;
+      document.querySelectorAll('.k-line.speaking').forEach(el => el.classList.remove('speaking'));
       if (storyState.karaokeTimer) { clearInterval(storyState.karaokeTimer); storyState.karaokeTimer = null; }
       if (storyState.pauseTimer) { clearTimeout(storyState.pauseTimer); storyState.pauseTimer = null; }
       stopKeepAlive();
@@ -5211,6 +5338,45 @@
       updateSleepBadge();
     }
 
+    function analyzeStoryBeat(enText, idx, total) {
+      const t = String(enText || '');
+      const tl = t.toLowerCase();
+      if (idx === 0) return { label: '🌙 เปิดเรื่องนุ่มนวล', rateMul: 0.94, pitch: 0.97, pauseAfter: 740 };
+      if (idx === total - 1) return { label: '💫 บทสรุปชวนคิด', rateMul: 0.89, pitch: 0.95, pauseAfter: 900 };
+      if (t.includes('?') || /mystery|secret|puzzle|strange|baffling|wonder|impossible|nobody|unexplained/.test(tl)) {
+        return { label: '🔮 จังหวะลึกลับ', rateMul: 0.96, pitch: 1.04, pauseAfter: 820 };
+      }
+      if (t.includes('!') || /astonishing|shockingly|incredible|colossal|breathtaking|suddenly|magical|amazingly/.test(tl)) {
+        return { label: '✨ จังหวะตื่นตา', rateMul: 1.03, pitch: 1.07, pauseAfter: 720 };
+      }
+      if (/quiet|silent|dark|deep|sleep|softly|gently|peaceful|midnight|whisper|dream|glow/.test(tl)) {
+        return { label: '🌌 โทนละมุนลึก', rateMul: 0.90, pitch: 0.92, pauseAfter: 780 };
+      }
+      return { label: '📖 เล่าเรื่องลื่นไหล', rateMul: 0.98, pitch: 0.99, pauseAfter: 620 };
+    }
+
+    function splitIntoClauses(enText) {
+      // Split at natural storytelling pauses (em-dash or semicolon) while preserving exact char offsets
+      const raw = String(enText || '');
+      const clauses = [];
+      let start = 0;
+      const re = /(—|;|:)/g;
+      let m;
+      while ((m = re.exec(raw)) !== null) {
+        const end = m.index + m[0].length;
+        if (end - start >= 18 && raw.length - end >= 14) {
+          clauses.push({ text: raw.slice(start, end).trim(), offset: start });
+          start = end;
+        }
+      }
+      if (start < raw.length) {
+        const rem = raw.slice(start);
+        const leadSpaces = rem.length - rem.trimStart().length;
+        clauses.push({ text: rem.trim(), offset: start + leadSpaces });
+      }
+      return clauses.length ? clauses : [{ text: raw.trim(), offset: 0 }];
+    }
+
     function playStoryFrom(idx) {
       const st = SCIENCE_STORIES.find(x => x.id === storyState.activeId);
       if (!st) return;
@@ -5219,8 +5385,9 @@
         return;
       }
       if (idx >= st.lines.length) {
-        // Finished this story!
         stopStoryPlaybackOnly();
+        duckAmbient(false);
+        document.querySelectorAll('.k-line.speaking').forEach(el => el.classList.remove('speaking'));
         if (!Array.isArray(store.storiesDone)) store.storiesDone = [];
         if (!store.storiesDone.includes(st.id)) {
           store.storiesDone.push(st.id);
@@ -5236,7 +5403,7 @@
             storyState.lineIdx = 0;
             renderScienceStoriesApp(document.getElementById('app'));
             playStoryFrom(0);
-          }, 1800);
+          }, 1900);
         } else {
           toast('✨ จบเรื่อง "' + st.titleTh + '" แล้วครับ');
         }
@@ -5247,6 +5414,7 @@
       storyState.playing = true;
       storyState.lineIdx = Math.max(0, idx);
       const tok = storyState.playToken;
+
       const sndInfo = getStorySoundInfo(st.id);
       if (sndInfo.id !== 'off') {
         startAmbient(sndInfo.id);
@@ -5254,83 +5422,107 @@
       }
 
       updateStoryLineClasses(storyState.lineIdx);
+      document.querySelectorAll('.k-line').forEach(el => {
+        el.classList.toggle('speaking', Number(el.dataset.li) === storyState.lineIdx);
+      });
       updateStoryPlayerControls();
 
       const line = st.lines[storyState.lineIdx];
       const { meta } = buildWordSpans(line.en);
-      const rate = Number(store.storySpeed || 0.90);
-
-      const u = new SpeechSynthesisUtterance(line.en);
-      u.lang = 'en-US';
+      const beat = analyzeStoryBeat(line.en, storyState.lineIdx, st.lines.length);
+      const baseRate = Number(store.storySpeed || 0.90);
+      const finalRate = Math.max(0.66, Math.min(1.38, baseRate * beat.rateMul));
+      const clauses = splitIntoClauses(line.en);
       const v = pickVoiceFor('story');
-      if (v) u.voice = v;
-      u.rate = rate;
-      u.pitch = 0.97;
-      u.volume = 1.0;
 
-      let gotBoundary = false;
-      u.onboundary = (ev) => {
-        if (tok !== storyState.playToken) return;
-        if (ev.name && ev.name !== 'word') return;
-        gotBoundary = true;
-        if (storyState.karaokeTimer) { clearInterval(storyState.karaokeTimer); storyState.karaokeTimer = null; }
-        const ci = ev.charIndex || 0;
-        let hit = 0;
-        for (let i = 0; i < meta.length; i++) {
-          if (ci >= meta[i].start) hit = i;
-          else break;
+      const speakClause = (cIdx) => {
+        if (tok !== storyState.playToken || !storyState.playing) return;
+        const cl = clauses[cIdx];
+        if (!cl) {
+          highlightKaraokeWord(storyState.lineIdx, meta.length);
+          document.querySelectorAll('.k-line.speaking').forEach(el => el.classList.remove('speaking'));
+          duckAmbient(false);
+          storyState.pauseTimer = setTimeout(() => {
+            if (tok !== storyState.playToken || !storyState.playing) return;
+            playStoryFrom(storyState.lineIdx + 1);
+          }, beat.pauseAfter);
+          return;
         }
-        highlightKaraokeWord(storyState.lineIdx, hit);
-      };
 
-      u.onstart = () => {
-        if (tok !== storyState.playToken) return;
-        startKeepAlive();
-        highlightKaraokeWord(storyState.lineIdx, 0);
-        // Smooth fallback karaoke sweep for voices that don't emit onboundary (e.g. Chrome Cloud Google voice)
-        const totalChars = Math.max(1, line.en.length);
-        const estDurationMs = (totalChars / (14.2 * rate)) * 1000;
-        const startedAt = Date.now();
-        storyState.karaokeTimer = setInterval(() => {
-          if (tok !== storyState.playToken || gotBoundary) {
-            clearInterval(storyState.karaokeTimer);
-            storyState.karaokeTimer = null;
-            return;
-          }
-          const elapsed = Date.now() - startedAt;
-          if (elapsed < 320) return;
-          const frac = Math.min(0.99, elapsed / Math.max(800, estDurationMs));
-          const targetChar = frac * totalChars;
+        const u = new SpeechSynthesisUtterance(cl.text);
+        u.lang = (v && v.lang) || 'en-US';
+        if (v) u.voice = v;
+        // Subtle rising/falling contour across clauses so it sounds like human phrasing
+        const clausePitch = cIdx === clauses.length - 1 ? Math.max(0.86, beat.pitch - 0.02) : Math.min(1.14, beat.pitch + 0.02);
+        u.rate = finalRate;
+        u.pitch = clausePitch;
+        u.volume = 1.0;
+
+        let gotBoundary = false;
+        u.onboundary = (ev) => {
+          if (tok !== storyState.playToken) return;
+          if (ev.name && ev.name !== 'word') return;
+          gotBoundary = true;
+          if (storyState.karaokeTimer) { clearInterval(storyState.karaokeTimer); storyState.karaokeTimer = null; }
+          const absChar = cl.offset + (ev.charIndex || 0);
           let hit = 0;
           for (let i = 0; i < meta.length; i++) {
-            if (targetChar >= meta[i].start) hit = i;
-            else break;
+            if (absChar >= meta[i].start) hit = i; else break;
           }
           highlightKaraokeWord(storyState.lineIdx, hit);
-        }, 90);
+        };
+
+        u.onstart = () => {
+          if (tok !== storyState.playToken) return;
+          startKeepAlive();
+          // Highlight first word of this clause
+          let startWi = 0;
+          for (let i = 0; i < meta.length; i++) {
+            if (cl.offset >= meta[i].start) startWi = i; else break;
+          }
+          highlightKaraokeWord(storyState.lineIdx, startWi);
+          const clChars = Math.max(1, cl.text.length);
+          const estMs = (clChars / (14.0 * finalRate)) * 1000;
+          const t0 = Date.now();
+          if (storyState.karaokeTimer) clearInterval(storyState.karaokeTimer);
+          storyState.karaokeTimer = setInterval(() => {
+            if (tok !== storyState.playToken || gotBoundary) {
+              clearInterval(storyState.karaokeTimer); storyState.karaokeTimer = null; return;
+            }
+            const elap = Date.now() - t0;
+            if (elap < 280) return;
+            const absChar = cl.offset + Math.min(0.99, elap / Math.max(650, estMs)) * clChars;
+            let hit = startWi;
+            for (let i = startWi; i < meta.length; i++) {
+              if (absChar >= meta[i].start) hit = i; else break;
+            }
+            highlightKaraokeWord(storyState.lineIdx, hit);
+          }, 80);
+        };
+
+        let ended = false;
+        const onClauseEnd = () => {
+          if (ended || tok !== storyState.playToken) return;
+          ended = true;
+          if (storyState.karaokeTimer) { clearInterval(storyState.karaokeTimer); storyState.karaokeTimer = null; }
+          stopKeepAlive();
+          if (cIdx + 1 < clauses.length) {
+            // Natural human breath pause between clauses (260ms)
+            storyState.pauseTimer = setTimeout(() => speakClause(cIdx + 1), 260);
+          } else {
+            speakClause(clauses.length);
+          }
+        };
+        u.onend = onClauseEnd;
+        u.onerror = onClauseEnd;
+
+        setTimeout(() => {
+          if (tok !== storyState.playToken) return;
+          try { window.speechSynthesis.speak(u); } catch (e) { onClauseEnd(); }
+        }, cIdx === 0 ? 40 : 20);
       };
 
-      let ended = false;
-      const onFinish = () => {
-        if (ended || tok !== storyState.playToken) return;
-        ended = true;
-        if (storyState.karaokeTimer) { clearInterval(storyState.karaokeTimer); storyState.karaokeTimer = null; }
-        stopKeepAlive();
-        highlightKaraokeWord(storyState.lineIdx, meta.length);
-        duckAmbient(false);
-        // Gentle natural storyteller pause between sentences (550ms)
-        storyState.pauseTimer = setTimeout(() => {
-          if (tok !== storyState.playToken || !storyState.playing) return;
-          playStoryFrom(storyState.lineIdx + 1);
-        }, 550);
-      };
-      u.onend = onFinish;
-      u.onerror = onFinish;
-
-      setTimeout(() => {
-        if (tok !== storyState.playToken) return;
-        try { window.speechSynthesis.speak(u); } catch (e) { onFinish(); }
-      }, 40);
+      speakClause(0);
     }
 
     function renderScienceStoriesApp(app) {
@@ -5494,7 +5686,13 @@
         <div class="karaoke-list">
           ${st.lines.map((ln, idx) => {
             const { htmlStr } = buildWordSpans(ln.en);
-            return `<div class="k-line ${idx === storyState.lineIdx ? 'active' : (idx < storyState.lineIdx ? 'played' : '')}" data-li="${idx}">
+            const beat = analyzeStoryBeat(ln.en, idx, st.lines.length);
+            const isCur = idx === storyState.lineIdx;
+            return `<div class="k-line ${isCur ? 'active' : (idx < storyState.lineIdx ? 'played' : '')} ${isCur && storyState.playing ? 'speaking' : ''}" data-li="${idx}">
+              <div class="k-live-head">
+                <span class="k-beat-pill">${beat.label}</span>
+                <span class="k-live-tag"><span class="live-eq"><i></i><i></i><i></i><i></i></span> กำลังเล่าแบบ Real-Time</span>
+              </div>
               <div class="k-en">${htmlStr}</div>
               ${store.storyShowTh ? `<div class="k-th">${esc(ln.th)}</div>` : ''}
             </div>`;
@@ -5703,7 +5901,9 @@
       const tok = theaterState.playToken;
 
       document.querySelectorAll('.th-bubble').forEach(el => {
-        el.classList.toggle('active', Number(el.dataset.ti) === lineIdx);
+        const isMe = Number(el.dataset.ti) === lineIdx;
+        el.classList.toggle('active', isMe);
+        el.classList.toggle('speaking', isMe);
       });
       const activeBox = document.querySelector(`.th-bubble[data-ti="${lineIdx}"]`);
       if (activeBox) {
@@ -5770,6 +5970,7 @@
         if (ended || tok !== theaterState.playToken) return;
         ended = true;
         theaterState.speaking = false;
+        document.querySelectorAll('.th-bubble.speaking').forEach(el => el.classList.remove('speaking'));
         if (theaterState.karaokeTimer) { clearInterval(theaterState.karaokeTimer); theaterState.karaokeTimer = null; }
         stopKeepAlive();
         highlightTheaterWord(lineIdx, meta.length);
@@ -5958,7 +6159,7 @@
                   <div style="min-width:0;">
                     <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                       <span style="font-size:13.5px;font-weight:900;color:${sp.color};">${esc(sp.name)}</span>
-                      <span class="th-mood-pill">${mood.label}</span>
+                      <span class="th-mood-pill">${mood.label}</span><span class="k-live-tag"><span class="live-eq"><i></i><i></i><i></i><i></i></span> กำลังพูด</span>
                     </div>
                   </div>
                 </div>
@@ -6796,7 +6997,7 @@
       const rows = words.map((w, i) => `<tr><td>${i + 1}</td><td><b>${esc(getText(w, lang))}</b><br><small style="color:#475569;">${esc(getRead(w, lang))}</small></td><td>${esc(w.th)}</td><td style="color:#64748b;font-size:11px;">${esc(w.scene || '')}</td></tr>`).join('');
       const win = window.open('', '_blank');
       if (!win) return toast('กรุณาอนุญาตหน้าต่างป๊อปอัปเพื่อพิมพ์ PDF ครับ');
-      win.document.write(`<!doctype html><html lang="th"><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font-family:-apple-system,BlinkMacSystemFont,'Noto Sans Thai',sans-serif;padding:24px;color:#0f172a}h1{font-size:18px;margin:0 0 6px}p{font-size:12px;color:#475569;margin:0 0 14px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #cbd5e1;padding:7px 9px;text-align:left;vertical-align:top}th{background:#f1f5f9}@media print{.no-p{display:none}}</style></head><body><div class="no-p" style="margin-bottom:12px;"><button onclick="window.print()" style="padding:8px 16px;background:#0ea5e9;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;">🖨️ พิมพ์ / บันทึกเป็น PDF</button></div><h1>${esc(title)}</h1><p>จำนวน ${words.length} คำ • สร้างจาก Meow Lang Academy V7.2 AUDIO THEATER PRO</p><table><thead><tr><th>#</th><th>คำศัพท์ (${esc(langMeta(lang).name)})</th><th>ความหมายภาษาไทย</th><th>สถานการณ์</th></tr></thead><tbody>${rows}</tbody></table></body></html>`);
+      win.document.write(`<!doctype html><html lang="th"><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font-family:-apple-system,BlinkMacSystemFont,'Noto Sans Thai',sans-serif;padding:24px;color:#0f172a}h1{font-size:18px;margin:0 0 6px}p{font-size:12px;color:#475569;margin:0 0 14px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #cbd5e1;padding:7px 9px;text-align:left;vertical-align:top}th{background:#f1f5f9}@media print{.no-p{display:none}}</style></head><body><div class="no-p" style="margin-bottom:12px;"><button onclick="window.print()" style="padding:8px 16px;background:#0ea5e9;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;">🖨️ พิมพ์ / บันทึกเป็น PDF</button></div><h1>${esc(title)}</h1><p>จำนวน ${words.length} คำ • สร้างจาก Meow Lang Academy V7.3 PRO KARAOKE</p><table><thead><tr><th>#</th><th>คำศัพท์ (${esc(langMeta(lang).name)})</th><th>ความหมายภาษาไทย</th><th>สถานการณ์</th></tr></thead><tbody>${rows}</tbody></table></body></html>`);
       win.document.close();
       setTimeout(() => { try { win.print(); } catch (e) {} }, 250);
     }

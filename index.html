@@ -12,7 +12,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="shortcut icon" href="./favicon.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <title>Meow Lang Academy V7.4 ANDROID PRO — คอร์ส 3 ภาษา + คุยโต้ตอบยาว</title>
+  <title>Meow Lang Academy V7.5 VELVET AUDIO PRO — คอร์ส 3 ภาษา + คุยโต้ตอบยาว</title>
   <style>
     :root {
       --bg: #060d1b;
@@ -2052,12 +2052,12 @@
           track: (s.track === 'everyday' || s.track === 'account' || s.track === 'market' || s.track === 'gaming' || s.track === 'stories' || s.track === 'theater') ? s.track : null,
           theaterDone: Array.isArray(s.theaterDone) ? s.theaterDone : [],
           theaterFav: Array.isArray(s.theaterFav) ? s.theaterFav : [],
-          theaterSpeed: [0.78, 0.92, 1.0, 1.12].includes(Number(s.theaterSpeed)) ? Number(s.theaterSpeed) : 0.95,
+          theaterSpeed: [0.75, 0.86, 0.96, 1.08].includes(Number(s.theaterSpeed)) ? Number(s.theaterSpeed) : 0.86,
           theaterShowTh: s.theaterShowTh === false ? false : true,
           theaterAutoPlay: !!s.theaterAutoPlay,
           storiesDone: Array.isArray(s.storiesDone) ? s.storiesDone : [],
           storiesFav: Array.isArray(s.storiesFav) ? s.storiesFav : [],
-          storySpeed: [0.78, 0.90, 1.0, 1.15].includes(Number(s.storySpeed)) ? Number(s.storySpeed) : 0.90,
+          storySpeed: [0.75, 0.85, 0.95, 1.08].includes(Number(s.storySpeed)) ? Number(s.storySpeed) : 0.85,
           storyShowTh: s.storyShowTh === false ? false : true,
           storyAutoNext: s.storyAutoNext === false ? false : true,
           storyAmbient: ['auto', 'off', 'rain', 'space'].includes(s.storyAmbient) ? s.storyAmbient : 'auto',
@@ -2699,8 +2699,8 @@
       const isQ = /[?？]/.test(txt);
       const isExc = /[!！]/.test(txt);
       u.rate = Math.max(0.55, Math.min(1.5, baseSpd * (isExc ? 1.04 : 0.96)));
-      const baseP = ln.who === 'me' ? 0.94 : 1.05;
-      u.pitch = Math.max(0.78, Math.min(1.24, baseP + (isQ ? 0.05 : (isExc ? 0.04 : 0))));
+      const baseP = ln.who === 'me' ? 0.98 : 1.02;
+      u.pitch = Math.max(0.94, Math.min(1.06, baseP + (isQ ? 0.02 : (isExc ? 0.02 : 0))));
 
       const { meta } = buildWordSpans(txt);
       const hlWord = (wi) => {
@@ -3171,7 +3171,7 @@
       if (!store.track) {
         app.innerHTML = `<div class="welcome anim-in">
           <div class="brand-logo"><img src="./icon-192.png" alt="Meow Lang Academy" /></div>
-          <h1>Meow Lang Academy<span class="v-badge">V7.4 PRO</span></h1>
+          <h1>Meow Lang Academy<span class="v-badge">V7.5 VELVET</span></h1>
           <div class="sub">รวม 4 สายการเรียน • 125 บท • 1,875 คำหลัก • 24 ฉากคุยโต้ตอบยาว (B1–B2) แยกหน้าเรียน ดาว และ SRS ขาดกัน 100% ครับ</div>
           <div class="profile-grid">
             <button class="profile-card ev" id="pickEv">
@@ -5062,55 +5062,100 @@
     };
 
     const STORY_SOUND_MAP = {
-      sc01: { id: 'cosmic_radio', label: '📡 คลื่นวิทยุห้วงอวกาศ' },
-      sc02: { id: 'blackhole_hum', label: '🕳️ เสียงฮัมหลุมดำ B-flat' },
-      sc03: { id: 'crystal_wind', label: '💎 ลมผลึกแก้วอวกาศ' },
-      sc04: { id: 'blackhole_hum', label: '🌑 ห้วงอวกาศเวิ้งว้าง' },
-      sc05: { id: 'quantum_pulse', label: '⏳ ชีพจรกาลเวลา' },
-      sc06: { id: 'cosmic_radio', label: '📀 สัญญาณดาวเทียมไกลโพ้น' },
-      sc07: { id: 'deep_ocean', label: '🌊 คลื่นใต้มหาสมุทรลึก' },
-      sc08: { id: 'deep_ocean', label: '🐋 เสียงสะท้อนใต้แปซิฟิก' },
-      sc09: { id: 'deep_ocean', label: '✨ คลื่นทะเลน้ำนมยามค่ำ' },
-      sc10: { id: 'deep_ocean', label: '🫧 กระแสน้ำลึกก้นทะเล' },
-      sc11: { id: 'deep_ocean', label: '🪼 สายน้ำอุ่นใต้ทะเล' },
-      sc12: { id: 'deep_ocean', label: '🔦 ความเงียบหุบเหวทะเลลึก' },
-      sc13: { id: 'crystal_wind', label: '🪨 สายลมทะเลทรายยามเช้า' },
-      sc14: { id: 'thunder_storm', label: '⚡ พายุฝนฟ้าคะนองไกลๆ' },
-      sc15: { id: 'thunder_storm', label: '🔮 ฝนพรำและพายุยามดึก' },
-      sc16: { id: 'crystal_wind', label: '🏜️ เสียงฮัมเนินทรายร้องเพลง' },
-      sc17: { id: 'fire_crackle', label: '🔥 เสียงกองไฟทะเลทราย' },
-      sc18: { id: 'arctic_ice', label: '🧊 ลมหนาวธารน้ำแข็งขั้วโลก' },
-      sc19: { id: 'quantum_pulse', label: '⚛️ คลื่นประสานควอนตัม' },
-      sc20: { id: 'quantum_pulse', label: '🔦 สนามคลื่นแสงควอนตัม' },
-      sc21: { id: 'crystal_wind', label: '🪟 เสียงแก้วผลึกแผ่วเบา' },
-      sc22: { id: 'arctic_ice', label: '🌌 ลมขั้วโลกและแสงเหนือ' },
-      sc23: { id: 'quantum_pulse', label: '🧪 เสียงเย็นลึกศูนย์สัมบูรณ์' },
-      sc24: { id: 'arctic_ice', label: '❄️ เกล็ดน้ำแข็งยามค่ำคืน' },
-      sc25: { id: 'forest_night', label: '🌳 สายลมผืนป่ายามค่ำ' },
-      sc26: { id: 'dream_pad', label: '🌙 ท่วงทำนองกล่อมนอนนุ่มๆ' },
-      sc27: { id: 'forest_night', label: '🐦 สายลมยามพลบค่ำ' },
-      sc28: { id: 'forest_night', label: '🌧️ ฝนโปรยในป่าชื้น' },
-      sc29: { id: 'dream_pad', label: '🧠 คลื่นสมาธิและภวังค์' },
-      sc30: { id: 'cosmic_radio', label: '🐻 หยดฝนและอวกาศไกลโพ้น' }
+      sc01: { id: 'celestial_piano', label: '🎹 เปียโนดวงดาว (4 คอร์ด)' },
+      sc02: { id: 'celestial_piano', label: '🎹 เปียโนห้วงอวกาศ (4 คอร์ด)' },
+      sc03: { id: 'celestial_piano', label: '🎹 เปียโนผลึกแก้ว (4 คอร์ด)' },
+      sc04: { id: 'celestial_piano', label: '🎹 เปียโนจักรวาลสงบ (4 คอร์ด)' },
+      sc05: { id: 'lullaby_rhodes',  label: '🌙 โรดส์เปียโนกาลเวลา (4 คอร์ด)' },
+      sc06: { id: 'celestial_piano', label: '🎹 เปียโนเดินทางไกล (4 คอร์ด)' },
+      sc07: { id: 'ocean_harp',      label: '🎼 พิณสายน้ำลึก (4 คอร์ด)' },
+      sc08: { id: 'ocean_harp',      label: '🎼 พิณเพลงวาฬแปซิฟิก (4 คอร์ด)' },
+      sc09: { id: 'ocean_harp',      label: '🎼 พิณทะเลแสงดาว (4 คอร์ด)' },
+      sc10: { id: 'ocean_harp',      label: '🎼 พิณใต้มหาสมุทร (4 คอร์ด)' },
+      sc11: { id: 'ocean_harp',      label: '🎼 พิณสายน้ำอุ่น (4 คอร์ด)' },
+      sc12: { id: 'ocean_harp',      label: '🎼 พิณหุบเหวเรืองแสง (4 คอร์ด)' },
+      sc13: { id: 'earth_kalimba',   label: '🪕 คาลิมบาหุบเขา (4 คอร์ด)' },
+      sc14: { id: 'earth_kalimba',   label: '🪕 คาลิมบาคืนฟ้าใส (4 คอร์ด)' },
+      sc15: { id: 'lullaby_rhodes',  label: '🌙 โรดส์เปียโนยามดึก (4 คอร์ด)' },
+      sc16: { id: 'earth_kalimba',   label: '🪕 คาลิมบาเนินทราย (4 คอร์ด)' },
+      sc17: { id: 'earth_kalimba',   label: '🪕 คาลิมบาแสงไฟอุ่น (4 คอร์ด)' },
+      sc18: { id: 'celestial_piano', label: '🎹 เปียโนธารน้ำแข็ง (4 คอร์ด)' },
+      sc19: { id: 'lullaby_rhodes',  label: '🌙 โรดส์เปียโนควอนตัม (4 คอร์ด)' },
+      sc20: { id: 'celestial_piano', label: '🎹 เปียโนคลื่นแสง (4 คอร์ด)' },
+      sc21: { id: 'lullaby_rhodes',  label: '🌙 โรดส์เปียโนกระจกใส (4 คอร์ด)' },
+      sc22: { id: 'celestial_piano', label: '🎹 เปียโนแสงเหนือ (4 คอร์ด)' },
+      sc23: { id: 'lullaby_rhodes',  label: '🌙 โรดส์เปียโนละมุน (4 คอร์ด)' },
+      sc24: { id: 'earth_kalimba',   label: '🪕 คาลิมบาเกล็ดหิมะ (4 คอร์ด)' },
+      sc25: { id: 'earth_kalimba',   label: '🪕 คาลิมบาผืนป่า (4 คอร์ด)' },
+      sc26: { id: 'lullaby_rhodes',  label: '🌙 โรดส์เปียโนกล่อมนอน (4 คอร์ด)' },
+      sc27: { id: 'ocean_harp',      label: '🎼 พิณสายลมยามเย็น (4 คอร์ด)' },
+      sc28: { id: 'earth_kalimba',   label: '🪕 คาลิมบาธรรมชาติ (4 คอร์ด)' },
+      sc29: { id: 'lullaby_rhodes',  label: '🌙 โรดส์เปียโนชวนฝัน (4 คอร์ด)' },
+      sc30: { id: 'celestial_piano', label: '🎹 เปียโนนักเดินทางจิ๋ว (4 คอร์ด)' }
+    };
+
+    // Real 4-chord musical progressions (Hz) - warm, cinematic, non-fatiguing, zero harsh noise!
+    const MUSIC_THEMES = {
+      celestial_piano: {
+        tempoMs: 1150,
+        chords: [
+          [146.83, 220.00, 277.18, 329.63, 440.00, 554.37], // Dmaj9
+          [123.47, 185.00, 220.00, 293.66, 369.99, 493.88], // Bm9
+          [98.00,  146.83, 196.00, 246.94, 329.63, 392.00], // Gmaj9
+          [110.00, 164.81, 220.00, 277.18, 329.63, 440.00]  // A6/9
+        ],
+        instrument: 'piano'
+      },
+      ocean_harp: {
+        tempoMs: 920,
+        chords: [
+          [130.81, 196.00, 246.94, 293.66, 329.63, 493.88], // Cmaj9
+          [110.00, 164.81, 196.00, 246.94, 329.63, 392.00], // Am9
+          [87.31,  130.81, 174.61, 220.00, 261.63, 329.63], // Fmaj7
+          [98.00,  146.83, 196.00, 246.94, 293.66, 392.00]  // G6
+        ],
+        instrument: 'harp'
+      },
+      earth_kalimba: {
+        tempoMs: 980,
+        chords: [
+          [98.00,  196.00, 246.94, 293.66, 369.99, 440.00], // Gmaj9
+          [82.41,  164.81, 196.00, 246.94, 293.66, 392.00], // Em9
+          [130.81, 196.00, 246.94, 329.63, 392.00, 493.88], // Cmaj7
+          [146.83, 220.00, 293.66, 329.63, 369.99, 440.00]  // Dadd9
+        ],
+        instrument: 'kalimba'
+      },
+      lullaby_rhodes: {
+        tempoMs: 1250,
+        chords: [
+          [87.31,  174.61, 220.00, 261.63, 329.63, 392.00], // Fmaj9
+          [146.83, 220.00, 261.63, 329.63, 349.23, 440.00], // Dm9
+          [116.54, 174.61, 220.00, 293.66, 349.23, 466.16], // Bbmaj7
+          [130.81, 196.00, 233.08, 293.66, 329.63, 392.00]  // C9sus
+        ],
+        instrument: 'rhodes'
+      }
     };
 
     function getStorySoundInfo(storyId) {
       const mode = store.storyAmbient || 'auto';
-      if (mode === 'off') return { id: 'off', label: '🔇 ซาวด์: ปิด' };
-      if (mode === 'rain') return { id: 'forest_night', label: '🌧️ เสียงฝนเบาๆ' };
-      if (mode === 'space') return { id: 'cosmic_radio', label: '🌌 เสียงอวกาศนุ่มๆ' };
-      return STORY_SOUND_MAP[storyId] || { id: 'dream_pad', label: '🎵 ซาวด์เข้ากับเรื่อง' };
+      if (mode === 'off') return { id: 'off', label: '🔇 เพลงประกอบ: ปิด' };
+      if (mode === 'rain') return { id: 'ocean_harp', label: '🎼 พิณสายน้ำนุ่มๆ' };
+      if (mode === 'space') return { id: 'celestial_piano', label: '🎹 เปียโนดวงดาว' };
+      return STORY_SOUND_MAP[storyId] || { id: 'lullaby_rhodes', label: '🌙 โรดส์เปียโนกล่อมนอน' };
     }
 
     function duckAmbient(isSpeaking) {
       try {
         if (!storyState.ambGain || !storyState.ambCtx) return;
-        const base = storyState.ambBaseGain || 0.055;
-        const volScale = store.storyAmbVol === 'low' ? 0.58 : 1.0;
-        const target = base * volScale * (isSpeaking ? 0.68 : 1.0);
+        const base = storyState.ambBaseGain || 0.085;
+        const volScale = store.storyAmbVol === 'low' ? 0.55 : 1.0;
+        // Voice-first mix: gently tuck music down while narrator speaks so voice is 100% crystal clear
+        const target = base * volScale * (isSpeaking ? 0.58 : 1.0);
         const now = storyState.ambCtx.currentTime;
         storyState.ambGain.gain.cancelScheduledValues(now);
-        storyState.ambGain.gain.linearRampToValueAtTime(Math.max(0.001, target), now + 0.38);
+        storyState.ambGain.gain.linearRampToValueAtTime(Math.max(0.001, target), now + 0.45);
       } catch (e) {}
     }
 
@@ -5121,21 +5166,18 @@
           storyState.ambGain.gain.cancelScheduledValues(storyState.ambCtx.currentTime);
           storyState.ambGain.gain.linearRampToValueAtTime(0.0001, storyState.ambCtx.currentTime + 0.35);
         }
-        const nodes = storyState.ambNodes || [];
         const ctx = storyState.ambCtx;
         storyState.ambNodes = [];
         storyState.ambCtx = null;
         storyState.ambGain = null;
         storyState.ambKey = null;
-        setTimeout(() => {
-          nodes.forEach(n => { try { if (n.stop) n.stop(); if (n.disconnect) n.disconnect(); } catch (e) {} });
-          if (ctx) { try { ctx.close(); } catch (e) {} }
-        }, 420);
+        setTimeout(() => { if (ctx) { try { ctx.close(); } catch (e) {} } }, 420);
       } catch (e) {}
     }
 
     function startAmbient(themeId) {
       if (!themeId || themeId === 'off') { stopAmbient(); return; }
+      const theme = MUSIC_THEMES[themeId] || MUSIC_THEMES.lullaby_rhodes;
       if (storyState.ambCtx && storyState.ambKey === themeId) {
         duckAmbient(storyState.playing);
         return;
@@ -5147,188 +5189,98 @@
         const ctx = new AC();
         const master = ctx.createGain();
         master.gain.setValueAtTime(0.0001, ctx.currentTime);
+
+        // Warm master lowpass + gentle stereo-like delay echo for dreamy studio feel
+        const warmFilter = ctx.createBiquadFilter();
+        warmFilter.type = 'lowpass';
+        warmFilter.frequency.value = 1850;
+        warmFilter.Q.value = 0.6;
+
+        const delay = ctx.createDelay(1.0);
+        delay.delayTime.value = 0.42;
+        const fb = ctx.createGain();
+        fb.gain.value = 0.30;
+        const wet = ctx.createGain();
+        wet.gain.value = 0.34;
+        const wetLp = ctx.createBiquadFilter();
+        wetLp.type = 'lowpass'; wetLp.frequency.value = 1100;
+
+        warmFilter.connect(master);
+        warmFilter.connect(delay);
+        delay.connect(wetLp);
+        wetLp.connect(fb);
+        fb.connect(delay);
+        wetLp.connect(wet);
+        wet.connect(master);
         master.connect(ctx.destination);
-        const nodes = [master];
-        let baseGain = 0.058;
 
-        const makeNoise = (colorMode) => {
-          const bufLen = ctx.sampleRate * 4;
-          const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
-          const data = buf.getChannelData(0);
-          let last = 0, b0 = 0, b1 = 0, b2 = 0;
-          for (let i = 0; i < bufLen; i++) {
-            const w = Math.random() * 2 - 1;
-            if (colorMode === 'brown') {
-              last = (last + 0.025 * w) / 1.025;
-              data[i] = last * 3.0;
-            } else {
-              b0 = 0.997 * b0 + w * 0.029;
-              b1 = 0.985 * b1 + w * 0.032;
-              b2 = 0.950 * b2 + w * 0.048;
-              data[i] = (b0 + b1 + b2 + w * 0.015) * 1.4;
-            }
-          }
-          const src = ctx.createBufferSource();
-          src.buffer = buf; src.loop = true;
-          nodes.push(src);
-          return src;
+        const playNote = (freq, peakGain, decaySec, instType) => {
+          try {
+            if (!storyState.ambCtx) return;
+            const now = ctx.currentTime;
+            const osc1 = ctx.createOscillator();
+            const osc2 = ctx.createOscillator();
+            const env = ctx.createGain();
+            osc1.type = 'sine';
+            osc1.frequency.setValueAtTime(freq, now);
+            osc2.type = instType === 'harp' ? 'triangle' : 'sine';
+            osc2.frequency.setValueAtTime(freq * (instType === 'kalimba' ? 2.0 : 2.0015), now);
+
+            const g2 = ctx.createGain();
+            g2.gain.value = instType === 'rhodes' ? 0.14 : (instType === 'piano' ? 0.18 : 0.22);
+
+            const atk = instType === 'rhodes' ? 0.045 : 0.018;
+            env.gain.setValueAtTime(0.0001, now);
+            env.gain.linearRampToValueAtTime(peakGain, now + atk);
+            env.gain.exponentialRampToValueAtTime(0.0001, now + decaySec);
+
+            osc1.connect(env);
+            osc2.connect(g2); g2.connect(env);
+            env.connect(warmFilter);
+
+            osc1.start(now); osc2.start(now);
+            osc1.stop(now + decaySec + 0.08);
+            osc2.stop(now + decaySec + 0.08);
+          } catch (e) {}
         };
 
-        const addPad = (freqs, cutoff, gainVal, lfoHz) => {
-          const lp = ctx.createBiquadFilter();
-          lp.type = 'lowpass'; lp.frequency.value = cutoff;
-          const padGain = ctx.createGain();
-          padGain.gain.value = gainVal;
-          lp.connect(padGain); padGain.connect(master);
-          nodes.push(lp, padGain);
-          if (lfoHz) {
-            const lfo = ctx.createOscillator();
-            const lfoG = ctx.createGain();
-            lfo.frequency.value = lfoHz;
-            lfoG.gain.value = cutoff * 0.28;
-            lfo.connect(lfoG); lfoG.connect(lp.frequency);
-            lfo.start();
-            nodes.push(lfo, lfoG);
-          }
-          freqs.forEach((f, idx) => {
-            const osc = ctx.createOscillator();
-            osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
-            osc.frequency.value = f;
-            const g = ctx.createGain();
-            g.gain.value = 1 / (freqs.length * 1.1);
-            osc.connect(g); g.connect(lp);
-            osc.start();
-            nodes.push(osc, g);
-          });
-        };
+        // Flowing arpeggio pattern across 4 evolving chords (6 beats per chord = ~6-7s per chord!)
+        const arpPattern = [0, 2, 3, 4, 5, 3, 2, 4];
+        let step = 0;
+        const tickMusic = () => {
+          if (!storyState.ambCtx) return;
+          const chordIdx = Math.floor(step / 8) % theme.chords.length;
+          const beatInBar = step % 8;
+          const chord = theme.chords[chordIdx];
 
-        if (themeId === 'blackhole_hum') {
-          // Deep warm B-flat cosmic drone + breathing sub-harmonic
-          addPad([58.27, 116.54, 174.61, 233.08], 260, 0.72, 0.07);
-          const n = makeNoise('brown');
-          const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 180;
-          const ng = ctx.createGain(); ng.gain.value = 0.25;
-          n.connect(lp); lp.connect(ng); ng.connect(master); n.start();
-          nodes.push(lp, ng);
-          baseGain = 0.052;
-        } else if (themeId === 'cosmic_radio') {
-          // Ethereal deep-space fifths + soft starry shimmer
-          addPad([73.42, 110.0, 146.83, 220.0, 329.63], 420, 0.58, 0.09);
-          const n = makeNoise('pink');
-          const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 620; bp.Q.value = 2.2;
-          const ng = ctx.createGain(); ng.gain.value = 0.14;
-          n.connect(bp); bp.connect(ng); ng.connect(master); n.start();
-          nodes.push(bp, ng);
-          baseGain = 0.050;
-        } else if (themeId === 'deep_ocean') {
-          // Layered underwater swell + soothing hydrophone low-end
-          const n = makeNoise('brown');
-          const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 340;
-          const lfo = ctx.createOscillator(); const lfoG = ctx.createGain();
-          lfo.frequency.value = 0.11; lfoG.gain.value = 140;
-          lfo.connect(lfoG); lfoG.connect(lp.frequency); lfo.start();
-          const ng = ctx.createGain(); ng.gain.value = 0.85;
-          n.connect(lp); lp.connect(ng); ng.connect(master); n.start();
-          addPad([65.41, 130.81, 196.0], 240, 0.34, 0.06);
-          nodes.push(lp, lfo, lfoG, ng);
-          baseGain = 0.072;
-        } else if (themeId === 'thunder_storm') {
-          // Cozy distant rain + periodic ultra-soft distant rumble
-          const n = makeNoise('pink');
-          const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1100;
-          const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 200;
-          const ng = ctx.createGain(); ng.gain.value = 0.78;
-          n.connect(lp); lp.connect(hp); hp.connect(ng); ng.connect(master); n.start();
-          addPad([55.0, 82.41], 160, 0.25, 0.05);
-          nodes.push(lp, hp, ng);
-          baseGain = 0.068;
-          storyState.ambInterval = setInterval(() => {
-            try {
-              if (!storyState.ambCtx) return;
-              const now = ctx.currentTime;
-              const rn = makeNoise('brown');
-              const rlp = ctx.createBiquadFilter(); rlp.type = 'lowpass'; rlp.frequency.value = 120;
-              const rg = ctx.createGain();
-              rg.gain.setValueAtTime(0.0001, now);
-              rg.gain.linearRampToValueAtTime(0.65, now + 0.9);
-              rg.gain.exponentialRampToValueAtTime(0.001, now + 3.8);
-              rn.connect(rlp); rlp.connect(rg); rg.connect(master);
-              rn.start(now); rn.stop(now + 4.0);
-            } catch (e) {}
-          }, 9500);
-        } else if (themeId === 'fire_crackle') {
-          // Warm cozy hearth rumble + gentle filtered desert breeze
-          const n = makeNoise('brown');
-          const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 460;
-          const ng = ctx.createGain(); ng.gain.value = 0.72;
-          n.connect(lp); lp.connect(ng); ng.connect(master); n.start();
-          addPad([98.0, 146.83], 240, 0.24, 0.08);
-          nodes.push(lp, ng);
-          baseGain = 0.065;
-          storyState.ambInterval = setInterval(() => {
-            try {
-              if (!storyState.ambCtx) return;
-              const now = ctx.currentTime;
-              const osc = ctx.createOscillator();
-              osc.type = 'triangle';
-              osc.frequency.setValueAtTime(900 + Math.random() * 1400, now);
-              const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1600;
-              const g = ctx.createGain();
-              g.gain.setValueAtTime(0.0001, now);
-              g.gain.linearRampToValueAtTime(0.18, now + 0.01);
-              g.gain.exponentialRampToValueAtTime(0.0001, now + 0.06);
-              osc.connect(bp); bp.connect(g); g.connect(master);
-              osc.start(now); osc.stop(now + 0.08);
-            } catch (e) {}
-          }, 680);
-        } else if (themeId === 'arctic_ice') {
-          // Crisp crystalline shimmer + polar breeze
-          addPad([261.63, 392.0, 523.25, 659.25], 880, 0.32, 0.12);
-          const n = makeNoise('pink');
-          const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 520; bp.Q.value = 1.6;
-          const lfo = ctx.createOscillator(); const lfoG = ctx.createGain();
-          lfo.frequency.value = 0.08; lfoG.gain.value = 180;
-          lfo.connect(lfoG); lfoG.connect(bp.frequency); lfo.start();
-          const ng = ctx.createGain(); ng.gain.value = 0.48;
-          n.connect(bp); bp.connect(ng); ng.connect(master); n.start();
-          nodes.push(bp, lfo, lfoG, ng);
-          baseGain = 0.052;
-        } else if (themeId === 'crystal_wind') {
-          // Singing desert dunes / glassy wind harmonics
-          addPad([130.81, 196.0, 293.66, 392.0], 560, 0.44, 0.10);
-          const n = makeNoise('pink');
-          const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 420; bp.Q.value = 2.4;
-          const ng = ctx.createGain(); ng.gain.value = 0.45;
-          n.connect(bp); bp.connect(ng); ng.connect(master); n.start();
-          nodes.push(bp, ng);
-          baseGain = 0.056;
-        } else if (themeId === 'quantum_pulse') {
-          // Clean warm sci-fi harmonic fifths
-          addPad([110.0, 164.81, 220.0, 329.63, 440.0], 620, 0.42, 0.14);
-          baseGain = 0.048;
-        } else if (themeId === 'forest_night') {
-          // Soft rain & rustling night forest breeze
-          const n = makeNoise('pink');
-          const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 880;
-          const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 190;
-          const ng = ctx.createGain(); ng.gain.value = 0.72;
-          n.connect(lp); lp.connect(hp); hp.connect(ng); ng.connect(master); n.start();
-          addPad([130.81, 164.81, 196.0], 340, 0.22, 0.06);
-          nodes.push(lp, hp, ng);
-          baseGain = 0.064;
-        } else {
-          // dream_pad: velvety Cmaj7 bedtime pad
-          addPad([130.81, 164.81, 196.0, 246.94], 420, 0.50, 0.08);
-          baseGain = 0.046;
-        }
+          // On beat 0 of every new chord, play a soft warm bass + gentle chord bloom
+          if (beatInBar === 0) {
+            playNote(chord[0], 0.34, 4.6, theme.instrument);
+            playNote(chord[1], 0.22, 3.8, theme.instrument);
+          }
+          // Play melodic arpeggio note with gentle human velocity variation
+          const noteFreq = chord[arpPattern[beatInBar] % chord.length];
+          const vel = (beatInBar === 0 || beatInBar === 4) ? 0.24 : 0.16;
+          playNote(noteFreq, vel, theme.instrument === 'kalimba' ? 2.1 : 3.2, theme.instrument);
+
+          // Occasional sparkling high octave melody note on beat 5
+          if (beatInBar === 5 && (chordIdx === 0 || chordIdx === 2)) {
+            playNote(chord[4] * 2, 0.09, 2.8, 'piano');
+          }
+          step++;
+        };
 
         storyState.ambCtx = ctx;
         storyState.ambGain = master;
-        storyState.ambNodes = nodes;
+        storyState.ambNodes = [master, warmFilter, delay, fb, wet, wetLp];
         storyState.ambKey = themeId;
-        storyState.ambBaseGain = baseGain;
-        const volScale = store.storyAmbVol === 'low' ? 0.58 : 1.0;
-        master.gain.linearRampToValueAtTime(baseGain * volScale, ctx.currentTime + 1.2);
+        storyState.ambBaseGain = 0.11;
+
+        const volScale = store.storyAmbVol === 'low' ? 0.55 : 1.0;
+        master.gain.linearRampToValueAtTime(storyState.ambBaseGain * volScale * (storyState.playing ? 0.58 : 1.0), ctx.currentTime + 0.9);
+
+        tickMusic();
+        storyState.ambInterval = setInterval(tickMusic, theme.tempoMs);
       } catch (e) {}
     }
 
@@ -5452,47 +5404,25 @@
     function analyzeStoryBeat(enText, idx, total) {
       const t = String(enText || '');
       const tl = t.toLowerCase();
-      if (idx === 0) return { label: '🌙 เปิดเรื่องนุ่มนวล', rateMul: 0.94, pitch: 0.97, pauseAfter: 740 };
-      if (idx === total - 1) return { label: '💫 บทสรุปชวนคิด', rateMul: 0.89, pitch: 0.95, pauseAfter: 900 };
-      if (t.includes('?') || /mystery|secret|puzzle|strange|baffling|wonder|impossible|nobody|unexplained/.test(tl)) {
-        return { label: '🔮 จังหวะลึกลับ', rateMul: 0.96, pitch: 1.04, pauseAfter: 820 };
+      // Subtle, natural studio pitch (0.98 - 1.02 only so voices NEVER sound distorted or robotic!)
+      if (idx === 0) return { label: '🌙 เปิดเรื่องนุ่มนวล', rateMul: 0.96, pitch: 0.99, pauseAfter: 780 };
+      if (idx === total - 1) return { label: '💫 บทสรุปชวนคิด', rateMul: 0.93, pitch: 0.98, pauseAfter: 950 };
+      if (t.includes('?') || /mystery|secret|puzzle|strange|baffling|wonder|impossible|nobody/.test(tl)) {
+        return { label: '🔮 จังหวะลึกลับ', rateMul: 0.97, pitch: 1.01, pauseAfter: 820 };
       }
       if (t.includes('!') || /astonishing|shockingly|incredible|colossal|breathtaking|suddenly|magical|amazingly/.test(tl)) {
-        return { label: '✨ จังหวะตื่นตา', rateMul: 1.03, pitch: 1.07, pauseAfter: 720 };
+        return { label: '✨ จังหวะตื่นตา', rateMul: 1.01, pitch: 1.02, pauseAfter: 740 };
       }
       if (/quiet|silent|dark|deep|sleep|softly|gently|peaceful|midnight|whisper|dream|glow/.test(tl)) {
-        return { label: '🌌 โทนละมุนลึก', rateMul: 0.90, pitch: 0.92, pauseAfter: 780 };
+        return { label: '🌌 โทนละมุนลึก', rateMul: 0.94, pitch: 0.98, pauseAfter: 800 };
       }
-      return { label: '📖 เล่าเรื่องลื่นไหล', rateMul: 0.98, pitch: 0.99, pauseAfter: 620 };
-    }
-
-    function splitIntoClauses(enText) {
-      // Split at natural storytelling pauses (em-dash or semicolon) while preserving exact char offsets
-      const raw = String(enText || '');
-      const clauses = [];
-      let start = 0;
-      const re = /(—|;|:)/g;
-      let m;
-      while ((m = re.exec(raw)) !== null) {
-        const end = m.index + m[0].length;
-        if (end - start >= 18 && raw.length - end >= 14) {
-          clauses.push({ text: raw.slice(start, end).trim(), offset: start });
-          start = end;
-        }
-      }
-      if (start < raw.length) {
-        const rem = raw.slice(start);
-        const leadSpaces = rem.length - rem.trimStart().length;
-        clauses.push({ text: rem.trim(), offset: start + leadSpaces });
-      }
-      return clauses.length ? clauses : [{ text: raw.trim(), offset: 0 }];
+      return { label: '📖 เล่าเรื่องลื่นไหล', rateMul: 0.98, pitch: 1.00, pauseAfter: 680 };
     }
 
     function playStoryFrom(idx) {
       const st = SCIENCE_STORIES.find(x => x.id === storyState.activeId);
       if (!st) return;
       if (!HAS_NATIVE_TTS) {
-        // Still play full story + karaoke using HTML5 Audio fallback on Android WebView!
         if (idx >= st.lines.length) {
           stopStoryPlaybackOnly(); duckAmbient(false);
           if (!Array.isArray(store.storiesDone)) store.storiesDone = [];
@@ -5513,7 +5443,7 @@
         updateStoryPlayerControls();
         const line = st.lines[storyState.lineIdx];
         const { meta } = buildWordSpans(line.en);
-        const rate = Number(store.storySpeed || 0.90);
+        const rate = Number(store.storySpeed || 0.85);
         playAudioFallback(line.en, 'en', rate, () => {
           if (tok !== storyState.playToken) return;
           highlightKaraokeWord(storyState.lineIdx, 0);
@@ -5533,10 +5463,11 @@
           highlightKaraokeWord(storyState.lineIdx, meta.length);
           document.querySelectorAll('.k-line.speaking').forEach(el => el.classList.remove('speaking'));
           duckAmbient(false);
-          storyState.pauseTimer = setTimeout(() => { if (tok === storyState.playToken && storyState.playing) playStoryFrom(storyState.lineIdx + 1); }, 650);
+          storyState.pauseTimer = setTimeout(() => { if (tok === storyState.playToken && storyState.playing) playStoryFrom(storyState.lineIdx + 1); }, 700);
         });
         return;
       }
+
       if (idx >= st.lines.length) {
         stopStoryPlaybackOnly();
         duckAmbient(false);
@@ -5583,99 +5514,75 @@
       const line = st.lines[storyState.lineIdx];
       const { meta } = buildWordSpans(line.en);
       const beat = analyzeStoryBeat(line.en, storyState.lineIdx, st.lines.length);
-      const baseRate = Number(store.storySpeed || 0.90);
-      const finalRate = Math.max(0.66, Math.min(1.38, baseRate * beat.rateMul));
-      const clauses = splitIntoClauses(line.en);
+      const baseRate = Number(store.storySpeed || 0.85);
+      const finalRate = Math.max(0.68, Math.min(1.28, baseRate * beat.rateMul));
       const v = pickVoiceFor('story');
 
-      const speakClause = (cIdx) => {
-        if (tok !== storyState.playToken || !storyState.playing) return;
-        const cl = clauses[cIdx];
-        if (!cl) {
-          highlightKaraokeWord(storyState.lineIdx, meta.length);
-          document.querySelectorAll('.k-line.speaking').forEach(el => el.classList.remove('speaking'));
-          duckAmbient(false);
-          storyState.pauseTimer = setTimeout(() => {
-            if (tok !== storyState.playToken || !storyState.playing) return;
-            playStoryFrom(storyState.lineIdx + 1);
-          }, beat.pauseAfter);
-          return;
+      // Speak full sentence smoothly without choppy mid-sentence cuts!
+      const u = new SpeechSynthesisUtterance(line.en);
+      u.lang = (v && v.lang) || 'en-US';
+      if (v) u.voice = v;
+      u.rate = finalRate;
+      u.pitch = beat.pitch;
+      u.volume = 1.0;
+
+      let gotBoundary = false;
+      u.onboundary = (ev) => {
+        if (tok !== storyState.playToken) return;
+        if (ev.name && ev.name !== 'word') return;
+        gotBoundary = true;
+        if (storyState.karaokeTimer) { clearInterval(storyState.karaokeTimer); storyState.karaokeTimer = null; }
+        const ci = ev.charIndex || 0;
+        let hit = 0;
+        for (let i = 0; i < meta.length; i++) {
+          if (ci >= meta[i].start) hit = i; else break;
         }
-
-        const u = new SpeechSynthesisUtterance(cl.text);
-        u.lang = (v && v.lang) || 'en-US';
-        if (v) u.voice = v;
-        // Subtle rising/falling contour across clauses so it sounds like human phrasing
-        const clausePitch = cIdx === clauses.length - 1 ? Math.max(0.86, beat.pitch - 0.02) : Math.min(1.14, beat.pitch + 0.02);
-        u.rate = finalRate;
-        u.pitch = clausePitch;
-        u.volume = 1.0;
-
-        let gotBoundary = false;
-        u.onboundary = (ev) => {
-          if (tok !== storyState.playToken) return;
-          if (ev.name && ev.name !== 'word') return;
-          gotBoundary = true;
-          if (storyState.karaokeTimer) { clearInterval(storyState.karaokeTimer); storyState.karaokeTimer = null; }
-          const absChar = cl.offset + (ev.charIndex || 0);
-          let hit = 0;
-          for (let i = 0; i < meta.length; i++) {
-            if (absChar >= meta[i].start) hit = i; else break;
-          }
-          highlightKaraokeWord(storyState.lineIdx, hit);
-        };
-
-        u.onstart = () => {
-          if (tok !== storyState.playToken) return;
-          startKeepAlive();
-          // Highlight first word of this clause
-          let startWi = 0;
-          for (let i = 0; i < meta.length; i++) {
-            if (cl.offset >= meta[i].start) startWi = i; else break;
-          }
-          highlightKaraokeWord(storyState.lineIdx, startWi);
-          const clChars = Math.max(1, cl.text.length);
-          const estMs = (clChars / (14.0 * finalRate)) * 1000;
-          const t0 = Date.now();
-          if (storyState.karaokeTimer) clearInterval(storyState.karaokeTimer);
-          storyState.karaokeTimer = setInterval(() => {
-            if (tok !== storyState.playToken || gotBoundary) {
-              clearInterval(storyState.karaokeTimer); storyState.karaokeTimer = null; return;
-            }
-            const elap = Date.now() - t0;
-            if (elap < 280) return;
-            const absChar = cl.offset + Math.min(0.99, elap / Math.max(650, estMs)) * clChars;
-            let hit = startWi;
-            for (let i = startWi; i < meta.length; i++) {
-              if (absChar >= meta[i].start) hit = i; else break;
-            }
-            highlightKaraokeWord(storyState.lineIdx, hit);
-          }, 80);
-        };
-
-        let ended = false;
-        const onClauseEnd = () => {
-          if (ended || tok !== storyState.playToken) return;
-          ended = true;
-          if (storyState.karaokeTimer) { clearInterval(storyState.karaokeTimer); storyState.karaokeTimer = null; }
-          stopKeepAlive();
-          if (cIdx + 1 < clauses.length) {
-            // Natural human breath pause between clauses (260ms)
-            storyState.pauseTimer = setTimeout(() => speakClause(cIdx + 1), 260);
-          } else {
-            speakClause(clauses.length);
-          }
-        };
-        u.onend = onClauseEnd;
-        u.onerror = onClauseEnd;
-
-        setTimeout(() => {
-          if (tok !== storyState.playToken) return;
-          try { window.speechSynthesis.speak(u); } catch (e) { onClauseEnd(); }
-        }, cIdx === 0 ? 40 : 20);
+        highlightKaraokeWord(storyState.lineIdx, hit);
       };
 
-      speakClause(0);
+      u.onstart = () => {
+        if (tok !== storyState.playToken) return;
+        startKeepAlive();
+        highlightKaraokeWord(storyState.lineIdx, 0);
+        const totalC = Math.max(1, line.en.length);
+        const estMs = (totalC / (13.8 * finalRate)) * 1000;
+        const t0 = Date.now();
+        storyState.karaokeTimer = setInterval(() => {
+          if (tok !== storyState.playToken || gotBoundary) {
+            clearInterval(storyState.karaokeTimer); storyState.karaokeTimer = null; return;
+          }
+          const elap = Date.now() - t0;
+          if (elap < 280) return;
+          const tc = Math.min(0.99, elap / Math.max(700, estMs)) * totalC;
+          let hit = 0;
+          for (let i = 0; i < meta.length; i++) {
+            if (tc >= meta[i].start) hit = i; else break;
+          }
+          highlightKaraokeWord(storyState.lineIdx, hit);
+        }, 85);
+      };
+
+      let ended = false;
+      const onFinish = () => {
+        if (ended || tok !== storyState.playToken) return;
+        ended = true;
+        if (storyState.karaokeTimer) { clearInterval(storyState.karaokeTimer); storyState.karaokeTimer = null; }
+        stopKeepAlive();
+        highlightKaraokeWord(storyState.lineIdx, meta.length);
+        document.querySelectorAll('.k-line.speaking').forEach(el => el.classList.remove('speaking'));
+        duckAmbient(false);
+        storyState.pauseTimer = setTimeout(() => {
+          if (tok !== storyState.playToken || !storyState.playing) return;
+          playStoryFrom(storyState.lineIdx + 1);
+        }, beat.pauseAfter);
+      };
+      u.onend = onFinish;
+      u.onerror = onFinish;
+
+      setTimeout(() => {
+        if (tok !== storyState.playToken) return;
+        try { window.speechSynthesis.speak(u); } catch (e) { onFinish(); }
+      }, 45);
     }
 
     function renderScienceStoriesApp(app) {
@@ -5797,13 +5704,13 @@
       const stIdx = SCIENCE_STORIES.findIndex(x => x.id === st.id);
       const isFavS = favArr.includes(st.id);
       const speeds = [
-        { v: 0.78, lb: '🐢 0.78x' },
-        { v: 0.90, lb: '🌙 0.90x' },
-        { v: 1.0, lb: '🔊 1.0x' },
-        { v: 1.15, lb: '⚡ 1.15x' }
+        { v: 0.75, lb: '🐢 0.75x ช้า' },
+        { v: 0.85, lb: '🌙 0.85x ฟังสบาย' },
+        { v: 0.95, lb: '🔊 0.95x ปกติ' },
+        { v: 1.08, lb: '⚡ 1.08x เร็ว' }
       ];
       const curSnd = getStorySoundInfo(st.id);
-      const ambLabels = { auto: curSnd.label + ' (ออโต้)', rain: '🌧️ เสียงฝนเบาๆ', space: '🌌 เสียงอวกาศ', off: '🔇 ซาวด์: ปิด' };
+      const ambLabels = { auto: curSnd.label, rain: '🎼 พิณสายน้ำนุ่มๆ', space: '🎹 เปียโนดวงดาว', off: '🔇 เพลงประกอบ: ปิด' };
 
       app.innerHTML = `<div class="story-shell anim-in" style="padding-bottom:calc(168px + env(safe-area-inset-bottom, 0px));">
         <div class="story-topbar">
@@ -5982,17 +5889,17 @@
     
     // ===== V7.2 MULTI-VOICE EXPRESSIVE CONVERSATION THEATER (STEP-BY-STEP) =====
     const MOOD_META = {
-      warm:      { label: '💛 อบอุ่น',    rateMul: 0.95, pitchAdd: -0.01 },
-      excited:   { label: '😄 ตื่นเต้น',   rateMul: 1.07, pitchAdd:  0.07 },
-      calm:      { label: '😌 สุขุม',     rateMul: 0.90, pitchAdd: -0.04 },
-      curious:   { label: '🤔 สงสัย',    rateMul: 0.98, pitchAdd:  0.04 },
-      confident: { label: '💼 มั่นใจ',    rateMul: 0.97, pitchAdd: -0.02 },
-      playful:   { label: '😜 ขี้เล่น',    rateMul: 1.04, pitchAdd:  0.05 },
-      gentle:    { label: '🫶 อ่อนโยน',   rateMul: 0.88, pitchAdd: -0.01 },
-      serious:   { label: '🎯 จริงจัง',   rateMul: 0.93, pitchAdd: -0.05 }
+      warm:      { label: '💛 อบอุ่น',    rateMul: 0.98, pitchAdd:  0.00 },
+      excited:   { label: '😄 ตื่นเต้น',   rateMul: 1.03, pitchAdd:  0.02 },
+      calm:      { label: '😌 สุขุม',     rateMul: 0.95, pitchAdd: -0.01 },
+      curious:   { label: '🤔 สงสัย',    rateMul: 0.99, pitchAdd:  0.02 },
+      confident: { label: '💼 มั่นใจ',    rateMul: 0.99, pitchAdd:  0.00 },
+      playful:   { label: '😜 ขี้เล่น',    rateMul: 1.02, pitchAdd:  0.02 },
+      gentle:    { label: '🫶 อ่อนโยน',   rateMul: 0.94, pitchAdd: -0.01 },
+      serious:   { label: '🎯 จริงจัง',   rateMul: 0.96, pitchAdd: -0.02 }
     };
 
-    const SLOT_BASE_PITCH = { f1: 1.05, f2: 1.13, m1: 0.91, m2: 0.83 };
+    const SLOT_BASE_PITCH = { f1: 1.01, f2: 1.04, m1: 0.97, m2: 0.94 };
 
     function pickCastVoice(slot) {
       const ranked = getRankedVoices('en');
@@ -6289,10 +6196,10 @@
       const nextLine = hasNext ? conv.lines[shownCount] : null;
       const nextSp = nextLine ? (conv.cast.find(c => c.id === nextLine.sp) || conv.cast[0]) : null;
       const speeds = [
-        { v: 0.78, lb: '🐢 0.78x' },
-        { v: 0.92, lb: '🎙️ 0.92x' },
-        { v: 1.0,  lb: '🔊 1.0x' },
-        { v: 1.12, lb: '⚡ 1.12x' }
+        { v: 0.75, lb: '🐢 0.75x ช้า' },
+        { v: 0.86, lb: '🎙️ 0.86x ฟังสบาย' },
+        { v: 0.96, lb: '🔊 0.96x ปกติ' },
+        { v: 1.08, lb: '⚡ 1.08x เร็ว' }
       ];
 
       app.innerHTML = `<div class="story-shell anim-in" style="padding-bottom:calc(168px + env(safe-area-inset-bottom, 0px));">
@@ -7198,7 +7105,7 @@
       const rows = words.map((w, i) => `<tr><td>${i + 1}</td><td><b>${esc(getText(w, lang))}</b><br><small style="color:#475569;">${esc(getRead(w, lang))}</small></td><td>${esc(w.th)}</td><td style="color:#64748b;font-size:11px;">${esc(w.scene || '')}</td></tr>`).join('');
       const win = window.open('', '_blank');
       if (!win) return toast('กรุณาอนุญาตหน้าต่างป๊อปอัปเพื่อพิมพ์ PDF ครับ');
-      win.document.write(`<!doctype html><html lang="th"><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font-family:-apple-system,BlinkMacSystemFont,'Noto Sans Thai',sans-serif;padding:24px;color:#0f172a}h1{font-size:18px;margin:0 0 6px}p{font-size:12px;color:#475569;margin:0 0 14px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #cbd5e1;padding:7px 9px;text-align:left;vertical-align:top}th{background:#f1f5f9}@media print{.no-p{display:none}}</style></head><body><div class="no-p" style="margin-bottom:12px;"><button onclick="window.print()" style="padding:8px 16px;background:#0ea5e9;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;">🖨️ พิมพ์ / บันทึกเป็น PDF</button></div><h1>${esc(title)}</h1><p>จำนวน ${words.length} คำ • สร้างจาก Meow Lang Academy V7.4 ANDROID PRO</p><table><thead><tr><th>#</th><th>คำศัพท์ (${esc(langMeta(lang).name)})</th><th>ความหมายภาษาไทย</th><th>สถานการณ์</th></tr></thead><tbody>${rows}</tbody></table></body></html>`);
+      win.document.write(`<!doctype html><html lang="th"><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font-family:-apple-system,BlinkMacSystemFont,'Noto Sans Thai',sans-serif;padding:24px;color:#0f172a}h1{font-size:18px;margin:0 0 6px}p{font-size:12px;color:#475569;margin:0 0 14px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #cbd5e1;padding:7px 9px;text-align:left;vertical-align:top}th{background:#f1f5f9}@media print{.no-p{display:none}}</style></head><body><div class="no-p" style="margin-bottom:12px;"><button onclick="window.print()" style="padding:8px 16px;background:#0ea5e9;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;">🖨️ พิมพ์ / บันทึกเป็น PDF</button></div><h1>${esc(title)}</h1><p>จำนวน ${words.length} คำ • สร้างจาก Meow Lang Academy V7.5 VELVET AUDIO PRO</p><table><thead><tr><th>#</th><th>คำศัพท์ (${esc(langMeta(lang).name)})</th><th>ความหมายภาษาไทย</th><th>สถานการณ์</th></tr></thead><tbody>${rows}</tbody></table></body></html>`);
       win.document.close();
       setTimeout(() => { try { win.print(); } catch (e) {} }, 250);
     }

@@ -1,7 +1,7 @@
 {
   "name": "Meow Lang Academy",
   "short_name": "Meow Lang",
-  "description": "Meow Lang Academy V6.9 ULTIMATE — เรียน 3 ภาษา (EN/ZH/JA) 4 สายการเรียน 125 บท 1,875 คำหลัก ใช้งานออฟไลน์ 100%",
+  "description": "Meow Lang Academy V7.0 PRO — เรียน 3 ภาษา (EN/ZH/JA) 4 สาย 125 บท 1,875 คำหลัก + 24 ฉากคุยโต้ตอบยาว B1-B2 ออฟไลน์ 100%",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#060d1b",

@@ -569,7 +569,7 @@ STRICT JSON SEPARATION RULES:
       }
     ];
 
-    const chatModels = [process.env.GEMINI_CHAT_MODEL || 'gemini-2.5-flash', 'gemini-2.5-flash-lite'];
+    const chatModels = [...new Set([process.env.GEMINI_CHAT_MODEL, 'gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-2.5-flash-lite'].filter(Boolean))];
     const chatKeys = collectGeminiApiKeys(apiKey);
     let upstream = null;
     let lastChatErr = '';
@@ -581,12 +581,11 @@ STRICT JSON SEPARATION RULES:
         const chatTimer = setTimeout(() => chatCtrl.abort(), 12000);
         try {
           const genCfg = {
-            temperature: 0.88,
             maxOutputTokens: 768,
             responseMimeType: 'application/json'
           };
-          if (modelName.includes('2.5-flash') && !modelName.includes('lite')) {
-            genCfg.thinkingConfig = { thinkingBudget: 0 };
+          if (modelName.includes('2.5-flash')) {
+            genCfg.temperature = 0.88;
           }
           upstream = await fetch(chatUrl, {
             method: 'POST',
@@ -604,7 +603,7 @@ STRICT JSON SEPARATION RULES:
           clearTimeout(chatTimer);
           if (upstream.ok) break outerChatLoop;
           lastChatErr = await upstream.text().catch(() => '');
-          if (upstream.status !== 429 && upstream.status !== 503 && upstream.status !== 400) break outerChatLoop;
+          if (upstream.status !== 404 && upstream.status !== 429 && upstream.status !== 503 && upstream.status !== 400) break outerChatLoop;
         } catch (chatErr) {
           clearTimeout(chatTimer);
           lastChatErr = String(chatErr && chatErr.message ? chatErr.message : chatErr);

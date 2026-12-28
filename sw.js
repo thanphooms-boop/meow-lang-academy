@@ -1,4 +1,4 @@
-const CACHE = 'meow-lang-v8-2-smart-dict';
+const CACHE = 'meow-lang-v8-3-3d-studio';
 const ASSETS = [
   './',
   './index.html',
@@ -9,7 +9,12 @@ const ASSETS = [
   './track-everyday.webp',
   './track-account.webp',
   './track-market.webp',
-  './track-gaming.webp'
+  './track-gaming.webp',
+  './cast-maya.webp',
+  './cast-luna.webp',
+  './cast-leo.webp',
+  './cast-milo.webp',
+  './cast-meow.webp'
 ];
 
 self.addEventListener('install', event => {

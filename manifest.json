@@ -1,7 +1,7 @@
 {
   "name": "Meow Lang Academy",
   "short_name": "Meow Lang",
-  "description": "Meow Lang Academy V8.2 SMART DICT: เรียน 4 สาย + อ่านออโต้เมื่อกดถัดไป + เช็กสำเนียง % + สวมบทสนทนา + นิทานวิทย์ 30 เรื่อง + แตะคำแปลทันที",
+  "description": "Meow Lang Academy V8.3 3D STUDIO: เรียน 4 สาย + อ่านออโต้เมื่อกดถัดไป + เช็กสำเนียง % + สวมบทสนทนา + นิทานวิทย์ 30 เรื่อง + แตะคำแปลทันที",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#060d1b",

@@ -12,7 +12,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="shortcut icon" href="./favicon.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <title>Meow Lang Academy V8.1 LIVING CAST — คอร์ส 3 ภาษา + คุยโต้ตอบยาว</title>
+  <title>Meow Lang Academy V8.2 SMART DICT — คอร์ส 3 ภาษา + คุยโต้ตอบยาว</title>
   <style>
     :root {
       --bg: #060d1b;
@@ -1792,7 +1792,7 @@
     }
 
   
-    /* ===== V8.1 LIVING CAST UI: PRONUNCIATION SCORER, WORD POPOVER, ROLEPLAY, SYNC ===== */
+    /* ===== V8.2 SMART DICT UI: PRONUNCIATION SCORER, WORD POPOVER, ROLEPLAY, SYNC ===== */
     .pron-box {
       margin-top: 12px; padding: 12px 14px; border-radius: 16px;
       background: rgba(15, 23, 42, 0.72); border: 1.5px solid rgba(56, 189, 248, 0.34);
@@ -2165,6 +2165,114 @@
     .fam-av-opt.on {
       border-color: var(--accent);
       transform: scale(1.08);
+    }
+
+  
+    /* === V8.2 GORGEOUS SMART WORD & SENTENCE POPOVER === */
+    .word-pop-bg {
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .word-pop-card {
+      border-radius: 24px !important;
+      padding: 18px 18px 16px !important;
+      border: 1.5px solid rgba(56,189,248,0.42) !important;
+      box-shadow: 0 22px 54px rgba(2,6,23,0.65), 0 0 0 1px rgba(255,255,255,0.06) inset !important;
+      animation: wpPopIn 0.22s cubic-bezier(0.34, 1.45, 0.64, 1);
+    }
+    @keyframes wpPopIn {
+      from { opacity: 0; transform: translateY(16px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .wp-meaning-box {
+      margin: 12px 0 10px;
+      padding: 13px 14px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(56,189,248,0.16), rgba(99,102,241,0.14));
+      border: 1px solid rgba(56,189,248,0.34);
+    }
+    body.light .wp-meaning-box {
+      background: linear-gradient(135deg, #e0f2fe, #eef2ff);
+      border-color: rgba(14,165,233,0.38);
+    }
+    .wp-meaning-lbl {
+      font-size: 11px;
+      font-weight: 900;
+      color: var(--accent);
+      letter-spacing: 0.2px;
+      margin-bottom: 4px;
+    }
+    .wp-meaning-val {
+      font-size: 19px;
+      font-weight: 900;
+      line-height: 1.35;
+      color: var(--text);
+    }
+    .wp-stem-chip {
+      display: inline-block;
+      margin-top: 5px;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 800;
+      background: rgba(148,163,184,0.16);
+      color: var(--muted);
+    }
+    .wp-ctx-box {
+      margin: 0 0 14px;
+      padding: 11px 13px;
+      border-radius: 15px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .wp-ctx-lbl {
+      font-size: 10.5px;
+      font-weight: 900;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .wp-ctx-en {
+      font-size: 13.5px;
+      font-weight: 800;
+      line-height: 1.5;
+      color: var(--text);
+    }
+    .wp-ctx-th {
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.5;
+      color: #7dd3fc;
+      margin-top: 5px;
+      padding-top: 5px;
+      border-top: 1px dashed var(--border);
+    }
+    body.light .wp-ctx-th {
+      color: #0369a1;
+    }
+    .wp-hl {
+      background: rgba(56,189,248,0.28);
+      color: #ffffff;
+      padding: 1px 6px;
+      border-radius: 7px;
+      font-weight: 900;
+    }
+    body.light .wp-hl {
+      background: rgba(14,165,233,0.22);
+      color: #0c4a6e;
+    }
+    .wp-actions {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 7px;
+    }
+    .wp-actions .sd-btn {
+      justify-content: center;
+      padding: 9px 10px;
+      font-size: 12.5px;
+      border-radius: 13px;
+    }
+    .chat-main .k-word {
+      cursor: pointer;
     }
 
   </style>
@@ -2719,7 +2827,7 @@
     function getRead(obj, code) { return code === 'zh' ? (obj.zhPy || '') : (code === 'ja' ? (obj.jaRo || '') : ''); }
 
     
-    // ===== V8.1 LIVING CAST: HAPTIC, STUDIO UI SFX, PRONUNCIATION SCORER, TAP-TO-TRANSLATE & SYNC CODE =====
+    // ===== V8.2 SMART DICT: HAPTIC, STUDIO UI SFX, PRONUNCIATION SCORER, TAP-TO-TRANSLATE & SYNC CODE =====
     function haptic(type) {
       try {
         if (!navigator.vibrate) return;
@@ -2763,6 +2871,119 @@
     }
 
     // Build Offline Instant Dictionary (2,000+ words indexed from all tracks + stories + theater + common words)
+    
+    // V8.2 Extended Offline Dictionary (420+ high-frequency conversation, school, work & story words)
+    const EXTRA_EN_DICT = {
+      i:'ฉัน/ผม', you:'คุณ', we:'พวกเรา', they:'พวกเขา', he:'เขา (ผู้ชาย)', she:'เธอ (ผู้หญิง)', it:'มัน',
+      me:'ฉัน (กรรม)', us:'พวกเรา (กรรม)', him:'เขา (กรรม)', her:'เธอ/ของเธอ', them:'พวกเขา (กรรม)',
+      my:'ของฉัน', your:'ของคุณ', our:'ของพวกเรา', their:'ของพวกเขา', his:'ของเขา', its:'ของมัน',
+      myself:'ตัวฉันเอง', yourself:'ตัวคุณเอง', ourselves:'ตัวพวกเราเอง', themselves:'ตัวพวกเขาเอง',
+      this:'นี่/นี้', that:'นั่น/นั้น/ที่ว่า', these:'เหล่านี้', those:'เหล่านั้น', here:'ที่นี่', there:'ที่นั่น',
+      is:'เป็น/อยู่/คือ', am:'เป็น/อยู่/คือ', are:'เป็น/อยู่/คือ', was:'เคยเป็น/อยู่ (อดีต)', were:'เคยเป็น/อยู่ (อดีต)',
+      be:'เป็น/อยู่/คือ', been:'เคยเป็น/อยู่', being:'กำลังเป็น/การเป็น',
+      have:'มี/ได้', has:'มี/ได้', had:'เคยมี/ได้ (อดีต)', having:'กำลังมี',
+      do:'ทำ', does:'ทำ', did:'ทำ (อดีต)', done:'เสร็จแล้ว/ทำแล้ว', doing:'กำลังทำ',
+      can:'สามารถ/ได้', could:'สามารถ/อาจจะ', will:'จะ', would:'จะ/คงจะ', shall:'จะ', should:'ควรจะ',
+      may:'อาจจะ/ขออนุญาต', might:'อาจจะ', must:'ต้อง',
+      "i'm":'ฉันเป็น/ฉันกำลัง', "i'll":'ฉันจะ', "i've":'ฉันได้...แล้ว', "i'd":'ฉันอยาก/ฉันคงจะ',
+      "you're":'คุณเป็น/คุณกำลัง', "you'll":'คุณจะ', "you've":'คุณได้...แล้ว', "you'd":'คุณคงจะ',
+      "we're":'พวกเราเป็น/กำลัง', "we'll":'พวกเราจะ', "we've":'พวกเราได้...แล้ว', "let's":'มา...กันเถอะ',
+      "they're":'พวกเขาเป็น/กำลัง', "it's":'มันคือ/มันเป็น', "that's":'นั่นคือ/นั่นแหละ',
+      "what's":'อะไรคือ/เป็นยังไง', "there's":'มี...', "here's":'นี่คือ...', "who's":'ใครคือ',
+      "don't":'ไม่/อย่า', "doesn't":'ไม่', "didn't":'ไม่ได้ (อดีต)', "can't":'ไม่สามารถ/ไม่ได้',
+      "won't":'จะไม่', "wouldn't":'คงไม่', "shouldn't":'ไม่ควร', "isn't":'ไม่ใช่/ไม่อยู่', "aren't":'ไม่ใช่/ไม่อยู่',
+      "wasn't":'ไม่ได้เป็น (อดีต)', "weren't":'ไม่ได้เป็น (อดีต)', "haven't":'ยังไม่ได้', "hasn't":'ยังไม่ได้',
+      yes:'ใช่/ครับ/ค่ะ', no:'ไม่', not:'ไม่', okay:'โอเค/ตกลง', ok:'โอเค/ตกลง', alright:'ตกลง/โอเค/ไม่เป็นไร',
+      please:'กรุณา/โปรด/หน่อยนะ', thank:'ขอบคุณ', thanks:'ขอบคุณนะ', sorry:'ขอโทษ', excuse:'ขอโทษ/ขออนุญาต',
+      hi:'หวัดดี', hey:'เฮ้/นี่', hello:'สวัสดี', bye:'ลาก่อน/บาย', oh:'โอ้/อ๋อ', well:'เอ่อ/ดี/ก็',
+      what:'อะไร', who:'ใคร', where:'ที่ไหน', when:'เมื่อไหร่', why:'ทำไม', how:'อย่างไร/ยังไง', which:'อันไหน',
+      all:'ทั้งหมด', every:'ทุกๆ', everyone:'ทุกคน', everybody:'ทุกคน', everything:'ทุกอย่าง', everywhere:'ทุกที่',
+      some:'บาง/บ้าง', someone:'ใครบางคน', somebody:'ใครบางคน', something:'บางอย่าง', sometimes:'บางครั้ง',
+      any:'ใดๆ/บ้าง', anyone:'ใครก็ได้', anything:'อะไรก็ได้', nobody:'ไม่มีใคร', nothing:'ไม่มีอะไร', none:'ไม่มีเลย',
+      both:'ทั้งสอง', each:'แต่ละ', other:'อื่น', another:'อีกอันหนึ่ง', same:'เหมือนกัน', different:'แตกต่าง',
+      one:'หนึ่ง (1)', two:'สอง (2)', three:'สาม (3)', four:'สี่ (4)', five:'ห้า (5)',
+      six:'หก (6)', seven:'เจ็ด (7)', eight:'แปด (8)', nine:'เก้า (9)', ten:'สิบ (10)',
+      twenty:'ยี่สิบ (20)', thirty:'สามสิบ (30)', forty:'สี่สิบ (40)', fifty:'ห้าสิบ (50)',
+      sixty:'หกสิบ (60)', seventy:'เจ็ดสิบ (70)', eighty:'แปดสิบ (80)', ninety:'เก้าสิบ (90)',
+      hundred:'ร้อย', thousand:'พัน', million:'ล้าน', billion:'พันล้าน',
+      first:'แรก/ที่หนึ่ง', second:'ที่สอง/วินาที', third:'ที่สาม', last:'สุดท้าย/ที่แล้ว', next:'ถัดไป/หน้า',
+      now:'ตอนนี้', then:'ตอนนั้น/แล้วก็', today:'วันนี้', tonight:'คืนนี้', tomorrow:'พรุ่งนี้', yesterday:'เมื่อวาน',
+      before:'ก่อน', after:'หลัง', during:'ระหว่าง', until:'จนกระทั่ง', since:'ตั้งแต่', ago:'ที่แล้ว',
+      always:'เสมอ', usually:'ปกติ/มักจะ', often:'บ่อยๆ', never:'ไม่เคย', ever:'เคย', still:'ยังคง',
+      already:'แล้ว/เรียบร้อยแล้ว', just:'เพิ่ง/แค่', only:'เท่านั้น/แค่', also:'ด้วย/เช่นกัน', too:'ด้วย/เกินไป',
+      very:'มาก', really:'จริงๆ/มาก', quite:'ค่อนข้าง', pretty:'ค่อนข้าง/สวย', super:'สุดๆ/มาก',
+      totally:'สุดๆ/โดยสิ้นเชิง', completely:'อย่างสมบูรณ์/หมดจด', almost:'เกือบจะ', nearly:'เกือบจะ',
+      more:'มากกว่า', most:'มากที่สุด', less:'น้อยกว่า', least:'น้อยที่สุด', much:'มาก', many:'มากมาย',
+      few:'ไม่กี่/เล็กน้อย', little:'เล็กน้อย/ตัวเล็ก', bit:'นิดหน่อย', lot:'เยอะ/มาก', enough:'เพียงพอ',
+      up:'ขึ้น', down:'ลง', out:'ออก', off:'ปิด/ออก', away:'ออกไป/ห่างออกไป', back:'กลับ/ข้างหลัง',
+      over:'เหนือ/จบ/เกิน', under:'ใต้', below:'ด้านล่าง', above:'ด้านบน', near:'ใกล้', far:'ไกล',
+      around:'รอบๆ/ประมาณ', along:'ตามแนว/ไปด้วยกัน', through:'ทะลุ/ผ่าน', across:'ข้าม', into:'เข้าไปใน',
+      without:'โดยปราศจาก/ไม่มี', instead:'แทนที่', however:'อย่างไรก็ตาม', because:'เพราะว่า',
+      if:'ถ้า', while:'ขณะที่', than:'กว่า', so:'ดังนั้น/มาก', even:'แม้แต่', again:'อีกครั้ง', once:'ครั้งหนึ่ง/เมื่อ',
+      together:'ด้วยกัน', alone:'คนเดียว',
+      exam:'การสอบ/ข้อสอบ', test:'การทดสอบ/ข้อสอบ', quiz:'แบบทดสอบสั้นๆ', study:'เรียน/อ่านหนังสือ',
+      blank:'ว่างเปล่า/ขาวโพลน', brain:'สมอง', mind:'จิตใจ/ความคิด/รังเกียจ', nervous:'ประหม่า/ตื่นเต้นกังวล',
+      breath:'ลมหายใจ', breathe:'หายใจ', calm:'ใจเย็น/สงบ', relax:'ผ่อนคลาย', stress:'ความเครียด',
+      remember:'จำได้', forget:'ลืม', forgot:'ลืม (อดีต)', focus:'โฟกัส/ตั้งสมาธิ', ready:'พร้อม',
+      go:'ไป', went:'ไป (อดีต)', come:'มา', came:'มา (อดีต)', get:'ได้/รับ/กลายเป็น', got:'ได้/รับ (อดีต)',
+      make:'ทำ/สร้าง', made:'ทำ/สร้าง (อดีต)', makes:'ทำให้', making:'กำลังทำ',
+      take:'เอา/ใช้เวลา/พาไป', took:'เอา/ใช้เวลา (อดีต)', give:'ให้', gave:'ให้ (อดีต)',
+      see:'เห็น/ดู/เข้าใจ', saw:'เห็น (อดีต)', look:'มอง/ดูเหมือน', looks:'ดูเหมือน', looking:'กำลังมอง/หา',
+      watch:'ดู/เฝ้าดู/นาฬิกา', hear:'ได้ยิน', heard:'ได้ยิน (อดีต)', listen:'ฟัง', listening:'กำลังฟัง',
+      say:'พูด/บอกว่า', said:'พูด (อดีต)', tell:'บอก/เล่า', told:'บอก (อดีต)', talk:'คุย', speak:'พูด',
+      ask:'ถาม/ขอ', answer:'ตอบ/คำตอบ', call:'โทร/เรียก', called:'เรียก/ชื่อว่า',
+      know:'รู้/รู้จัก', knew:'รู้ (อดีต)', think:'คิด', thought:'คิด (อดีต)/ความคิด',
+      feel:'รู้สึก', feels:'รู้สึก', felt:'รู้สึก (อดีต)', want:'ต้องการ/อยาก', need:'จำเป็นต้อง',
+      like:'ชอบ/เหมือน', love:'รัก/ชอบมาก', hate:'เกลียด', hope:'หวังว่า', wish:'ปรารถนา/หวัง',
+      try:'ลอง/พยายาม', use:'ใช้', find:'หา/พบ', found:'พบ/เจอ (อดีต)', keep:'เก็บ/รักษา/ทำต่อไป',
+      hold:'ถือ/รอสักครู่', wait:'รอ', waiting:'กำลังรอ', stay:'อยู่/พัก', leave:'ออก/ทิ้งไว้', left:'ซ้าย/ออกไป (อดีต)',
+      put:'วาง/ใส่', set:'ตั้งค่า/จัดวาง/ชุด', let:'ปล่อยให้/ให้', help:'ช่วย', show:'แสดง/โชว์',
+      start:'เริ่ม', begin:'เริ่มต้น', stop:'หยุด', end:'จบ/ปลายทาง', finish:'เสร็จสิ้น',
+      open:'เปิด', close:'ปิด/ใกล้ชิด', turn:'เลี้ยว/ตา/เปลี่ยน', move:'ขยับ/ย้าย', walk:'เดิน', run:'วิ่ง',
+      sit:'นั่ง', stand:'ยืน', sleep:'นอนหลับ', wake:'ตื่น', eat:'กิน', drink:'ดื่ม',
+      buy:'ซื้อ', pay:'จ่าย', sell:'ขาย', send:'ส่ง', bring:'นำมา', pick:'เลือก/หยิบ', grab:'คว้า/หยิบ',
+      check:'เช็ก/ตรวจสอบ', checking:'กำลังตรวจสอบ', play:'เล่น', win:'ชนะ', lose:'แพ้/ทำหาย',
+      meet:'พบ/เจอ', work:'ทำงาน/ได้ผล', working:'กำลังทำงาน', live:'อาศัยอยู่/มีชีวิต',
+      split:'แบ่ง/หารกัน', swap:'สลับ/แลกเปลี่ยน', wrap:'ห่อ/สรุปจบ', push:'ผลัก/ดัน', drop:'วาง/ลดลง/ทำหล่น',
+      cover:'คลุม/ครอบคลุม', handle:'จัดการ/รับมือ', freeze:'แข็งตัว/ค้าง', froze:'แข็งค้าง (อดีต)',
+      peek:'แอบดู', glow:'เรืองแสง', flash:'วาบ/แสงแฟลช',
+      good:'ดี', great:'ยอดเยี่ยม/ดีมาก', nice:'ดี/น่ารัก/น่าพอใจ', best:'ดีที่สุด', better:'ดีกว่า',
+      bad:'แย่', worse:'แย่กว่า', worst:'แย่ที่สุด', fine:'สบายดี/โอเค', cool:'เจ๋ง/เย็นสบาย',
+      new:'ใหม่', old:'เก่า/แก่', big:'ใหญ่', huge:'มหึมา/ใหญ่มาก', small:'เล็ก', tiny:'จิ๋ว',
+      long:'ยาว/นาน', short:'สั้น/เตี้ย', high:'สูง', low:'ต่ำ', wide:'กว้าง', deep:'ลึก',
+      fast:'เร็ว', quick:'เร็ว/ไว', quickly:'อย่างรวดเร็ว', slow:'ช้า', early:'เร็ว/แต่เช้า', late:'สาย/ดึก',
+      easy:'ง่าย', simple:'เรียบง่าย', hard:'ยาก/หนัก/แข็ง', clear:'ชัดเจน/เคลียร์',
+      true:'จริง', real:'จริง/แท้', right:'ถูก/ขวา/เลย', wrong:'ผิด', sure:'แน่นอน/มั่นใจ',
+      free:'ฟรี/ว่าง/อิสระ', full:'เต็ม/อิ่ม', empty:'ว่างเปล่า', clean:'สะอาด', fresh:'สด/สดชื่น',
+      warm:'อบอุ่น', hot:'ร้อน', cold:'หนาว/เย็น', iced:'เย็น/ใส่น้ำแข็ง', dry:'แห้ง', spicy:'เผ็ด',
+      soft:'นุ่ม/เบา', bright:'สว่าง/สดใส', dark:'มืด', pure:'บริสุทธิ์', natural:'ธรรมชาติ',
+      normal:'ปกติ', ordinary:'ธรรมดา', special:'พิเศษ', extra:'พิเศษ/เพิ่มเติม', single:'เดี่ยว/เดียว',
+      main:'หลัก', exact:'แม่นยำ/เป๊ะ', safe:'ปลอดภัย', hidden:'ที่ซ่อนอยู่', straight:'ตรง',
+      blue:'สีน้ำเงิน/ฟ้า', red:'สีแดง', green:'สีเขียว', white:'สีขาว', black:'สีดำ',
+      time:'เวลา/ครั้ง', times:'ครั้ง/เท่า', day:'วัน', days:'วัน', week:'สัปดาห์', month:'เดือน',
+      year:'ปี', years:'ปี', hour:'ชั่วโมง', hours:'ชั่วโมง', minute:'นาที', minutes:'นาที',
+      centuries:'หลายศตวรรษ', moment:'ชั่วขณะ/แป๊บหนึ่ง',
+      people:'ผู้คน', person:'คน', friend:'เพื่อน', guys:'พวกนาย/ทุกคน', family:'ครอบครัว',
+      home:'บ้าน', house:'บ้าน', room:'ห้อง', table:'โต๊ะ', floor:'พื้น/ชั้น', place:'สถานที่',
+      shop:'ร้านค้า', store:'ร้านค้า', hotel:'โรงแรม', site:'สถานที่/เว็บไซต์', world:'โลก',
+      earth:'โลก', "earth's":'ของโลก', thailand:'ประเทศไทย', thai:'ไทย',
+      way:'ทาง/วิธี', point:'ประเด็น/จุด', thing:'สิ่งของ/เรื่อง', stuff:'ของ/เรื่องต่างๆ',
+      story:'เรื่องราว/นิทาน', book:'หนังสือ/จอง', plan:'แผน/วางแผน', trip:'ทริป/การเดินทาง',
+      group:'กลุ่ม', team:'ทีม', round:'รอบ/กลม', side:'ข้าง/ฝั่ง', part:'ส่วน',
+      number:'ตัวเลข/เบอร์', size:'ขนาด/ไซส์', total:'ยอดรวม/ทั้งหมด', percent:'เปอร์เซ็นต์',
+      rate:'อัตรา/เรท', price:'ราคา', baht:'บาท', cash:'เงินสด', payment:'การชำระเงิน',
+      balance:'ยอดคงเหลือ/สมดุล', tax:'ภาษี', profit:'กำไร', order:'คำสั่งซื้อ/สั่ง',
+      issue:'ปัญหา/ประเด็น', course:'คอร์ส/แน่นอน (of course)', surprise:'เซอร์ไพรส์/ประหลาดใจ',
+      bag:'กระเป๋า/ถุง', box:'กล่อง', file:'ไฟล์/แฟ้ม', brand:'แบรนด์/ยี่ห้อ', mobile:'มือถือ',
+      transfer:'โอน/ย้าย', return:'คืน/กลับ', spot:'จุด/สังเกตเห็น', flank:'ขนาบข้าง/ปีก',
+      spike:'พุ่งสูงขึ้น/หนาม', air:'อากาศ', gas:'ก๊าซ/น้ำมัน', water:'น้ำ', milk:'นม',
+      plant:'พืช/ต้นไม้', eyes:'ดวงตา', heart:'หัวใจ', lights:'แสงไฟ',
+      meters:'เมตร', kilometers:'กิโลเมตร', physics:'ฟิสิกส์', galaxies:'กาแล็กซี',
+      creatures:'สิ่งมีชีวิต', finally:'ในที่สุด', gently:'อย่างนุ่มนวล', accidentally:'โดยบังเอิญ',
+      plus:'บวก/แถมยัง', rest:'พักผ่อน/ส่วนที่เหลือ', maya:'มายา (ชื่อตัวละคร)', leo:'ลีโอ (ชื่อตัวละคร)',
+      luna:'ลูน่า (ชื่อตัวละคร)', milo:'ไมโล (ชื่อตัวละคร)'
+    };
+
     const COMMON_EN_DICT = {
       the:'คำนำหน้านามชี้เฉพาะ', a:'หนึ่ง/อัน', an:'หนึ่ง/อัน', and:'และ', or:'หรือ', but:'แต่', yet:'ทว่า/ยัง',
       in:'ใน', on:'บน', at:'ที่', to:'ไปยัง', for:'สำหรับ', of:'ของ', with:'กับ/ด้วย', from:'จาก', by:'โดย',
@@ -2796,7 +3017,7 @@
     let _offlineDictCache = null;
     function getOfflineDict() {
       if (_offlineDictCache) return _offlineDictCache;
-      const d = Object.assign({}, COMMON_EN_DICT);
+      const d = Object.assign({}, EXTRA_EN_DICT, COMMON_EN_DICT);
       try {
         Object.values(DATA || {}).forEach(lessons => {
           (lessons || []).forEach(ls => (ls.words || []).forEach(w => {
@@ -2817,51 +3038,148 @@
       return d;
     }
 
-    function lookupWordTh(rawWord, sentenceTh) {
-      const clean = String(rawWord || '').toLowerCase().replace(/[^a-z0-9'-]/g, '');
+    function lookupWordInfo(rawWord) {
+      const raw = String(rawWord || '').toLowerCase().replace(/^[^a-z0-9']+|[^a-z0-9']+$/g, '');
+      const clean = raw.replace(/[^a-z0-9'-]/g, '');
       const dict = getOfflineDict();
-      if (dict[clean]) return dict[clean];
-      // Try simple stem (remove trailing s/ed/ing)
-      if (clean.endsWith('s') && dict[clean.slice(0, -1)]) return dict[clean.slice(0, -1)];
-      if (clean.endsWith('ed') && dict[clean.slice(0, -2)]) return dict[clean.slice(0, -2)];
-      if (clean.endsWith('ing') && dict[clean.slice(0, -3)]) return dict[clean.slice(0, -3)];
+      if (!clean) return { meaning: '', base: '' };
+      if (dict[clean]) return { meaning: dict[clean], base: '' };
+      // Smart suffix / inflection stemmer
+      const tries = [];
+      if (clean.endsWith("'s")) tries.push(clean.slice(0, -2));
+      if (clean.endsWith('ies') && clean.length > 4) tries.push(clean.slice(0, -3) + 'y');
+      if (clean.endsWith('es') && clean.length > 3) tries.push(clean.slice(0, -2));
+      if (clean.endsWith('s') && clean.length > 2) tries.push(clean.slice(0, -1));
+      if (clean.endsWith('ied') && clean.length > 4) tries.push(clean.slice(0, -3) + 'y');
+      if (clean.endsWith('ed') && clean.length > 3) {
+        tries.push(clean.slice(0, -2));
+        tries.push(clean.slice(0, -1));
+        if (clean.length > 4 && clean[clean.length - 3] === clean[clean.length - 4]) tries.push(clean.slice(0, -3));
+      }
+      if (clean.endsWith('ing') && clean.length > 4) {
+        tries.push(clean.slice(0, -3));
+        tries.push(clean.slice(0, -3) + 'e');
+        if (clean.length > 5 && clean[clean.length - 4] === clean[clean.length - 5]) tries.push(clean.slice(0, -4));
+      }
+      if (clean.endsWith('ly') && clean.length > 4) tries.push(clean.slice(0, -2));
+      if (clean.endsWith('er') && clean.length > 4) { tries.push(clean.slice(0, -2)); tries.push(clean.slice(0, -1)); }
+      if (clean.endsWith('est') && clean.length > 5) { tries.push(clean.slice(0, -3)); tries.push(clean.slice(0, -2)); }
+      for (const t of tries) {
+        if (t && dict[t]) return { meaning: dict[t], base: t };
+      }
+      return { meaning: '', base: '' };
+    }
+
+    function lookupWordTh(rawWord, sentenceTh) {
+      const info = lookupWordInfo(rawWord);
+      if (info.meaning) return info.meaning;
       return sentenceTh ? ('ดูบริบทในประโยค: "' + sentenceTh + '"') : 'แตะฟังเสียงและเซฟเข้าคลังส่วนตัวเพื่อทบทวนครับ';
     }
 
-    function openWordLookupPopover(rawWord, sentenceTh) {
-      const clean = String(rawWord || '').replace(/[^a-zA-Z0-9'-]/g, '').trim();
+    function highlightWordInSentence(sentenceEn, targetWord) {
+      const safeEn = esc(sentenceEn || '');
+      const cleanT = String(targetWord || '').replace(/[^a-zA-Z0-9'-]/g, '');
+      if (!cleanT) return safeEn;
+      const escReg = cleanT.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      try {
+        return safeEn.replace(new RegExp('(\\b' + escReg + '\\b)', 'gi'), '<mark class="wp-hl">$1</mark>');
+      } catch (e) {
+        return safeEn;
+      }
+    }
+
+    async function fetchOnlineWordTh(word) {
+      try {
+        if (!navigator.onLine) return '';
+        const url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=th&dt=t&dt=bd&q=' + encodeURIComponent(word);
+        const ctrl = new AbortController();
+        const tm = setTimeout(() => ctrl.abort(), 3200);
+        const res = await fetch(url, { signal: ctrl.signal });
+        clearTimeout(tm);
+        if (!res.ok) return '';
+        const data = await res.json();
+        const parts = [];
+        if (Array.isArray(data) && Array.isArray(data[0]) && data[0][0] && data[0][0][0]) {
+          parts.push(String(data[0][0][0]).trim());
+        }
+        if (Array.isArray(data) && Array.isArray(data[1]) && data[1][0] && Array.isArray(data[1][0][1])) {
+          data[1][0][1].slice(0, 3).forEach(x => {
+            const s = String(x || '').trim();
+            if (s && !parts.includes(s)) parts.push(s);
+          });
+        }
+        const joined = parts.filter(Boolean).slice(0, 3).join(' / ');
+        if (joined && joined.toLowerCase() !== word.toLowerCase()) {
+          getOfflineDict()[word.toLowerCase()] = joined;
+          return joined;
+        }
+      } catch (e) {}
+      return '';
+    }
+
+    function openWordLookupPopover(rawWord, sentenceTh, sentenceEn) {
+      const clean = String(rawWord || '').replace(/^[^a-zA-Z0-9']+|[^a-zA-Z0-9']+$/g, '').replace(/[^a-zA-Z0-9'-]/g, '').trim();
       if (!clean) return;
       haptic('tap');
       speak(clean, 'en', 0.85, false);
-      const thMeaning = lookupWordTh(clean, sentenceTh);
+      const info = lookupWordInfo(clean);
+      let resolvedMeaning = info.meaning;
       const saved = (store.savedWords || []).some(x => x.w.toLowerCase() === clean.toLowerCase());
       const old = document.getElementById('wordPopBg');
       if (old) old.remove();
       const bg = document.createElement('div');
       bg.id = 'wordPopBg';
       bg.className = 'word-pop-bg';
+
+      const ctxHtml = (sentenceEn || sentenceTh) ? `<div class="wp-ctx-box">
+        <div class="wp-ctx-lbl">💬 ความหมายในประโยคนี้</div>
+        ${sentenceEn ? `<div class="wp-ctx-en">${highlightWordInSentence(sentenceEn, clean)}</div>` : ''}
+        ${sentenceTh ? `<div class="wp-ctx-th">${esc(sentenceTh)}</div>` : ''}
+      </div>` : '';
+
       bg.innerHTML = `<div class="word-pop-card">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
-          <div>
-            <div style="font-size:11px;font-weight:800;color:var(--accent);">📖 แตะคำแปลทันที</div>
-            <div style="font-size:24px;font-weight:900;margin-top:2px;">${esc(clean)}</div>
+          <div style="min-width:0;">
+            <div style="font-size:11px;font-weight:900;color:var(--accent);">📖 แตะคำแปลทันที</div>
+            <div style="font-size:26px;font-weight:900;margin-top:1px;letter-spacing:-0.3px;line-height:1.15;">${esc(clean)}</div>
           </div>
-          <button class="sd-btn" id="wpClose" style="padding:5px 10px;">✕</button>
+          <button class="sd-btn" id="wpClose" style="padding:5px 10px;border-radius:99px;">✕</button>
         </div>
-        <div style="font-size:14.5px;line-height:1.55;color:#e2e8f0;margin:10px 0 14px;padding:10px 12px;border-radius:12px;background:var(--surface-2);">
-          ${esc(thMeaning)}
+        <div class="wp-meaning-box">
+          <div class="wp-meaning-lbl">✨ ความหมายของคำนี้</div>
+          <div class="wp-meaning-val" id="wpMeaningVal">${resolvedMeaning ? esc(resolvedMeaning) : '<span style="font-size:14px;color:var(--muted);font-weight:700;">กำลังค้นหาคำแปล...</span>'}</div>
+          ${info.base ? `<span class="wp-stem-chip">รากศัพท์: ${esc(info.base)}</span>` : ''}
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="sd-btn" id="wpHear" style="flex:1;">🔊 ฟังชัดๆ</button>
+        ${ctxHtml}
+        <div class="wp-actions">
+          <button class="sd-btn" id="wpHear">🔊 ฟังคำนี้</button>
           <button class="sd-btn" id="wpSlow">🐢 ช้า</button>
-          <button class="sd-btn ${saved ? 'on' : ''}" id="wpSave" style="flex:1.2;">${saved ? '⭐ เซฟแล้ว' : '⭐ เซฟเข้าคลังส่วนตัว'}</button>
+          <button class="sd-btn ${saved ? 'on' : ''}" id="wpSave">${saved ? '⭐ เซฟแล้ว' : '⭐ เซฟคำ'}</button>
         </div>
+        ${sentenceEn ? `<button class="sd-btn" id="wpHearSent" style="width:100%;justify-content:center;margin-top:8px;border-radius:13px;padding:9px 12px;border-color:rgba(56,189,248,0.34);color:#7dd3fc;">🗣️ ฟังทั้งประโยค</button>` : ''}
       </div>`;
       document.body.appendChild(bg);
+
+      if (!resolvedMeaning) {
+        fetchOnlineWordTh(clean).then(onlineTh => {
+          const el = document.getElementById('wpMeaningVal');
+          if (!el) return;
+          if (onlineTh) {
+            resolvedMeaning = onlineTh;
+            el.textContent = onlineTh;
+          } else {
+            resolvedMeaning = sentenceTh ? ('คำในประโยค: ' + sentenceTh) : 'แตะฟังเสียงและเซฟเข้าคลังส่วนตัวได้ครับ';
+            el.innerHTML = `<span style="font-size:14.5px;font-weight:700;color:var(--muted);">${esc(resolvedMeaning)}</span>`;
+          }
+        });
+      }
+
       bg.onclick = (e) => { if (e.target === bg) bg.remove(); };
       document.getElementById('wpClose').onclick = () => bg.remove();
       document.getElementById('wpHear').onclick = () => speak(clean, 'en', 0.90, false);
       document.getElementById('wpSlow').onclick = () => speak(clean, 'en', 0.65, false);
+      const hs = document.getElementById('wpHearSent');
+      if (hs && sentenceEn) hs.onclick = () => speak(sentenceEn, 'en', 0.92, false);
       document.getElementById('wpSave').onclick = () => {
         if (!Array.isArray(store.savedWords)) store.savedWords = [];
         const idx = store.savedWords.findIndex(x => x.w.toLowerCase() === clean.toLowerCase());
@@ -2869,7 +3187,8 @@
           store.savedWords.splice(idx, 1);
           toast('นำ "' + clean + '" ออกจากคลังส่วนตัวแล้ว');
         } else {
-          store.savedWords.unshift({ w: clean, th: thMeaning, at: todayStr() });
+          const saveTh = resolvedMeaning || (sentenceTh ? ('ในประโยค: ' + sentenceTh) : clean);
+          store.savedWords.unshift({ w: clean, th: saveTh, at: todayStr() });
           haptic('ok'); sfx('ok');
           toast('⭐ เซฟ "' + clean + '" เข้าคลังคำส่วนตัวแล้วครับ');
         }
@@ -3882,7 +4201,7 @@
       if (!store.track) {
         app.innerHTML = `<div class="welcome anim-in">
           <div class="brand-logo"><img src="./icon-192.png" alt="Meow Lang Academy" /></div>
-          <h1>Meow Lang Academy<span class="v-badge">V8.1 LIVING CAST</span></h1>
+          <h1>Meow Lang Academy<span class="v-badge">V8.2 SMART DICT</span></h1>
           <div class="sub">รวม 4 สายการเรียน • 125 บท • 1,875 คำหลัก • 24 ฉากคุยโต้ตอบยาว (B1–B2) แยกหน้าเรียน ดาว และ SRS ขาดกัน 100% ครับ</div>
           <div class="profile-grid">
             <button class="profile-card ev" id="pickEv">
@@ -4396,6 +4715,17 @@
         render();
       });
       app.querySelectorAll('[data-csay]').forEach(b => b.onclick = () => { const idx = Number(b.dataset.csay); speakLessonChatLine(lesson.dialogue[idx], idx, lang); });
+      if (lang === 'en') {
+        app.querySelectorAll('.chat-main .k-word').forEach(wEl => {
+          wEl.onclick = (ev) => {
+            ev.stopPropagation();
+            const row = wEl.closest('.chat-row');
+            const ci = row ? Number(row.dataset.ci) : 0;
+            const dln = lesson.dialogue[ci];
+            openWordLookupPopover(wEl.textContent, dln && dln.th, dln && getText(dln, lang));
+          };
+        });
+      }
       document.getElementById('cStartExam').onclick = () => {
         ui.showPromptTh = false; ui.showOptThQ2 = false;
         ui.exam = buildExam(lesson); ui.screen = 'exam'; render();
@@ -6692,7 +7022,7 @@
           ev.stopPropagation();
           stopStoryPlaybackOnly();
           updateStoryPlayerControls();
-          openWordLookupPopover(ev.target.textContent, st.lines[li] && st.lines[li].th);
+          openWordLookupPopover(ev.target.textContent, st.lines[li] && st.lines[li].th, st.lines[li] && st.lines[li].en);
           return;
         }
         haptic('tap');
@@ -7632,7 +7962,7 @@
           ev.stopPropagation();
           const bEl = wEl.closest('.th-bubble');
           const li = bEl ? Number(bEl.dataset.ti) : 0;
-          openWordLookupPopover(wEl.textContent, conv.lines[li] && conv.lines[li].th);
+          openWordLookupPopover(wEl.textContent, conv.lines[li] && conv.lines[li].th, conv.lines[li] && conv.lines[li].en);
         };
       });
       document.getElementById('thStepBtn').onclick = () => {
@@ -8406,7 +8736,7 @@
       const rows = words.map((w, i) => `<tr><td>${i + 1}</td><td><b>${esc(getText(w, lang))}</b><br><small style="color:#475569;">${esc(getRead(w, lang))}</small></td><td>${esc(w.th)}</td><td style="color:#64748b;font-size:11px;">${esc(w.scene || '')}</td></tr>`).join('');
       const win = window.open('', '_blank');
       if (!win) return toast('กรุณาอนุญาตหน้าต่างป๊อปอัปเพื่อพิมพ์ PDF ครับ');
-      win.document.write(`<!doctype html><html lang="th"><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font-family:-apple-system,BlinkMacSystemFont,'Noto Sans Thai',sans-serif;padding:24px;color:#0f172a}h1{font-size:18px;margin:0 0 6px}p{font-size:12px;color:#475569;margin:0 0 14px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #cbd5e1;padding:7px 9px;text-align:left;vertical-align:top}th{background:#f1f5f9}@media print{.no-p{display:none}}</style></head><body><div class="no-p" style="margin-bottom:12px;"><button onclick="window.print()" style="padding:8px 16px;background:#0ea5e9;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;">🖨️ พิมพ์ / บันทึกเป็น PDF</button></div><h1>${esc(title)}</h1><p>จำนวน ${words.length} คำ • สร้างจาก Meow Lang Academy V8.1 LIVING CAST</p><table><thead><tr><th>#</th><th>คำศัพท์ (${esc(langMeta(lang).name)})</th><th>ความหมายภาษาไทย</th><th>สถานการณ์</th></tr></thead><tbody>${rows}</tbody></table></body></html>`);
+      win.document.write(`<!doctype html><html lang="th"><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font-family:-apple-system,BlinkMacSystemFont,'Noto Sans Thai',sans-serif;padding:24px;color:#0f172a}h1{font-size:18px;margin:0 0 6px}p{font-size:12px;color:#475569;margin:0 0 14px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #cbd5e1;padding:7px 9px;text-align:left;vertical-align:top}th{background:#f1f5f9}@media print{.no-p{display:none}}</style></head><body><div class="no-p" style="margin-bottom:12px;"><button onclick="window.print()" style="padding:8px 16px;background:#0ea5e9;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;">🖨️ พิมพ์ / บันทึกเป็น PDF</button></div><h1>${esc(title)}</h1><p>จำนวน ${words.length} คำ • สร้างจาก Meow Lang Academy V8.2 SMART DICT</p><table><thead><tr><th>#</th><th>คำศัพท์ (${esc(langMeta(lang).name)})</th><th>ความหมายภาษาไทย</th><th>สถานการณ์</th></tr></thead><tbody>${rows}</tbody></table></body></html>`);
       win.document.close();
       setTimeout(() => { try { win.print(); } catch (e) {} }, 250);
     }

@@ -6364,7 +6364,8 @@
         unlockMobileAudioOnce(true);
         haptic('tap');
         ui.screen = 'ai_call';
-        initAiCallGreeting(false);
+        syncPersistentRage();
+      initAiCallGreeting(false);
         render();
         if (autoStartLiveCall) {
           aiCallState.liveCallMode = true;
@@ -9326,6 +9327,8 @@
       maxRage: 15,
       goodTurns: 0,
       badTurns: 0,
+      offTopicStreak: 0,
+      rageLocked: false,
       timerSec: 60,
       timerHandle: null,
       rescueOpen: false,
@@ -9788,6 +9791,8 @@
             charKey: aiCallState.charKey,
             wantAudio: false,
             gibberishStreak: Number(aiCallState.gibberishStreak || 0),
+            offTopicStreak: Number(aiCallState.offTopicStreak || 0),
+            vocabWords: collectLessonVocabForAi(8),
             history: histSimple
           })
         });
@@ -9802,6 +9807,7 @@
             return {
               isMistake: !!parsed.isMistake || !!parsed.isGibberish || (Array.isArray(parsed.wrong_words) && parsed.wrong_words.length > 0),
               isGibberish: !!parsed.isGibberish,
+              isOffTopic: !!parsed.isOffTopic,
               recommendedRate: Number(parsed.recommendedRate || 1.0),
               heardText: String(parsed.heardText || userText || '').trim(),
               audioEngine: String(parsed.audioEngine || ''),
@@ -9923,6 +9929,79 @@ Reply ONLY with valid JSON:
       return fb;
     }
 
+    function syncPersistentRage() {
+      try {
+        if (typeof store !== 'object' || !store) return;
+        const now = Date.now();
+        if (!store.rageState || typeof store.rageState !== 'object') {
+          store.rageState = { rage: Number(aiCallState.rage || 15), updatedAt: now, offTopicStreak: 0, locked: false };
+        }
+        const elapsedMin = Math.floor(Math.max(0, now - Number(store.rageState.updatedAt || now)) / 60000);
+        if (elapsedMin >= 1) {
+          const nextRage = Math.max(0, Number(store.rageState.rage || 0) - elapsedMin);
+          store.rageState.rage = nextRage;
+          store.rageState.updatedAt = Number(store.rageState.updatedAt || now) + elapsedMin * 60000;
+          if (nextRage < 80) {
+            store.rageState.locked = false;
+          }
+          if (nextRage < 50) {
+            store.rageState.offTopicStreak = 0;
+          }
+          if (typeof saveStore === 'function') saveStore();
+        }
+        if (Number(store.rageState.rage || 0) >= 100) store.rageState.locked = true;
+        if (Number(store.rageState.rage || 0) < 80) store.rageState.locked = false;
+        aiCallState.rage = Math.max(0, Math.min(100, Number(store.rageState.rage || 0)));
+        aiCallState.offTopicStreak = Math.max(0, Number(store.rageState.offTopicStreak || 0));
+        aiCallState.rageLocked = !!store.rageState.locked;
+      } catch (e) {}
+    }
+
+    function savePersistentRage(rageVal, offTopicVal) {
+      try {
+        if (typeof store !== 'object' || !store) return;
+        const clamped = Math.max(0, Math.min(100, Number(rageVal || 0)));
+        const wasLocked = !!(store.rageState && store.rageState.locked);
+        const nowLocked = clamped >= 100 ? true : (clamped < 80 ? false : wasLocked);
+        store.rageState = {
+          rage: clamped,
+          updatedAt: Date.now(),
+          offTopicStreak: Math.max(0, Number(offTopicVal || 0)),
+          locked: nowLocked
+        };
+        aiCallState.rageLocked = nowLocked;
+        if (typeof saveStore === 'function') saveStore();
+      } catch (e) {}
+    }
+
+    function collectLessonVocabForAi(maxCount = 8) {
+      try {
+        if (typeof store !== 'object' || !store) return [];
+        if (store.useVocabInChat === false) return [];
+        const pool = [];
+        if (Array.isArray(store.mistakeDeck)) {
+          store.mistakeDeck.slice(-12).forEach(x => {
+            const w = String((x && (x.correctEn || x.en || x.word)) || '').trim();
+            if (w && w.length <= 42) pool.push(w);
+          });
+        }
+        if (Array.isArray(store.savedWords)) {
+          store.savedWords.slice(-20).forEach(x => {
+            const w = typeof x === 'string' ? x : String((x && (x.en || x.word || x.text)) || '').trim();
+            if (w && w.length <= 42) pool.push(w);
+          });
+        }
+        const uniq = [...new Set(pool)];
+        for (let i = uniq.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [uniq[i], uniq[j]] = [uniq[j], uniq[i]];
+        }
+        return uniq.slice(0, maxCount);
+      } catch (e) {
+        return [];
+      }
+    }
+
     function logStudyActivity() {
       try {
         if (typeof store !== 'object' || !store) return;
@@ -9938,6 +10017,19 @@ Reply ONLY with valid JSON:
       const clean = String(userText || '').trim();
       const hasVoice = !!(voicePayload && voicePayload.audioBase64);
       if (!clean && !hasVoice) return;
+      syncPersistentRage();
+      const _isApologyTry = /\b(sorry|practice|english|study|learn|lesson)\b/i.test(clean);
+      if (aiCallState.rageLocked && !_isApologyTry) {
+        const waitMin = Math.max(1, aiCallState.rage - 79);
+        const grumpyLine = 'ยังงอนอยู่เลย! รอให้ใจเย็นต่ำกว่า 80% อีกประมาณ ' + waitMin + ' นาที หรือกดง้อเป็นภาษาอังกฤษก่อนนะ!';
+        toast('🌋 ' + grumpyLine);
+        aiCallState.mood = 'rage';
+        aiCallState.messages.push({ who: 'ai', speechText: grumpyLine, displayText: grumpyLine, englishExample: "Sorry! Let's practice English together.", en_phonetic_th: 'ซอร์-รี่ เลทส์ แพรค-ทิส อิง-กลิช ทู-เก-เธอร์', en_th: 'ขอโทษนะ มาฝึกภาษาอังกฤษด้วยกันเถอะ', mood: 'rage' });
+        aiCallState.status = 'speaking';
+        renderAiCallScreen(document.getElementById('app'), true);
+        playAiVoiceOnly('', '', '', 'rage', 1.08, '', grumpyLine);
+        return;
+      }
       cleanupRealMicStream();
       stopAiCallAudio();
       haptic('tap');
@@ -9970,8 +10062,13 @@ Reply ONLY with valid JSON:
       }
       const isGibNow = !!reply.isGibberish || isClientGibberish(clean);
       aiCallState.gibberishStreak = isGibNow ? (Number(aiCallState.gibberishStreak || 0) + 1) : 0;
+      const isOffTopicNow = !!reply.isOffTopic;
+      aiCallState.offTopicStreak = isOffTopicNow ? (Number(aiCallState.offTopicStreak || 0) + 1) : 0;
       const prevRage = aiCallState.rage;
-      aiCallState.rage = Math.max(0, Math.min(100, prevRage + Number(reply.rage_delta || 0)));
+      const apologizedEn = /\b(sorry|practice|english|study|learn|lesson)\b/i.test(clean);
+      const rageDelta = apologizedEn ? -35 : Number(reply.rage_delta || 0);
+      aiCallState.rage = Math.max(0, Math.min(100, prevRage + rageDelta));
+      savePersistentRage(aiCallState.rage, aiCallState.offTopicStreak);
       aiCallState.maxRage = Math.max(aiCallState.maxRage, aiCallState.rage);
       aiCallState.rageExploding = (aiCallState.rage >= 100);
 
@@ -10863,6 +10960,10 @@ Reply ONLY with valid JSON:
           </div>
           <div class="rage-track"><div class="rage-fill" style="width:${aiCallState.rage}%;background:linear-gradient(90deg,#38bdf8,#f59e0b,${rageCol});"></div></div>
         </div>
+        <button type="button" class="sd-btn ${store.useVocabInChat !== false ? 'on' : ''}" id="cmToggleVocab" style="width:100%;justify-content:space-between;display:flex;align-items:center;padding:10px 14px;font-size:13px;">
+          <span>📚 แทรกศัพท์จากในเว็บในแชท</span>
+          <span>${store.useVocabInChat !== false ? 'เปิดอยู่' : 'ปิดอยู่'}</span>
+        </button>
 
         <div>
           <div class="drawer-sec-title">🎭 เลือกตัวละครคู่ซ้อม</div>
@@ -10904,6 +11005,14 @@ Reply ONLY with valid JSON:
 
       document.body.appendChild(bg);
       bg.onclick = (e) => { if (e.target === bg) bg.remove(); };
+      const _tvBtn = bg.querySelector('#cmToggleVocab');
+      if (_tvBtn) _tvBtn.onclick = () => {
+        store.useVocabInChat = (store.useVocabInChat === false);
+        if (typeof saveStore === 'function') saveStore();
+        toast(store.useVocabInChat ? '📚 เปิดแทรกศัพท์จากในเว็บแล้วครับ' : '💬 ปิดแทรกศัพท์แล้ว (คุยเล่นอิสระล้วนๆ)');
+        bg.remove();
+        openCallHamburgerMenu();
+      };
       bg.querySelector('#cmClose').onclick = () => bg.remove();
       bg.querySelectorAll('[data-dr-char]').forEach(b => b.onclick = () => {
         stopAiCallAudio();
@@ -11020,6 +11129,7 @@ Reply ONLY with valid JSON:
           <button class="sd-btn" id="aiCallHamburger" style="padding:7px 13px;font-size:16px;font-weight:900;" aria-label="เมนูเพิ่มเติม">☰</button>
         </div>
         <div id="aiVoiceErrBanner">${aiCallState.lastAudioError ? `<div class="ai-voice-err-banner"><span>⚠️ <b>เสียง AI ยังไม่พร้อม:</b> ${esc(aiCallState.lastAudioError)}</span><button type="button" class="icon-pill" style="min-width:30px;min-height:30px;padding:2px 8px;flex-shrink:0;color:#fff;border-color:rgba(255,255,255,0.35);background:rgba(0,0,0,0.22);" onclick="if(typeof aiCallState!=='undefined')aiCallState.lastAudioError='';this.parentElement.remove()">✕</button></div>` : ''}</div>
+        ${aiCallState.rageLocked ? `<div class="ai-voice-err-banner" style="background:rgba(239,68,68,0.20);border-color:rgba(239,68,68,0.65);color:#fecaca;align-items:center;flex-wrap:wrap;"><span>🌋 <b>บอทงอนอยู่ (${aiCallState.rage}%)!</b> คุยต่อได้เมื่อต่ำกว่า <b>80%</b> (อีก ~${Math.max(1, aiCallState.rage - 79)} นาที)</span><button type="button" class="sd-btn on" id="btnApologizeEn" style="padding:6px 12px;font-size:12px;">🙏 ง้อเป็นภาษาอังกฤษ</button></div>` : ''}
 
         <div class="pingo-center-wrap">
           <div class="aicall-stage pingo-stage-clean state-${aiCallState.status} rage-lvl-${rLvl} ${aiCallState.rageExploding ? 'rage-explode' : ''}" id="aiCallStage" style="--call-col:${rageCol};">
@@ -11087,6 +11197,8 @@ Reply ONLY with valid JSON:
         };
       }
 
+      const apBtn = document.getElementById('btnApologizeEn');
+      if (apBtn) apBtn.onclick = () => { unlockMobileAudioOnce(true); handleAiCallSend("Sorry! Let's practice English together!"); };
       const cr = document.getElementById('btnCloseRescue');
       if (cr) cr.onclick = () => { aiCallState.rescueOpen = false; renderAiCallScreen(app, true); };
       app.querySelectorAll('[data-rh-hear]').forEach(b => b.onclick = () => {

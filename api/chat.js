@@ -134,11 +134,13 @@ async function synthesizeWithFreeUnlimitedTts(text, lang) {
   };
 }
 
-async function synthesizeWithGoogleCloudTts(cloudKey, text, lang, rate) {
+async function synthesizeWithGoogleCloudTts(cloudKey, text, lang, rate, isMale = false) {
   const isThai = lang === 'th';
   const voiceName = isThai
     ? (process.env.GOOGLE_TTS_TH_VOICE || 'th-TH-Neural2-C')
-    : (process.env.GOOGLE_TTS_EN_VOICE || 'en-US-Studio-O');
+    : (isMale
+        ? (process.env.GOOGLE_TTS_EN_MALE_VOICE || 'en-US-Studio-Q')
+        : (process.env.GOOGLE_TTS_EN_VOICE || 'en-US-Studio-O'));
   const languageCode = isThai ? 'th-TH' : (lang === 'zh' ? 'cmn-CN' : (lang === 'ja' ? 'ja-JP' : 'en-US'));
   const endpoint = `https://texttospeech.googleapis.com/v1/text:synthesize?key=${encodeURIComponent(cloudKey)}`;
 
@@ -198,8 +200,66 @@ function collectGeminiApiKeys(primaryKey) {
   return out;
 }
 
-async function synthesizeWithElevenLabs(elevenKey, cleanText, lang, rage) {
-  const voiceId = (process.env.ELEVENLABS_VOICE_ID || 'EXAVITQu4vr4xnSDxMaL').trim(); // Sarah - natural warm human multilingual
+function escapeXml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+async function synthesizeWithAzureSpeech(azureKey, azureRegion, cleanText, lang, rate, isMale, rage) {
+  const region = String(azureRegion || 'southeastasia').trim();
+  const isThai = lang === 'th';
+  const isZh = lang === 'zh';
+  const isJa = lang === 'ja';
+  const voiceName = isThai
+    ? (isMale ? 'th-TH-NiwatNeural' : 'th-TH-PremwadeeNeural')
+    : isZh
+    ? (isMale ? 'zh-CN-YunxiNeural' : 'zh-CN-XiaoxiaoNeural')
+    : isJa
+    ? (isMale ? 'ja-JP-KeitaNeural' : 'ja-JP-NanamiNeural')
+    : (isMale ? 'en-US-AndrewMultilingualNeural' : 'en-US-AvaMultilingualNeural');
+
+  const xmlLang = isThai ? 'th-TH' : (isZh ? 'zh-CN' : (isJa ? 'ja-JP' : 'en-US'));
+  const ratePct = Math.round(((Math.max(0.7, Math.min(1.25, Number(rate || 1.0))) - 1.0) * 100) + (rage >= 70 ? 6 : 0));
+  const rateStr = (ratePct >= 0 ? '+' : '') + ratePct + '%';
+  const ssml = `<speak version='1.0' xml:lang='${xmlLang}'><voice name='${voiceName}'><prosody rate='${rateStr}'>${escapeXml(cleanText)}</prosody></voice></speak>`;
+
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 7000);
+  try {
+    const res = await fetch(`https://${encodeURIComponent(region)}.tts.speech.microsoft.com/cognitiveservices/v1`, {
+      method: 'POST',
+      headers: {
+        'Ocp-Apim-Subscription-Key': azureKey,
+        'Content-Type': 'application/ssml+xml',
+        'X-Microsoft-OutputFormat': 'audio-24khz-48kbitrate-mono-mp3',
+        'User-Agent': 'MeowLangAcademy/10.2'
+      },
+      signal: ctrl.signal,
+      body: ssml
+    });
+    clearTimeout(timer);
+    if (!res.ok) {
+      const errTxt = await res.text().catch(() => '');
+      return { audioBase64: '', audioMime: '', audioError: `Azure TTS HTTP ${res.status}: ${errTxt.slice(0, 100)}` };
+    }
+    const buf = Buffer.from(await res.arrayBuffer());
+    if (buf.length < 256) return { audioBase64: '', audioMime: '', audioError: 'Empty Azure audio' };
+    return { audioBase64: buf.toString('base64'), audioMime: 'audio/mpeg', audioError: '', audioEngine: 'azure' };
+  } catch (e) {
+    clearTimeout(timer);
+    return { audioBase64: '', audioMime: '', audioError: `Azure error: ${e && e.message ? e.message : String(e)}` };
+  }
+}
+
+async function synthesizeWithElevenLabs(elevenKey, cleanText, lang, rage, isMale = false) {
+  // Distinct studio human voices: Male (Josh) vs Female (Sarah)
+  const voiceId = isMale
+    ? (process.env.ELEVENLABS_MALE_VOICE_ID || 'TxGEqnHWrfWFTfGW9XjX').trim()
+    : (process.env.ELEVENLABS_VOICE_ID || 'EXAVITQu4vr4xnSDxMaL').trim();
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 7000);
   try {
@@ -242,28 +302,38 @@ async function generateExpressiveAudio(apiKey, speakScript, opts = {}) {
   }
 
   const lang = String(opts.lang || 'th').toLowerCase();
-  const voiceName = String(opts.voiceName || 'Puck');
+  const charKey = String(opts.charKey || 'f1').toLowerCase();
+  const isMale = (charKey === 'm1' || charKey === 'm2' || charKey === 'orb' || charKey === 'male');
+  const voiceName = String(opts.voiceName || (isMale ? 'Charon' : 'Aoede'));
   const rage = Math.max(0, Math.min(100, Number(opts.rage || 0)));
   const spice = String(opts.spice || 'sarcastic');
   const rate = Number(opts.rate || 1.0);
 
-  // Optional: If GOOGLE_CLOUD_TTS_KEY is explicitly configured, use Neural2 / Studio voices first
-  const cloudTtsKey = (process.env.GOOGLE_CLOUD_TTS_KEY || '').trim();
-  if (cloudTtsKey) {
-    const cloudRes = await synthesizeWithGoogleCloudTts(cloudTtsKey, cleanText, lang, rate);
-    if (cloudRes.audioBase64) return cloudRes;
-  }
-
-  // Primary: Gemini Native Expressive TTS using the same GEMINI_API_KEY (via x-goog-api-key header for AQ. & AIza keys)
-  const ttsModel = process.env.GEMINI_TTS_MODEL || 'gemini-2.5-flash-preview-tts';
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(ttsModel)}:generateContent`;
-
-  // Optional Tier-0: ElevenLabs Human Multilingual Voice (if ELEVENLABS_API_KEY is set in Vercel — 10k chars/mo free!)
+  // Tier 0A: ElevenLabs Studio Human Multilingual Voice (Male: Josh / Female: Sarah — 10k chars/mo free, zero card)
   const elevenKey = (process.env.ELEVENLABS_API_KEY || '').trim();
   if (elevenKey) {
-    const elRes = await synthesizeWithElevenLabs(elevenKey, cleanText, lang, rage);
+    const elRes = await synthesizeWithElevenLabs(elevenKey, cleanText, lang, rage, isMale);
     if (elRes.audioBase64) return elRes;
   }
+
+  // Tier 0B: Microsoft Azure Speech F0 (500,000 chars/mo FREE — th-TH-NiwatNeural / PremwadeeNeural & en-US-Andrew/AvaMultilingualNeural!)
+  const azureKey = (process.env.AZURE_SPEECH_KEY || '').trim();
+  if (azureKey) {
+    const azureRegion = (process.env.AZURE_SPEECH_REGION || 'southeastasia').trim();
+    const azRes = await synthesizeWithAzureSpeech(azureKey, azureRegion, cleanText, lang, rate, isMale, rage);
+    if (azRes.audioBase64) return azRes;
+  }
+
+  // Tier 0C: Google Cloud TTS (Studio-Q Male / Studio-O Female / Neural2-C Thai)
+  const cloudTtsKey = (process.env.GOOGLE_CLOUD_TTS_KEY || '').trim();
+  if (cloudTtsKey) {
+    const cloudRes = await synthesizeWithGoogleCloudTts(cloudTtsKey, cleanText, lang, rate, isMale);
+    if (cloudRes.audioBase64) return { ...cloudRes, audioEngine: 'gcp-tts' };
+  }
+
+  // Tier 1: Gemini Native Expressive TTS (Multi-key free rotation, Male: Charon/Puck, Female: Aoede/Kore)
+  const ttsModel = process.env.GEMINI_TTS_MODEL || 'gemini-2.5-flash-preview-tts';
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(ttsModel)}:generateContent`;
 
   let primaryPrompt = '';
   if (lang === 'th') {
@@ -378,10 +448,10 @@ module.exports = async function handler(req, res) {
   const voiceMap = {
     orb: 'Puck',
     meow: 'Aoede',
-    f1: 'Kore',
-    f2: 'Aoede',
+    f1: 'Aoede',
+    f2: 'Kore',
     m1: 'Charon',
-    m2: 'Puck'
+    m2: 'Fenrir'
   };
 
   try {
@@ -399,7 +469,7 @@ module.exports = async function handler(req, res) {
       const rage = Number(body.rage || 0);
       const spice = String(body.spice || 'sarcastic');
 
-      const audioObj = await generateExpressiveAudio(apiKey, text, { lang, voiceName, rage, spice, rate });
+      const audioObj = await generateExpressiveAudio(apiKey, text, { lang, charKey, voiceName, rage, spice, rate });
       if (!audioObj.audioBase64) {
         return res.status(502).json({
           error: 'TTS_FAILED',
@@ -411,6 +481,7 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({
         audioBase64: audioObj.audioBase64,
         audioMime: audioObj.audioMime,
+        audioEngine: audioObj.audioEngine || '',
         audioError: ''
       });
     }
@@ -569,6 +640,7 @@ STRICT JSON SEPARATION RULES:
     if (wantAudio && result.speechText) {
       const audioObj = await generateExpressiveAudio(apiKey, result.speechText, {
         lang: 'th',
+        charKey,
         voiceName,
         rage: nextRage,
         spice,

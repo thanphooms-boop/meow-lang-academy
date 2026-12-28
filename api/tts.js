@@ -1,5 +1,5 @@
-// Vercel Serverless Function: /api/tts (V12.5 ElevenLabs v3 Thai Native + 5-Tier Human Voice Engine)
-// Tier 1: ElevenLabs (eleven_v3 for Thai 70+ langs, eleven_flash_v2_5 for English ultra-fast)
+// Vercel Serverless Function: /api/tts (V12.7 Expressive ElevenLabs v3 Emotion Engine + 5-Tier Human Voice)
+// Tier 1: ElevenLabs (eleven_v3 for Thai with real emotion tags, eleven_flash_v2_5 for fast English)
 // Tier 2: Microsoft Azure Speech F0 (AZURE_SPEECH_KEY + AZURE_SPEECH_REGION)
 // Tier 3: Gemini Native Human TTS (GEMINI_API_KEY, GEMINI_API_KEY_2, GEMINI_API_KEY_3)
 // Tier 4: Microsoft Edge TTS (msedge-tts, safely lazy-loaded)
@@ -19,6 +19,18 @@ function escapeXml(str) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&apos;');
+}
+
+function getElevenEmotionTag(mood, rage) {
+  const m = String(mood || '').toLowerCase();
+  const r = Number(rage || 0);
+  if (m === 'rage' || r >= 80) return '[angry] ';
+  if (m === 'annoyed' || r >= 55) return '[sighs] ';
+  if (m === 'eyeroll') return '[sighs] ';
+  if (m === 'excited' || m === 'proud') return '[excited] ';
+  if (m === 'playful' || m === 'smirk') return '[happily] ';
+  if (m === 'warm' || m === 'gentle') return '[happily] ';
+  return '';
 }
 
 function collectGeminiKeys() {
@@ -78,9 +90,10 @@ function splitChunks(text, maxLen = 170) {
 }
 
 // Tier 1: ElevenLabs Studio Human Voice
-// CRITICAL: eleven_multilingual_v2 does NOT support Thai! Only eleven_v3 supports Thai (70+ languages).
-// Active premade voices on Free Tier: Male = George (JBFqnCBsd6RMkjVDRZzb), Female = Sarah (EXAVITQu4vr4xnSDxMaL)
-async function tryElevenLabs(cleanText, lang, isMale, debugLog) {
+// - Thai MUST use eleven_v3 (70+ languages + native inline emotion audio tags like [angry], [sighs], [excited], [happily]!)
+// - English uses ultra-fast eleven_flash_v2_5 (2x free quota & ~100ms), or eleven_v3 when high emotion/rage!
+// - Active Free Tier premade voices: Male = George (JBFqnCBsd6RMkjVDRZzb), Female = Sarah (EXAVITQu4vr4xnSDxMaL)
+async function tryElevenLabs(cleanText, lang, isMale, mood, rage, debugLog) {
   const key = String(process.env.ELEVENLABS_API_KEY || '').trim();
   if (!key) { debugLog.push('el:no_key'); return null; }
 
@@ -88,21 +101,28 @@ async function tryElevenLabs(cleanText, lang, isMale, debugLog) {
     ? String(process.env.ELEVENLABS_MALE_VOICE_ID || 'JBFqnCBsd6RMkjVDRZzb').trim()
     : String(process.env.ELEVENLABS_VOICE_ID || 'EXAVITQu4vr4xnSDxMaL').trim();
 
-  // For Thai: MUST use eleven_v3 (with stability only; language_code: 'th').
-  // For English/other: try ultra-fast eleven_flash_v2_5 first (2x free quota & ~100ms), fallback to eleven_v3.
+  const tag = getElevenEmotionTag(mood, rage);
+  const taggedText = tag ? (tag + cleanText) : cleanText;
+  const isDramatic = String(mood || '').toLowerCase() === 'rage' || Number(rage || 0) >= 75;
+
   const attempts = lang === 'th'
     ? [
-        { model_id: 'eleven_v3', payload: { text: cleanText, model_id: 'eleven_v3', language_code: 'th', voice_settings: { stability: 0.5 } } },
-        { model_id: 'eleven_v3', payload: { text: cleanText, model_id: 'eleven_v3' } }
+        { model_id: 'eleven_v3', payload: { text: taggedText, model_id: 'eleven_v3', language_code: 'th', voice_settings: { stability: 0.5 } } },
+        { model_id: 'eleven_v3', payload: { text: cleanText, model_id: 'eleven_v3', language_code: 'th' } }
+      ]
+    : isDramatic
+    ? [
+        { model_id: 'eleven_v3', payload: { text: taggedText, model_id: 'eleven_v3', voice_settings: { stability: 0.5 } } },
+        { model_id: 'eleven_flash_v2_5', payload: { text: cleanText, model_id: 'eleven_flash_v2_5', voice_settings: { stability: 0.45, similarity_boost: 0.78 } } }
       ]
     : [
         { model_id: 'eleven_flash_v2_5', payload: { text: cleanText, model_id: 'eleven_flash_v2_5', voice_settings: { stability: 0.5, similarity_boost: 0.75 } } },
-        { model_id: 'eleven_v3', payload: { text: cleanText, model_id: 'eleven_v3', voice_settings: { stability: 0.5 } } }
+        { model_id: 'eleven_v3', payload: { text: taggedText, model_id: 'eleven_v3', voice_settings: { stability: 0.5 } } }
       ];
 
   for (const att of attempts) {
     const ctrl = new AbortController();
-    const t = setTimeout(() => ctrl.abort(), 6500);
+    const t = setTimeout(() => ctrl.abort(), 7000);
     try {
       const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}?output_format=mp3_44100_128`, {
         method: 'POST',
@@ -121,7 +141,7 @@ async function tryElevenLabs(cleanText, lang, isMale, debugLog) {
       } else {
         const errTxt = (await r.text().catch(() => '')).replace(/[\r\n]+/g, ' ').slice(0, 90);
         debugLog.push(`el:${att.model_id}:http${r.status}:${errTxt}`);
-        if (r.status === 401 || r.status === 403 || r.status === 429) break; // Auth/quota/block — no point retrying another model
+        if (r.status === 401 || r.status === 403 || r.status === 429) break;
       }
     } catch (e) {
       clearTimeout(t);
@@ -155,7 +175,7 @@ async function tryAzureSpeech(cleanText, lang, rateStr, isMale, debugLog) {
         'Ocp-Apim-Subscription-Key': key,
         'Content-Type': 'application/ssml+xml',
         'X-Microsoft-OutputFormat': 'audio-24khz-48kbitrate-mono-mp3',
-        'User-Agent': 'MeowLangAcademy/12.5'
+        'User-Agent': 'MeowLangAcademy/12.7'
       },
       signal: ctrl.signal,
       body: ssml
@@ -172,15 +192,23 @@ async function tryAzureSpeech(cleanText, lang, rateStr, isMale, debugLog) {
 }
 
 // Tier 3: Gemini Native Human TTS (Multi-key free rotation: GEMINI_API_KEY, _2, _3)
-async function tryGeminiTts(cleanText, lang, isMale, debugLog) {
+async function tryGeminiTts(cleanText, lang, isMale, mood, rage, debugLog) {
   const keys = collectGeminiKeys();
   if (!keys.length) { debugLog.push('gem:no_key'); return null; }
   const model = process.env.GEMINI_TTS_MODEL || 'gemini-2.5-flash-preview-tts';
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
   const voiceName = isMale ? 'Charon' : 'Aoede';
+  const isAngry = String(mood || '').toLowerCase() === 'rage' || Number(rage || 0) >= 75;
+  const isTease = String(mood || '').toLowerCase() === 'eyeroll' || String(mood || '').toLowerCase() === 'annoyed';
   const prompt = lang === 'th'
-    ? `Speak like a real friendly Thai person talking naturally on a phone call with authentic Bangkok Thai cadence: ${cleanText}`
-    : `Speak naturally and warmly like a native speaker: ${cleanText}`;
+    ? (isAngry
+      ? `Speak like a real Thai best friend exploding in hilarious exasperation on a phone call, super expressive and animated, NOT robotic: ${cleanText}`
+      : isTease
+      ? `Speak like a real witty Thai friend sighing playfully and teasing on a voice call, natural Bangkok cadence: ${cleanText}`
+      : `Speak like a real warm friendly Thai person talking naturally on a phone call with authentic Bangkok Thai cadence and a smile: ${cleanText}`)
+    : (isAngry
+      ? `Speak with hilarious exasperated emotion like a close friend teasing: ${cleanText}`
+      : `Speak naturally and warmly like a native speaker: ${cleanText}`);
 
   for (const k of keys) {
     const ctrl = new AbortController();
@@ -331,6 +359,8 @@ module.exports = async function handler(req, res) {
     const hasThaiChars = /[\u0E00-\u0E7F]/.test(cleanText);
     const lang = String(body.lang || (hasThaiChars ? 'th' : 'en')).toLowerCase();
     const charKey = String(body.charKey || 'orb').toLowerCase();
+    const mood = String(body.mood || 'warm').toLowerCase();
+    const rage = Math.max(0, Math.min(100, Number(body.rage || 0)));
     const isMale = (charKey === 'm1' || charKey === 'm2' || charKey === 'orb' || charKey === 'male');
 
     let edgeVoice = String(body.voice || '').trim();
@@ -344,7 +374,7 @@ module.exports = async function handler(req, res) {
         : (isMale ? 'en-US-GuyNeural' : 'en-US-AriaNeural');
     }
 
-    let rateStr = '+8%';
+    let rateStr = rage >= 80 ? '+14%' : (rage >= 55 ? '+10%' : '+8%');
     if (typeof body.rate === 'string' && /^[+-]\d+%$/.test(body.rate.trim())) {
       rateStr = body.rate.trim();
     } else if (typeof body.rate === 'number' && Number.isFinite(body.rate) && body.rate < 0.9) {
@@ -352,9 +382,9 @@ module.exports = async function handler(req, res) {
     }
 
     const out =
-      (await tryElevenLabs(cleanText, lang, isMale, debugLog)) ||
+      (await tryElevenLabs(cleanText, lang, isMale, mood, rage, debugLog)) ||
       (await tryAzureSpeech(cleanText, lang, rateStr, isMale, debugLog)) ||
-      (await tryGeminiTts(cleanText, lang, isMale, debugLog)) ||
+      (await tryGeminiTts(cleanText, lang, isMale, mood, rage, debugLog)) ||
       (await tryEdgeTts(cleanText, edgeVoice, rateStr, debugLog)) ||
       (await tryFreeMp3(cleanText, lang));
 

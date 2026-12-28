@@ -262,8 +262,9 @@ async function synthesizeWithElevenLabs(elevenKey, cleanText, lang, rage, isMale
     : (process.env.ELEVENLABS_VOICE_ID || 'EXAVITQu4vr4xnSDxMaL').trim();
   const isThai = lang === 'th' || /[\u0E00-\u0E7F]/.test(cleanText);
   const modelId = isThai ? 'eleven_v3' : 'eleven_flash_v2_5';
+  const emoTag = rage >= 80 ? '[angry] ' : (rage >= 55 ? '[sighs] ' : '[happily] ');
   const payload = isThai
-    ? { text: cleanText, model_id: modelId, language_code: 'th', voice_settings: { stability: 0.5 } }
+    ? { text: emoTag + cleanText, model_id: modelId, language_code: 'th', voice_settings: { stability: 0.5 } }
     : { text: cleanText, model_id: modelId, voice_settings: { stability: 0.5, similarity_boost: 0.75 } };
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 6000);

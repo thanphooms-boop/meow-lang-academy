@@ -1,9 +1,14 @@
 // Vercel Serverless Function: /api/chat
-// V9.2 PINGO CLEAN & REAL VOICE:
-// 1) Calls Gemini 2.5 Flash for witty Thai-English coaching + Thai phonetics + translation
-// 2) Calls Gemini Native Expressive TTS (gemini-2.5-flash-preview-tts) using the SAME GEMINI_API_KEY
-//    and wraps raw 24kHz PCM into a clean Base64 WAV so mobile browsers (iOS Safari + Android Chrome)
-//    play expressive human voice with laughs, sighs, and emotion instead of robotic browser TTS!
+// V9.3 ZERO-SIRI & SEPARATED SPEECH/DISPLAY:
+// - Supports two modes:
+//   1) Default Chat Mode: Calls Gemini 2.5 Flash to return separated JSON:
+//      * speechText     -> Short witty Thai ONLY for voice synthesis (NEVER appends English!)
+//      * displayText    -> Thai subtitle for screen display
+//      * englishExample -> English sentence for screen display ONLY (played separately on demand)
+//      Then synthesizes ONLY speechText via Gemini Native Expressive TTS (or optional Google Cloud TTS)
+//      and returns Base64 WAV audio + explicit audioError if TTS fails (no silent fallback to Siri!).
+//   2) On-Demand TTS Mode (mode: 'tts'): Synthesizes any Thai or English phrase (e.g. englishExample
+//      when user taps the separate speaker button, 0.75x slow button, or lesson/theater/story audio).
 
 function pcmBase64ToWavBase64(pcmBase64, sampleRate = 24000, channels = 1, bitsPerSample = 16) {
   const pcmBuf = Buffer.from(pcmBase64, 'base64');
@@ -14,8 +19,8 @@ function pcmBase64ToWavBase64(pcmBase64, sampleRate = 24000, channels = 1, bitsP
   header.writeUInt32LE(36 + pcmBuf.length, 4);
   header.write('WAVE', 8);
   header.write('fmt ', 12);
-  header.writeUInt32LE(16, 16); // PCM chunk size
-  header.writeUInt16LE(1, 20);  // PCM format
+  header.writeUInt32LE(16, 16);
+  header.writeUInt16LE(1, 20);
   header.writeUInt16LE(channels, 22);
   header.writeUInt32LE(sampleRate, 24);
   header.writeUInt32LE(byteRate, 28);
@@ -26,60 +31,153 @@ function pcmBase64ToWavBase64(pcmBase64, sampleRate = 24000, channels = 1, bitsP
   return Buffer.concat([header, pcmBuf]).toString('base64');
 }
 
-async function generateExpressiveAudio(apiKey, speakScript, voiceName, rage, spice) {
-  try {
-    const ttsModel = process.env.GEMINI_TTS_MODEL || 'gemini-2.5-flash-preview-tts';
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(ttsModel)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+function stripEmojiForSpeech(str) {
+  return String(str || '')
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
 
+async function synthesizeWithGoogleCloudTts(cloudKey, text, lang, rate) {
+  const isThai = lang === 'th';
+  const voiceName = isThai
+    ? (process.env.GOOGLE_TTS_TH_VOICE || 'th-TH-Neural2-C')
+    : (process.env.GOOGLE_TTS_EN_VOICE || 'en-US-Studio-O');
+  const languageCode = isThai ? 'th-TH' : (lang === 'zh' ? 'cmn-CN' : (lang === 'ja' ? 'ja-JP' : 'en-US'));
+  const endpoint = `https://texttospeech.googleapis.com/v1/text:synthesize?key=${encodeURIComponent(cloudKey)}`;
+
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 10000);
+  try {
+    const r = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: ctrl.signal,
+      body: JSON.stringify({
+        input: { text },
+        voice: {
+          languageCode,
+          name: (languageCode === 'th-TH' || languageCode === 'en-US') ? voiceName : undefined
+        },
+        audioConfig: {
+          audioEncoding: 'MP3',
+          speakingRate: Math.max(0.65, Math.min(1.35, Number(rate || 1.0)))
+        }
+      })
+    });
+    clearTimeout(timer);
+    if (!r.ok) {
+      const errTxt = await r.text().catch(() => '');
+      return { audioBase64: '', audioMime: '', audioError: `Cloud TTS HTTP ${r.status}: ${errTxt.slice(0, 160)}` };
+    }
+    const j = await r.json();
+    if (!j.audioContent) {
+      return { audioBase64: '', audioMime: '', audioError: 'Cloud TTS returned empty audioContent' };
+    }
+    return { audioBase64: j.audioContent, audioMime: 'audio/mpeg', audioError: '' };
+  } catch (e) {
+    clearTimeout(timer);
+    return { audioBase64: '', audioMime: '', audioError: `Cloud TTS error: ${e && e.message ? e.message : String(e)}` };
+  }
+}
+
+async function generateExpressiveAudio(apiKey, speakScript, opts = {}) {
+  const cleanText = stripEmojiForSpeech(speakScript);
+  if (!cleanText) {
+    return { audioBase64: '', audioMime: '', audioError: 'Empty speechText' };
+  }
+
+  const lang = String(opts.lang || 'th').toLowerCase();
+  const voiceName = String(opts.voiceName || 'Puck');
+  const rage = Math.max(0, Math.min(100, Number(opts.rage || 0)));
+  const spice = String(opts.spice || 'sarcastic');
+  const rate = Number(opts.rate || 1.0);
+
+  // Optional: If GOOGLE_CLOUD_TTS_KEY is explicitly configured, use Neural2 / Studio voices first
+  const cloudTtsKey = (process.env.GOOGLE_CLOUD_TTS_KEY || '').trim();
+  if (cloudTtsKey) {
+    const cloudRes = await synthesizeWithGoogleCloudTts(cloudTtsKey, cleanText, lang, rate);
+    if (cloudRes.audioBase64) return cloudRes;
+  }
+
+  // Primary: Gemini Native Expressive TTS using the same GEMINI_API_KEY
+  const ttsModel = process.env.GEMINI_TTS_MODEL || 'gemini-2.5-flash-preview-tts';
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(ttsModel)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+  let promptText = '';
+  if (lang === 'th') {
     const toneGuide = rage >= 70
-      ? 'Speak fast, dramatically annoyed yet hilarious like a Thai best friend losing patience, with a dramatic sigh and energetic pitch swings — never robotic or formal.'
+      ? 'Speak fast, dramatically annoyed yet hilarious like a Thai best friend losing patience, with a dramatic sigh and lively pitch swings — never robotic or formal.'
       : spice === 'mild'
       ? 'Speak warmly, cheerfully, and encouragingly like a friendly Thai best friend chatting casually, with natural smiles and gentle pacing.'
       : 'Speak like a witty, playful, slightly sarcastic Thai best friend teasing you with natural light chuckles, casual pauses, and lively intonation — never like a news anchor or robot.';
+    promptText = `[Acting direction: ${toneGuide} Read ONLY the Thai text below verbatim. Do NOT add any English words, translations, or extra commentary at the end.]\n${cleanText}`;
+  } else {
+    const speedNote = rate < 0.85
+      ? 'Speak slowly, clearly, and warmly at 0.75x speed so a language learner can catch every syllable.'
+      : 'Speak naturally, clearly, and expressively like a friendly native speaker.';
+    promptText = `[Acting direction: ${speedNote} Read ONLY the text below verbatim without adding anything before or after.]\n${cleanText}`;
+  }
 
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 7500);
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 12000);
+  try {
     const ttsRes = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       signal: ctrl.signal,
       body: JSON.stringify({
-        contents: [{
-          parts: [{
-            text: `[Acting direction: ${toneGuide} Read the following bilingual Thai and English reply naturally.]\n${speakScript}`
-          }]
-        }],
+        contents: [{ parts: [{ text: promptText }] }],
         generationConfig: {
           responseModalities: ['AUDIO'],
           speechConfig: {
             voiceConfig: {
-              prebuiltVoiceConfig: { voiceName: voiceName || 'Puck' }
+              prebuiltVoiceConfig: { voiceName }
             }
           }
         }
       })
     });
     clearTimeout(timer);
-    if (!ttsRes.ok) return null;
+
+    if (!ttsRes.ok) {
+      const errText = await ttsRes.text().catch(() => '');
+      return {
+        audioBase64: '',
+        audioMime: '',
+        audioError: `Gemini TTS HTTP ${ttsRes.status}: ${errText.slice(0, 180)}`
+      };
+    }
 
     const ttsData = await ttsRes.json();
     const parts = ttsData?.candidates?.[0]?.content?.parts || [];
     const inline = parts.find(p => p.inlineData && p.inlineData.data)?.inlineData;
-    if (!inline || !inline.data) return null;
+    if (!inline || !inline.data) {
+      return {
+        audioBase64: '',
+        audioMime: '',
+        audioError: 'Gemini TTS ไม่ได้ส่งข้อมูลเสียงกลับมา (Empty inlineData)'
+      };
+    }
 
     const mime = String(inline.mimeType || '').toLowerCase();
     if (mime.includes('wav') || mime.includes('mp3') || mime.includes('mpeg') || mime.includes('ogg')) {
-      return { audioBase64: inline.data, audioMime: inline.mimeType };
+      return { audioBase64: inline.data, audioMime: inline.mimeType, audioError: '' };
     }
-    // Default Gemini TTS returns raw linear16 PCM @ 24kHz -> wrap into standard WAV
     const rateMatch = mime.match(/rate=(\d+)/);
-    const rate = rateMatch ? Number(rateMatch[1]) : 24000;
+    const sampleRate = rateMatch ? Number(rateMatch[1]) : 24000;
     return {
-      audioBase64: pcmBase64ToWavBase64(inline.data, rate, 1, 16),
-      audioMime: 'audio/wav'
+      audioBase64: pcmBase64ToWavBase64(inline.data, sampleRate, 1, 16),
+      audioMime: 'audio/wav',
+      audioError: ''
     };
   } catch (e) {
-    return null;
+    clearTimeout(timer);
+    return {
+      audioBase64: '',
+      audioMime: '',
+      audioError: `สร้างเสียง AI ไม่สำเร็จ: ${e && e.message ? e.message : String(e)}`
+    };
   }
 }
 
@@ -95,12 +193,52 @@ module.exports = async function handler(req, res) {
   if (!apiKey) {
     return res.status(503).json({
       error: 'GEMINI_API_KEY_NOT_SET',
+      audioError: 'ยังไม่ได้ตั้งค่า GEMINI_API_KEY ใน Vercel Environment Variables ครับ',
       message: 'Server GEMINI_API_KEY is not configured in Vercel Environment Variables.'
     });
   }
 
+  const voiceMap = {
+    orb: 'Puck',
+    meow: 'Aoede',
+    f1: 'Kore',
+    f2: 'Aoede',
+    m1: 'Charon',
+    m2: 'Puck'
+  };
+
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
+    const mode = String(body.mode || 'chat').toLowerCase();
+    const charKey = String(body.charKey || 'orb');
+    const voiceName = voiceMap[charKey] || 'Puck';
+
+    // MODE 1: On-Demand High-Quality AI Voice Synthesis (for separate English speaker button, 0.75x slow, lessons, theater, stories)
+    if (mode === 'tts') {
+      const text = String(body.text || '').trim().slice(0, 500);
+      if (!text) return res.status(400).json({ error: 'Missing text', audioError: 'ไม่มีข้อความสำหรับสังเคราะห์เสียง' });
+      const lang = String(body.lang || 'en').toLowerCase();
+      const rate = Number(body.rate || 1.0);
+      const rage = Number(body.rage || 0);
+      const spice = String(body.spice || 'sarcastic');
+
+      const audioObj = await generateExpressiveAudio(apiKey, text, { lang, voiceName, rage, spice, rate });
+      if (!audioObj.audioBase64) {
+        return res.status(502).json({
+          error: 'TTS_FAILED',
+          audioBase64: '',
+          audioMime: '',
+          audioError: audioObj.audioError || 'ไม่สามารถสร้างไฟล์เสียง AI ได้ในขณะนี้'
+        });
+      }
+      return res.status(200).json({
+        audioBase64: audioObj.audioBase64,
+        audioMime: audioObj.audioMime,
+        audioError: ''
+      });
+    }
+
+    // MODE 2: Main AI Conversation + Separated speechText (Thai ONLY) & displayText / englishExample
     const userText = String(body.userText || '').trim().slice(0, 800);
     if (!userText) return res.status(400).json({ error: 'Missing userText' });
 
@@ -108,34 +246,27 @@ module.exports = async function handler(req, res) {
     const missionPrompt = String(body.missionPrompt || 'Free-talk English coaching on any topic.').slice(0, 400);
     const spice = String(body.spice || 'sarcastic');
     const spicePrompt = String(body.spicePrompt || 'Sassy, playful, witty Thai friend with zero harsh profanity.').slice(0, 400);
-    const charKey = String(body.charKey || 'orb');
     const rage = Math.max(0, Math.min(100, Number(body.rage || 0)));
     const history = Array.isArray(body.history) ? body.history.slice(-8) : [];
     const wantAudio = body.wantAudio !== false;
-
-    const voiceMap = {
-      orb: 'Puck',
-      meow: 'Aoede',
-      f1: 'Kore',
-      f2: 'Aoede',
-      m1: 'Charon',
-      m2: 'Puck'
-    };
-    const voiceName = voiceMap[charKey] || 'Puck';
 
     const sysPrompt = `You are ${personaStyle} in a private family English speaking app.
 Current Mission: ${missionPrompt}
 Sassiness Level: ${spicePrompt}
 Current Rage Meter: ${rage}/100 (AI Patience HP: ${100 - rage}/100).
 
-STRICT RULES:
-1. Talk like a real, witty, playful Thai close friend (natural spoken Thai with occasional "เฮ้อ...", "ฮ่าๆ", "แหม..." — NEVER stiff news-anchor Thai, NEVER harsh profanity).
-2. Keep replies short & punchy (1-2 crisp sentences) so voice playback feels fast and conversational like a real phone call.
-3. ALWAYS include Thai phonetic pronunciation ("en_phonetic_th") and natural Thai translation ("en_th") for the English sentence in "en".
-4. If the user made ANY English grammar, tense, vocabulary, or unnatural phrasing mistake: set isMistake=true, tease humorously in Thai, give a brief clear Thai grammar reason (grammar_th), list wrong_words and good_words, set rage_delta (+16 to +32), set orb_expr ("eyeroll"|"annoyed"|"rage"), and put the exact corrected English sentence in "en".
-5. If the user spoke good natural English: set isMistake=false, react warmly/playfully in Thai, lower rage_delta (-20), set orb_expr ("proud"|"smirk"), and reply naturally in English ("en").
-6. Reply ONLY with valid JSON:
-{"isMistake":true,"th_roast":"คำพูดโต้ตอบ/แซวภาษาไทยแบบเพื่อนสนิท (1-2 ประโยคสั้นๆ)","en":"ประโยคอังกฤษที่ถูกต้องหรือประโยคคุยต่อ (1-2 ประโยค)","en_phonetic_th":"คำอ่านภาษาไทยของ en","en_th":"คำแปลภาษาไทยของ en","grammar_th":"สรุปหลักไวยากรณ์สั้นๆ ภาษาไทย","wrong_words":["คำผิด"],"good_words":["คำถูก"],"rage_delta":20,"orb_expr":"normal|smirk|eyeroll|annoyed|rage|proud","suggestions":["ประโยคแนะนำ 1","ประโยคแนะนำ 2"]}`;
+STRICT JSON SEPARATION RULES:
+1. "speechText": SHORT, witty, playful Thai ONLY (1-2 punchy sentences like a close Thai friend, e.g. "โอ๊ย แหม... พูดแบบนี้ฝรั่งงงตาแตกแล้วนะ!").
+   - CRITICAL: "speechText" is sent DIRECTLY to Thai voice synthesis. NEVER put English sentences, English examples, or translations inside "speechText"! Keep it 100% spoken Thai.
+2. "displayText": The Thai subtitle shown on screen (same natural Thai message as speechText, can include emojis).
+3. "englishExample": The corrected English sentence or natural English reply (1-2 crisp sentences) for SCREEN DISPLAY ONLY (the user taps a separate speaker button to hear it).
+4. ALWAYS include Thai phonetic pronunciation ("en_phonetic_th") and natural Thai translation ("en_th") for "englishExample".
+5. If the user made ANY English grammar, tense, vocabulary, or unnatural phrasing mistake:
+   set isMistake=true, tease humorously in Thai ("speechText" & "displayText"), explain briefly in "grammar_th", list "wrong_words" & "good_words", set rage_delta (+16 to +32), set orb_expr ("eyeroll"|"annoyed"|"rage"), and put the exact corrected English sentence in "englishExample".
+6. If the user spoke good natural English:
+   set isMistake=false, react warmly/playfully in Thai ("speechText" & "displayText"), lower rage_delta (-20), set orb_expr ("proud"|"smirk"), and put the natural English follow-up in "englishExample".
+7. Reply ONLY with valid JSON:
+{"isMistake":true,"speechText":"คำพูดภาษาไทยล้วนสั้นๆ กวนๆ สำหรับอ่านออกเสียงเท่านั้น ห้ามมีประโยคอังกฤษต่อท้าย","displayText":"คำซับไตเติลภาษาไทยสำหรับแสดงบนหน้าจอ","englishExample":"Exact corrected or conversational English sentence for screen display only","en_phonetic_th":"คำอ่านภาษาไทยของ englishExample","en_th":"คำแปลภาษาไทยของ englishExample","grammar_th":"สรุปหลักไวยากรณ์สั้นๆ ภาษาไทย","wrong_words":["คำผิด"],"good_words":["คำถูก"],"rage_delta":20,"orb_expr":"normal|smirk|eyeroll|annoyed|rage|proud","suggestions":["ประโยคแนะนำ 1","ประโยคแนะนำ 2"]}`;
 
     const contents = [
       ...history.map((m) => ({
@@ -156,7 +287,7 @@ STRICT RULES:
         contents,
         generationConfig: {
           temperature: 0.85,
-          maxOutputTokens: 480,
+          maxOutputTokens: 520,
           responseMimeType: 'application/json'
         }
       })
@@ -172,10 +303,18 @@ STRICT RULES:
     if (!rawText) return res.status(502).json({ error: 'EMPTY_AI_RESPONSE' });
 
     const parsed = JSON.parse(rawText.replace(/^```json\s*|\s*```$/g, '').trim());
+    const speechText = String(parsed.speechText || parsed.th_roast || parsed.displayText || '').trim();
+    const displayText = String(parsed.displayText || parsed.th_roast || speechText).trim();
+    const englishExample = String(parsed.englishExample || parsed.en || '').trim();
+
     const result = {
       isMistake: !!parsed.isMistake || (Array.isArray(parsed.wrong_words) && parsed.wrong_words.length > 0),
-      th_roast: String(parsed.th_roast || ''),
-      en: String(parsed.en || ''),
+      speechText,
+      displayText,
+      englishExample,
+      // Keep aliases for backward compatibility in UI state/Mistake Deck
+      th_roast: displayText,
+      en: englishExample,
       en_phonetic_th: String(parsed.en_phonetic_th || ''),
       en_th: String(parsed.en_th || ''),
       grammar_th: String(parsed.grammar_th || ''),
@@ -185,33 +324,32 @@ STRICT RULES:
       orb_expr: String(parsed.orb_expr || 'smirk'),
       suggestions: Array.isArray(parsed.suggestions) && parsed.suggestions.length
         ? parsed.suggestions.slice(0, 2)
-        : [String(parsed.en || "Let's try again!"), 'Tell me more!'],
+        : [englishExample || "Let's try again!", 'Tell me more!'],
       audioBase64: '',
-      audioMime: ''
+      audioMime: '',
+      audioError: ''
     };
 
-    // Generate Expressive Real-Human Voice via Gemini Native TTS
-    if (wantAudio && (result.th_roast || result.en)) {
-      const cleanScript = [result.th_roast, result.en]
-        .filter(Boolean)
-        .join(' ... ')
-        .replace(/[😏😤🤬😇🔥🌋✨💡😮‍💨💢💨👉🎮🛒✈️💼📚🗣️🇹🇭]/g, '')
-        .trim();
-      const audioObj = await generateExpressiveAudio(
-        apiKey,
-        cleanScript,
+    // Synthesize ONLY speechText (100% Thai — NEVER append englishExample!)
+    if (wantAudio && result.speechText) {
+      const audioObj = await generateExpressiveAudio(apiKey, result.speechText, {
+        lang: 'th',
         voiceName,
-        Math.max(0, Math.min(100, rage + result.rage_delta)),
-        spice
-      );
-      if (audioObj && audioObj.audioBase64) {
-        result.audioBase64 = audioObj.audioBase64;
-        result.audioMime = audioObj.audioMime;
-      }
+        rage: Math.max(0, Math.min(100, rage + result.rage_delta)),
+        spice,
+        rate: 1.0
+      });
+      result.audioBase64 = audioObj.audioBase64 || '';
+      result.audioMime = audioObj.audioMime || '';
+      result.audioError = audioObj.audioError || '';
     }
 
     return res.status(200).json(result);
   } catch (err) {
-    return res.status(500).json({ error: 'SERVER_ERROR', message: String(err && err.message ? err.message : err) });
+    return res.status(500).json({
+      error: 'SERVER_ERROR',
+      audioError: 'เซิร์ฟเวอร์ขัดข้อง: ' + String(err && err.message ? err.message : err),
+      message: String(err && err.message ? err.message : err)
+    });
   }
 };

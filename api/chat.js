@@ -39,16 +39,16 @@ function detectGibberishInput(raw) {
   if (/ฟหกด|่าสว|ผปแอ|ทมใฝ|asdf|qwer|zxcv|hjkl|yuio|bnm,/i.test(s)) return true;
   // Repeated same character 4+ times (e.g., aaaaa, กกกกก)
   if (/(.)\1{3,}/u.test(s)) return true;
-  // Only symbols or digits
-  if (/^[\d\W_]+$/u.test(s) && s.length >= 2) return true;
+  // Only symbols or digits with ZERO Thai or Latin letters (fixes \W false-positive on Thai!)
+  if (!/[a-zA-Z\u0E00-\u0E7F]/.test(s) && s.length >= 2) return true;
   // Pure Latin gibberish: long consonant clusters or zero vowels in 4+ letter word
   const latinWords = s.match(/[a-zA-Z]{4,}/g) || [];
   if (latinWords.length > 0) {
     const weirdLatin = latinWords.filter(w => !/[aeiouy]/i.test(w) || /[bcdfghjklmnpqrstvwxz]{5,}/i.test(w));
     if (weirdLatin.length >= Math.max(1, Math.ceil(latinWords.length * 0.6))) return true;
   }
-  // Pure Thai gibberish: 6+ Thai chars with zero vowels/tone marks and no spaces
-  if (/^[ก-ฮ]{6,}$/.test(s.replace(/\s+/g, ''))) return true;
+  // Pure Thai consonant smash: 8+ Thai consonants with zero vowels/tone marks
+  if (/^[ก-ฮ]{8,}$/.test(s.replace(/\s+/g, ''))) return true;
   return false;
 }
 
@@ -177,6 +177,64 @@ async function synthesizeWithGoogleCloudTts(cloudKey, text, lang, rate) {
   }
 }
 
+
+function collectGeminiApiKeys(primaryKey) {
+  const rawList = [
+    primaryKey,
+    process.env.GEMINI_API_KEY,
+    process.env.GEMINI_API_KEY_2,
+    process.env.GEMINI_API_KEY_3,
+    process.env.GOOGLE_API_KEY
+  ];
+  const seen = new Set();
+  const out = [];
+  for (const k of rawList) {
+    const clean = String(k || '').trim();
+    if (clean && !seen.has(clean)) {
+      seen.add(clean);
+      out.push(clean);
+    }
+  }
+  return out;
+}
+
+async function synthesizeWithElevenLabs(elevenKey, cleanText, lang, rage) {
+  const voiceId = (process.env.ELEVENLABS_VOICE_ID || 'EXAVITQu4vr4xnSDxMaL').trim(); // Sarah - natural warm human multilingual
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 7000);
+  try {
+    const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}?output_format=mp3_44100_128`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'xi-api-key': elevenKey
+      },
+      signal: ctrl.signal,
+      body: JSON.stringify({
+        text: cleanText,
+        model_id: 'eleven_multilingual_v2',
+        voice_settings: {
+          stability: rage >= 60 ? 0.35 : 0.48,
+          similarity_boost: 0.78,
+          style: rage >= 60 ? 0.65 : 0.42,
+          use_speaker_boost: true
+        }
+      })
+    });
+    clearTimeout(timer);
+    if (!res.ok) {
+      const errTxt = await res.text().catch(() => '');
+      return { audioBase64: '', audioMime: '', audioError: `ElevenLabs HTTP ${res.status}: ${errTxt.slice(0, 100)}` };
+    }
+    const buf = Buffer.from(await res.arrayBuffer());
+    if (buf.length < 256) return { audioBase64: '', audioMime: '', audioError: 'Empty ElevenLabs audio' };
+    return { audioBase64: buf.toString('base64'), audioMime: 'audio/mpeg', audioError: '' };
+  } catch (e) {
+    clearTimeout(timer);
+    return { audioBase64: '', audioMime: '', audioError: `ElevenLabs error: ${e && e.message ? e.message : String(e)}` };
+  }
+}
+
 async function generateExpressiveAudio(apiKey, speakScript, opts = {}) {
   const cleanText = stripEmojiForSpeech(speakScript);
   if (!cleanText) {
@@ -200,22 +258,29 @@ async function generateExpressiveAudio(apiKey, speakScript, opts = {}) {
   const ttsModel = process.env.GEMINI_TTS_MODEL || 'gemini-2.5-flash-preview-tts';
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(ttsModel)}:generateContent`;
 
+  // Optional Tier-0: ElevenLabs Human Multilingual Voice (if ELEVENLABS_API_KEY is set in Vercel — 10k chars/mo free!)
+  const elevenKey = (process.env.ELEVENLABS_API_KEY || '').trim();
+  if (elevenKey) {
+    const elRes = await synthesizeWithElevenLabs(elevenKey, cleanText, lang, rage);
+    if (elRes.audioBase64) return elRes;
+  }
+
   let primaryPrompt = '';
   if (lang === 'th') {
     const tonePrefix = rage >= 85
-      ? 'Say very fast, heated, exasperated, loud and hilariously furious like a Thai friend losing their mind'
+      ? 'Speak like a real Bangkok Thai friend on a phone call, super animated, fast, exasperated, laughing in disbelief with natural breath pauses and expressive rising-falling Thai intonation (NEVER robotic or announcer-like)'
       : rage >= 60
-      ? 'Say fast, annoyed, sassy, and dramatically frustrated like a Thai friend scolding you'
+      ? 'Speak like a real close Thai friend teasing and scolding casually, lively pacing, natural human breath pauses, expressive pitch and authentic Bangkok Thai accent (NOT robotic AI)'
       : rage >= 35
-      ? 'Say in a teasing, witty, slightly impatient Thai friend tone'
+      ? 'Speak like a real Thai friend chatting face-to-face, witty, slightly cheeky, relaxed conversational rhythm with natural pauses and authentic Thai intonation'
       : spice === 'mild'
-      ? 'Say in a warm, cheerful, friendly Thai tone'
-      : 'Say in a playful, lively, natural Thai friend tone';
+      ? 'Speak like a warm, friendly real Thai person talking casually on a voice call, natural breathing, gentle smile in the voice, authentic Bangkok Thai cadence'
+      : 'Speak like a real close Thai friend talking naturally on a voice call, lively conversational rhythm, subtle laugh/smile, natural pauses and human Thai accent (never stiff or robotic)';
     primaryPrompt = `${tonePrefix}: ${cleanText}`;
   } else {
     const speedPrefix = rate < 0.85
-      ? 'Say slowly and clearly'
-      : 'Say naturally and clearly';
+      ? 'Speak like a warm native English friend explaining slowly and clearly with natural human rhythm and gentle pauses'
+      : 'Speak like a natural native English speaker talking casually to a friend with authentic rhythm, stress, and human warmth';
     primaryPrompt = `${speedPrefix}: ${cleanText}`;
   }
 
@@ -226,9 +291,11 @@ async function generateExpressiveAudio(apiKey, speakScript, opts = {}) {
     cleanText
   ];
 
-  // Try Gemini Native Expressive TTS first (if apiKey is present and quota allows)
+  // Try Gemini Native Expressive Human TTS across all configured free keys (GEMINI_API_KEY, _2, _3)
   let lastErr = '';
-  if (apiKey) {
+  const allKeys = collectGeminiApiKeys(apiKey);
+  for (const currentKey of allKeys) {
+    let quotaHit = false;
     for (let i = 0; i < attempts.length; i++) {
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 6500);
@@ -237,7 +304,7 @@ async function generateExpressiveAudio(apiKey, speakScript, opts = {}) {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'x-goog-api-key': apiKey
+            'x-goog-api-key': currentKey
           },
           signal: ctrl.signal,
           body: JSON.stringify({
@@ -258,7 +325,8 @@ async function generateExpressiveAudio(apiKey, speakScript, opts = {}) {
           const errText = await ttsRes.text().catch(() => '');
           lastErr = `Gemini TTS HTTP ${ttsRes.status}: ${errText.slice(0, 140)}`;
           if (ttsRes.status === 400 && i < attempts.length - 1) continue;
-          break; // Immediately fall through to Free Unlimited TTS on 429/403/5xx!
+          if (ttsRes.status === 429 || ttsRes.status === 403) quotaHit = true;
+          break;
         }
 
         const ttsData = await ttsRes.json();
@@ -287,6 +355,7 @@ async function generateExpressiveAudio(apiKey, speakScript, opts = {}) {
         break;
       }
     }
+    if (!quotaHit) break; // Only rotate to next key on 429/403 quota errors
   }
 
   // Seamless 100% FREE Unlimited Server-Side TTS Fallback (ZERO 429, ZERO Siri, ZERO Billing needed!)
@@ -371,12 +440,19 @@ Current Mission: ${missionPrompt}
 Sassiness Level: ${spicePrompt}
 Current Rage Meter: ${rage}/100 (AI Patience HP: ${100 - rage}/100).
 
+HUMAN CONVERSATION & TEACHING FLOW (CRITICAL):
+- Talk 100% like a REAL close Thai friend chatting face-to-face — NEVER sound like a stiff AI, textbook, or customer-service bot!
+- Use natural spoken Thai cadence, fillers, particles, and conversational pauses with commas and ellipses ("เออ...", "อ๋อ...", "เห้ย...", "เนี่ย", "เอาจริงดิ", "นะ", "อะ", "เลย", "ป่ะ") so when read aloud it breathes and flows like a real human voice!
+- ALWAYS SPEAK THAI FIRST, THEN TEACH ENGLISH:
+  * If the user types or speaks THAI (like "ห้ะ", "หิวข้าว", "อยากสั่งกาแฟ"), react naturally in spoken Thai first like a real friend chatting back, then smoothly teach them how to say that exact idea in natural everyday English (put the English sentence in "englishExample").
+  * If the user types or speaks ENGLISH, react naturally in spoken Thai first (praising or teasing like a close friend), then give the more natural native English version in "englishExample".
+
 STRICT JSON SEPARATION RULES:
-1. "speechText": SHORT, witty, playful Thai ONLY (1-2 punchy sentences like a close Thai friend, e.g. "โอ๊ย แหม... พูดแบบนี้ฝรั่งงงตาแตกแล้วนะ!").
-   - CRITICAL: "speechText" is sent DIRECTLY to Thai voice synthesis. NEVER put English sentences, English examples, or translations inside "speechText"! Keep it 100% spoken Thai.
+1. "speechText": Natural spoken Thai ONLY (1-2 conversational sentences with natural human pauses using "..." or ",", e.g. "อ้าว ห้ะอะไรล่ะเธอ... งงตรงไหนบอกมาเลย เดี๋ยวช่วยสอนให้! ถ้าจะพูดแบบฝรั่งให้ดูเป็นธรรมชาติ ลองใช้ประโยคข้างล่างนี้นะ").
+   - CRITICAL: "speechText" is sent DIRECTLY to Thai voice synthesis. NEVER put English words, English sentences, or translations inside "speechText"! Keep it 100% authentic spoken Thai.
 2. "displayText": The Thai subtitle shown on screen (same natural Thai message as speechText, can include emojis).
-3. "englishExample": The corrected English sentence or natural English reply (1-2 crisp sentences) for SCREEN DISPLAY ONLY (the user taps a separate speaker button to hear it).
-4. ALWAYS include Thai phonetic pronunciation ("en_phonetic_th") and natural Thai translation ("en_th") for "englishExample".
+3. "englishExample": The exact natural English sentence you are teaching (1-2 crisp, real-life native sentences) for SCREEN DISPLAY ONLY (the user taps a separate speaker button to hear it in native English).
+4. ALWAYS include clear Thai phonetic pronunciation ("en_phonetic_th") and natural Thai translation ("en_th") for "englishExample".
 5. GIBBERISH / UNREADABLE INPUT RULE (CRITICAL — detected=${isGibberishDetected}, consecutiveGibberishStreak=${gibberishStreak}):
    If the user typed unreadable gibberish, keyboard smash (e.g. "asdfgh", "ฟหกด่าสว", random letters/symbols), or nonsense that cannot be read as normal Thai or English:
    - Set isMistake=true and isGibberish=true.

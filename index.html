@@ -5347,14 +5347,16 @@
       }
     }
 
-    async function requestAndPlayAiVoice(text, langCode, rate, charKey, onStartCb, onEndCb) {
+    async function requestAndPlayAiVoice(text, langCode, rate, charKey, onStartCb, onEndCb, emoMeta = null) {
       const clean = String(text || '').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '').trim();
       if (!clean) { if (onEndCb) onEndCb(); return; }
       const tok = ++_speechToken;
       const normLang = langCode === 'th' ? 'th' : (langCode === 'zh' ? 'zh' : (langCode === 'ja' ? 'ja' : 'en'));
       const normRate = Math.max(0.65, Math.min(1.4, Number(rate || 1.0)));
       const ck = charKey || 'f1';
-      const cacheKey = `edge|${normLang}|${ck}|${normRate.toFixed(2)}|${clean}`;
+      const activeMood = String((emoMeta && emoMeta.mood) || (typeof aiCallState !== 'undefined' ? aiCallState.mood : 'warm') || 'warm').toLowerCase();
+      const activeRage = Number((emoMeta && emoMeta.rage != null) ? emoMeta.rage : (typeof aiCallState !== 'undefined' ? aiCallState.rage : 0));
+      const cacheKey = `v127|${normLang}|${ck}|${activeMood}|${Math.floor(activeRage/25)}|${normRate.toFixed(2)}|${clean}`;
 
       if (_aiTtsCache.has(cacheKey)) {
         const cached = _aiTtsCache.get(cacheKey);
@@ -5373,8 +5375,10 @@
           body: JSON.stringify({
             text: clean,
             lang: normLang,
-            rate: normRate < 0.85 ? '-22%' : '+8%',
-            charKey: ck
+            rate: normRate < 0.85 ? '-22%' : (activeRage >= 80 ? '+14%' : (activeRage >= 55 ? '+10%' : '+8%')),
+            charKey: ck,
+            mood: activeMood,
+            rage: activeRage
           })
         });
         clearTimeout(ttsTimer);
@@ -9566,7 +9570,7 @@
       const speakTxt = String(fallbackSpeakText || '').trim();
       if (speakTxt) {
         const isTh = /[\u0E00-\u0E7F]/.test(speakTxt);
-        requestAndPlayAiVoice(speakTxt, isTh ? 'th' : 'en', playRate, aiCallState.charKey, null, finish);
+        requestAndPlayAiVoice(speakTxt, isTh ? 'th' : 'en', playRate, aiCallState.charKey, null, finish, { mood: mood || aiCallState.mood || 'warm', rage: aiCallState.rage || 0 });
         return;
       }
       finish();
@@ -9818,10 +9822,12 @@
           }
         } else {
           const errData = await srvRes.json().catch(() => ({}));
-          window._lastChatApiErr = errData.audioError || errData.message || errData.error || ('API HTTP ' + srvRes.status);
+          window._lastChatApiErr = errData.audioError || errData.detail || errData.message || errData.error || ('API HTTP ' + srvRes.status);
+          toast('⚠️ ระบบตอบกลับ /api/chat มีปัญหา: ' + String(window._lastChatApiErr).slice(0, 90));
         }
       } catch (e) { clearTimeout(_chatTimeoutId);
         window._lastChatApiErr = 'เชื่อมต่อ /api/chat ไม่สำเร็จ: ' + (e && e.message ? e.message : String(e));
+        toast('⚠️ ' + String(window._lastChatApiErr).slice(0, 90));
       }
 
       // 2) Optional Local BYOK fallback (if user pasted a key in their own browser before setting Vercel env)
@@ -10120,7 +10126,7 @@ Reply ONLY with valid JSON:
       }
     }
 
-    let _preferMediaRecorderVad = false;
+    let _preferMediaRecorderVad = true;
 
     // Continuous Auto-Listen: tries Web Speech API, and IMMEDIATELY switches to MediaRecorder VAD if SpeechRecognition fails or hears nothing!
     function startContinuousSpeechAutoListen() {
@@ -10412,6 +10418,9 @@ Reply ONLY with valid JSON:
             const AC = window.AudioContext || window.webkitAudioContext;
             if (AC) {
               _vadAudioCtx = new AC();
+              if (_vadAudioCtx.state === 'suspended') {
+                _vadAudioCtx.resume().catch(() => {});
+              }
               const srcNode = _vadAudioCtx.createMediaStreamSource(stream);
               const analyser = _vadAudioCtx.createAnalyser();
               analyser.fftSize = 512;
@@ -10952,7 +10961,7 @@ Reply ONLY with valid JSON:
         const shownEn = lastAi.englishExample || lastAi.en || '';
         subContent = `${diffBar}
           ${shownTh ? `<div style="font-size:14.5px;font-weight:800;color:var(--text);line-height:1.48;">${esc(shownTh)}</div>` : ''}
-          ${lastAi.audioBase64 ? `<div style="margin-top:5px;"><button class="slow-75-btn" id="btnSubReplay">🗣️ ฟังเสียงไทยอีกครั้ง</button></div>` : ''}
+
           ${shownEn ? `<div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);">
             <div style="display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;">
               <div class="aicall-msg-en" style="color:#7dd3fc;">${buildWordSpans(shownEn).htmlStr}</div>
@@ -11059,7 +11068,7 @@ Reply ONLY with valid JSON:
             playAiVoiceOnly(lastAi.audioBase64, lastAi.audioMime, lastAi.audioError, lastAi.mood || 'smirk');
           } else {
             const thSpeak = lastAi.speechText || lastAi.displayText || lastAi.th_roast || '';
-            if (thSpeak) requestAndPlayAiVoice(thSpeak, 'th', 1.0, aiCallState.charKey);
+            if (thSpeak) requestAndPlayAiVoice(thSpeak, 'th', 1.0, aiCallState.charKey, null, null, { mood: lastAi.mood || aiCallState.mood || 'warm', rage: aiCallState.rage || 0 });
           }
         };
       }

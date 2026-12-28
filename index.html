@@ -10096,11 +10096,13 @@ Reply ONLY with valid JSON:
       }
     }
 
-    // Continuous Web Speech API Auto-Listen (falls back seamlessly to MediaRecorder VAD if unsupported)
+    let _preferMediaRecorderVad = false;
+
+    // Continuous Auto-Listen: tries Web Speech API, and IMMEDIATELY switches to MediaRecorder VAD if SpeechRecognition fails or hears nothing!
     function startContinuousSpeechAutoListen() {
       stopBargeInWatcher();
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) {
+      if (!SR || _preferMediaRecorderVad) {
         startRealMicRecording(true);
         return;
       }
@@ -10118,6 +10120,17 @@ Reply ONLY with valid JSON:
       let handled = false;
       let silenceTimer = null;
 
+      const switchToMediaRecorder = () => {
+        if (handled) return;
+        handled = true;
+        _preferMediaRecorderVad = true;
+        if (silenceTimer) { clearTimeout(silenceTimer); silenceTimer = null; }
+        clearMicWatchdog();
+        try { rec.onresult = null; rec.onerror = null; rec.onend = null; rec.abort(); } catch (e) {}
+        aiCallState.listeningRec = null;
+        startRealMicRecording(true);
+      };
+
       const finishSpeech = (shouldSend) => {
         if (handled) return;
         handled = true;
@@ -10128,13 +10141,9 @@ Reply ONLY with valid JSON:
         if (shouldSend && textOut) {
           handleAiCallSend(textOut);
         } else if (aiCallState.liveCallMode && ui.screen === 'ai_call') {
-          // Stay alive in hands-free mode
-          aiCallState.status = 'idle';
-          setTimeout(() => {
-            if (aiCallState.liveCallMode && aiCallState.status === 'idle' && ui.screen === 'ai_call') {
-              startContinuousSpeechAutoListen();
-            }
-          }, 350);
+          // SpeechRecognition returned empty -> switch to reliable MediaRecorder VAD so it NEVER gets stuck silent!
+          _preferMediaRecorderVad = true;
+          startRealMicRecording(true);
         } else {
           aiCallState.status = 'idle';
           aiCallState.interimText = '';
@@ -10162,20 +10171,22 @@ Reply ONLY with valid JSON:
         } else if (latestInterim.trim()) {
           silenceTimer = setTimeout(() => {
             try { rec.stop(); } catch (e) {}
-          }, 1350);
+          }, 1250);
         }
       };
 
       rec.onerror = (ev) => {
         const err = ev && ev.error ? ev.error : '';
-        if (err === 'not-allowed' || err === 'service-not-allowed') {
-          // Seamless fallback to MediaRecorder VAD if browser blocks SpeechRecognition (e.g. iPhone without Dictation)
-          handled = true;
-          aiCallState.listeningRec = null;
-          startRealMicRecording(true);
+        if (finalSpoken.trim() || latestInterim.trim()) {
+          finishSpeech(true);
           return;
         }
-        finishSpeech(!!(finalSpoken.trim() || latestInterim.trim()));
+        // Any SpeechRecognition error (network, no-speech, not-allowed, service-not-allowed, audio-capture) -> instant MediaRecorder VAD!
+        if (err && err !== 'aborted') {
+          switchToMediaRecorder();
+          return;
+        }
+        finishSpeech(false);
       };
 
       rec.onend = () => {
@@ -10185,16 +10196,24 @@ Reply ONLY with valid JSON:
       try {
         rec.start();
       } catch (e) {
-        startRealMicRecording(true);
+        switchToMediaRecorder();
         return;
       }
 
       aiCallState.listeningRec = rec;
       aiCallState.status = 'listening';
-      aiCallState.interimText = '🎙️ Start Talking: กำลังฟังอยู่... พูดได้เลยครับ (พูดแทรกได้ตลอด)';
+      aiCallState.interimText = '🎙️ Start Talking: พูดไทยหรืออังกฤษได้เลยครับ (พูดจบจะตอบอัตโนมัติ)';
       renderAiCallScreen(document.getElementById('app'), true);
       const wrap = document.getElementById('micLevelWrap');
       if (wrap) wrap.classList.add('active');
+
+      // If SpeechRecognition hasn't picked up any text after 6 seconds, switch seamlessly to MediaRecorder VAD!
+      clearMicWatchdog();
+      _micWatchdogTimer = setTimeout(() => {
+        if (!handled && !finalSpoken.trim() && !latestInterim.trim() && aiCallState.liveCallMode) {
+          switchToMediaRecorder();
+        }
+      }, 6000);
     }
 
     function toggleLiveRealTimeCall() {
@@ -10413,7 +10432,14 @@ Reply ONLY with valid JSON:
     }
 
     async function toggleAiCallMic() {
-      // If currently recording -> tap to STOP and SEND voice immediately!
+      // If currently listening via SpeechRecognition -> stop & send cleanly
+      if (aiCallState.status === 'listening' && aiCallState.listeningRec) {
+        unlockMobileAudioOnce(true);
+        haptic('tap');
+        try { aiCallState.listeningRec.stop(); } catch (e) {}
+        return;
+      }
+      // If currently recording via MediaRecorder -> tap to STOP and SEND voice immediately!
       if (aiCallState.status === 'listening' && _activeMediaRecorder) {
         unlockMobileAudioOnce(true);
         haptic('tap');

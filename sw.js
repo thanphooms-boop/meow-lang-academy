@@ -1,4 +1,4 @@
-const CACHE = 'meow-lang-v12-0-edge-tts-start-talking';
+const CACHE = 'meow-lang-v12-1-voice-autofix';
 const ASSETS = [
   './',
   './index.html',

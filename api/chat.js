@@ -507,7 +507,7 @@ module.exports = async function handler(req, res) {
     const offTopicStreak = Math.max(0, Math.min(20, Number(body.offTopicStreak || 0)));
     const vocabWords = Array.isArray(body.vocabWords) ? body.vocabWords.map(w => String(w || '').trim()).filter(Boolean).slice(0, 8) : [];
     const isGibberishDetected = detectGibberishInput(userText);
-    const history = Array.isArray(body.history) ? body.history.slice(-8) : [];
+    const history = Array.isArray(body.history) ? body.history.slice(-4) : [];
     const wantAudio = body.wantAudio !== false;
 
     const sysPrompt = `You are ${personaStyle} in a private family English speaking app.
@@ -581,7 +581,7 @@ STRICT JSON SEPARATION RULES:
         const chatTimer = setTimeout(() => chatCtrl.abort(), 12000);
         try {
           const genCfg = {
-            maxOutputTokens: 768,
+            maxOutputTokens: 460,
             responseMimeType: 'application/json'
           };
           if (modelName.includes('2.5-flash')) {

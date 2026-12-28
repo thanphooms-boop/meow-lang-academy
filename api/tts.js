@@ -124,7 +124,7 @@ async function tryElevenLabs(cleanText, lang, isMale, mood, rage, debugLog) {
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), 7000);
     try {
-      const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}?output_format=mp3_44100_128`, {
+      const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}?output_format=mp3_44100_64`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'xi-api-key': key },
         signal: ctrl.signal,

@@ -1,18 +1,18 @@
-Meow Lang Academy — V9.3 ZERO-SIRI & FIXED LAYOUT
-==================================================
-อัปเกรดแก้ปัญหาการใช้งานจริงครบทั้ง 3 จุด:
-1. แก้ Layout ช่องพิมพ์ด้านล่างโดนปุ่ม "ส่ง" เบียด:
-   - ลบ class .btn-primary (width: 100%) ออกจากปุ่มส่ง
-   - จัด Flexbox ใหม่: input ใช้ flex: 1; min-width: 0; height: 48px; font-size: 16px; ปุ่มส่งและไมค์ใช้ flex-shrink: 0; width: auto; padding: 0 20px; พร้อม z-index: 999; pointer-events: auto;
-2. ลบเสียง Siri (window.speechSynthesis) ทิ้งถาวร 100%:
-   - ไม่มีโค้ดเรียก window.speechSynthesis หรือ SpeechSynthesisUtterance เหลืออยู่ใน index.html
-   - เล่นเสียง AI คุณภาพสูงจาก api/chat.js (Base64 WAV/MP3) ผ่านแท็ก <audio> เท่านั้น
-   - หากเรียก API เสียงไม่สำเร็จ จะแสดงแถบแจ้งเตือน Error ชัดเจนบนหน้าจอแทนการแอบสลับไปใช้เสียง Siri
-3. แก้บั๊กมีเสียงภาษาอังกฤษพูดต่อท้ายประโยคไทย:
-   - api/chat.js แยก JSON ชัดเจนเป็น speechText (ภาษาไทยล้วนสำหรับสังเคราะห์เสียงพูดเท่านั้น) และ displayText + englishExample (แสดงบนหน้าจอเท่านั้น)
-   - เพิ่มปุ่มลำโพงแยกต่างหาก (🔊 ฟังประโยคอังกฤษ และ 🐢 ฟังช้า 0.75x) สำหรับกดฟังประโยคภาษาอังกฤษเมื่อต้องการ
+Meow Lang Academy V9.4 (MOBILE POLISH)
+======================================
+สิ่งที่อัปเกรดในเวอร์ชัน V9.4:
+1. แก้แถบเมนูด้านบนเบลอและกดไม่ได้บน iPhone/Android:
+   - เพิ่มระยะขอบปลอดภัยด้านบน calc(env(safe-area-inset-top, 20px) + 14px)
+   - ตั้งค่า position: sticky; top: 0; z-index: 1000; pointer-events: auto;
+   - ลบ backdrop-filter บนแถบ Header เพื่อไม่ให้ iOS Safari ทำให้ปุ่มเบลอ และขยายพื้นที่กดทุกปุ่มขั้นต่ำ 44x44px
+2. แก้กล่องข้อความใต้ตัวละครวงกลมถูกตัดบรรทัดล่าง:
+   - ปรับ .pingo-sub-card เป็น height: auto; max-height: 38dvh; overflow-y: auto; -webkit-overflow-scrolling: touch;
+   - แสดงครบทั้ง 4 ส่วน: คำแซวไทย, ประโยคอังกฤษ, ปุ่มฟังอังกฤษ/ช้า 0.75x, คำอ่าน และแปลไทย
+3. แถบแจ้งเตือนเสียง AI กระชับ ไม่บังแถบเมนูบนและไม่บังหน้าตัวละครวงกลม พร้อมปุ่มปิด ✕
+4. คงระบบไร้เสียง Siri 100%, เสียง AI แยกไทยล้วน/อังกฤษแยกปุ่ม, ช่องพิมพ์ Flexbox กว้างเต็ม, และเปิดใช้งานได้ทันทีไม่มี PIN
 
-วิธีอัปเดตขึ้น Vercel:
-1. อัปโหลดไฟล์ index.html, api/chat.js, sw.js (หรือทั้ง 17 ไฟล์) ทับใน GitHub repo meow-lang-academy
-2. ตรวจสอบว่าตั้งค่า GEMINI_API_KEY ใน Vercel > Settings > Environment Variables เรียบร้อยแล้ว
-3. กด Redeploy ใน Vercel
+วิธีตั้งค่า GEMINI_API_KEY ใน Vercel (แก้ Error สีแดง):
+1. ไปที่ https://aistudio.google.com/apikey แล้วกด Create API Key คัดลอกเก็บไว้
+2. เข้า Vercel Dashboard -> เลือกโปรเจกต์ meow-lang-pro -> Settings -> Environment Variables
+3. เพิ่ม Key: GEMINI_API_KEY และวางค่า API Key ที่ได้ใน Value -> กด Save
+4. ไปที่แท็บ Deployments -> กดปุ่ม ... ที่รายการล่าสุด -> เลือก Redeploy

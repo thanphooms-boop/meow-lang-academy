@@ -3453,6 +3453,172 @@
       margin-bottom: 6px;
     }
 
+
+    /* === V9.4 MOBILE POLISH: CRISP SAFE-AREA HEADER, UNCLIPPED SUBTITLE CARD, NON-OVERLAPPING ERROR === */
+    .topbar, .story-topbar {
+      position: sticky !important;
+      top: 0 !important;
+      z-index: 1000 !important;
+      pointer-events: auto !important;
+      padding-top: calc(env(safe-area-inset-top, 20px) + 14px) !important;
+      padding-bottom: 12px !important;
+      padding-left: max(12px, env(safe-area-inset-left, 0px)) !important;
+      padding-right: max(12px, env(safe-area-inset-right, 0px)) !important;
+      background: rgba(6, 13, 27, 0.96) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      filter: none !important;
+      -webkit-transform: translateZ(0);
+      transform: translateZ(0);
+    }
+    body.light .topbar, body.light .story-topbar {
+      background: rgba(241, 245, 249, 0.97) !important;
+    }
+    body.light.track-account .topbar, body.light.track-account .story-topbar {
+      background: rgba(251, 246, 238, 0.97) !important;
+    }
+    .topbar *, .story-topbar *, .aicall-top * {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      filter: none !important;
+    }
+    .topbar .top-brand-btn,
+    .topbar .switch-chip,
+    .topbar .icon-pill,
+    .story-topbar button,
+    .aicall-top button {
+      min-height: 44px !important;
+      min-width: 44px !important;
+      position: relative !important;
+      z-index: 1001 !important;
+      pointer-events: auto !important;
+      touch-action: manipulation !important;
+    }
+    .topbar .app-chip {
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .bottom-nav {
+      padding-bottom: calc(env(safe-area-inset-bottom, 16px) + 8px) !important;
+      z-index: 980 !important;
+    }
+    .aicall-shell {
+      height: 100dvh !important;
+      max-height: 100dvh !important;
+      padding-top: 0 !important;
+      padding-bottom: calc(env(safe-area-inset-bottom, 16px) + 8px) !important;
+      padding-left: 14px !important;
+      padding-right: 14px !important;
+      justify-content: space-between;
+      gap: 8px !important;
+      overflow: hidden !important;
+    }
+    .aicall-top {
+      position: sticky !important;
+      top: 0 !important;
+      z-index: 1000 !important;
+      pointer-events: auto !important;
+      padding-top: calc(env(safe-area-inset-top, 20px) + 14px) !important;
+      padding-bottom: 6px !important;
+      background: transparent !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      filter: none !important;
+      flex-shrink: 0 !important;
+    }
+    .pingo-center-wrap {
+      flex: 1 1 auto !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 8px !important;
+      min-height: 0 !important;
+      width: 100% !important;
+      overflow: hidden !important;
+    }
+    .pingo-stage-clean {
+      width: 100% !important;
+      flex: 1 1 auto !important;
+      min-height: 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: flex-start !important;
+      padding: 12px 14px 14px !important;
+      border-radius: 26px !important;
+      position: relative !important;
+      overflow-y: auto !important;
+      -webkit-overflow-scrolling: touch !important;
+    }
+    .pingo-stage-clean .tooter-orb {
+      width: clamp(128px, 19dvh, 162px) !important;
+      height: clamp(128px, 19dvh, 162px) !important;
+      flex-shrink: 0 !important;
+    }
+    .pingo-sub-card {
+      width: 100% !important;
+      max-width: 480px !important;
+      height: auto !important;
+      max-height: 38dvh !important;
+      overflow-y: auto !important;
+      -webkit-overflow-scrolling: touch !important;
+      margin-top: 6px !important;
+      padding: 12px 14px 16px !important;
+      border-radius: 18px !important;
+      background: rgba(15, 23, 42, 0.84) !important;
+      border: 1px solid rgba(148, 163, 184, 0.25) !important;
+      text-align: center !important;
+      flex-shrink: 0 !important;
+    }
+    body.light .pingo-sub-card {
+      background: rgba(255, 255, 255, 0.94) !important;
+    }
+    .pingo-sub-card .en-trans-box {
+      padding-bottom: 4px;
+      line-height: 1.5;
+    }
+    .ai-voice-err-banner {
+      width: 100% !important;
+      padding: 8px 12px !important;
+      border-radius: 12px !important;
+      background: rgba(127, 29, 29, 0.92) !important;
+      border: 1px solid rgba(248, 113, 113, 0.7) !important;
+      color: #fee2e2 !important;
+      font-size: 12px !important;
+      font-weight: 700 !important;
+      line-height: 1.4 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 8px !important;
+      text-align: left !important;
+      margin: 0 !important;
+      flex-shrink: 0 !important;
+    }
+    .ai-voice-global-err {
+      position: fixed !important;
+      top: calc(env(safe-area-inset-top, 20px) + 68px) !important;
+      left: 50% !important;
+      transform: translateX(-50%) !important;
+      width: min(92vw, 420px) !important;
+      z-index: 1200 !important;
+      padding: 9px 12px !important;
+      border-radius: 14px !important;
+      background: rgba(127, 29, 29, 0.95) !important;
+      border: 1px solid #f87171 !important;
+      color: #fff !important;
+      font-size: 12px !important;
+      font-weight: 700 !important;
+      line-height: 1.4 !important;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4) !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 8px !important;
+    }
+
   </style>
 </head>
 <body>
@@ -4626,18 +4792,19 @@
     function showAiVoiceErrorBanner(errMsg) {
       const msg = String(errMsg || 'ไม่สามารถเชื่อมต่อระบบสร้างเสียง AI ได้ กรุณาตรวจสอบ GEMINI_API_KEY ใน Vercel ครับ');
       if (typeof aiCallState !== 'undefined') aiCallState.lastAudioError = msg;
-      const inlineBox = document.getElementById('aiVoiceErrBanner');
-      if (inlineBox) {
-        inlineBox.innerHTML = `<div class="ai-voice-err-banner"><span>⚠️ <b>ระบบเสียง AI ขัดข้อง:</b> ${esc(msg)}</span><button class="icon-pill" style="padding:2px 7px;flex-shrink:0;" onclick="this.parentElement.remove()">✕</button></div>`;
-      }
       const oldGlobal = document.getElementById('aiVoiceGlobalErr');
       if (oldGlobal) oldGlobal.remove();
+      const inlineBox = document.getElementById('aiVoiceErrBanner');
+      if (inlineBox) {
+        inlineBox.innerHTML = `<div class="ai-voice-err-banner"><span>⚠️ <b>เสียง AI ยังไม่พร้อม:</b> ${esc(msg)}</span><button type="button" class="icon-pill" style="min-width:30px;min-height:30px;padding:2px 8px;flex-shrink:0;color:#fff;border-color:rgba(255,255,255,0.35);background:rgba(0,0,0,0.22);" onclick="if(typeof aiCallState!=='undefined')aiCallState.lastAudioError='';this.parentElement.remove()">✕</button></div>`;
+        return;
+      }
       const g = document.createElement('div');
       g.id = 'aiVoiceGlobalErr';
       g.className = 'ai-voice-global-err';
-      g.innerHTML = `<div>⚠️ <b>เล่นเสียง AI ไม่สำเร็จ</b><div style="font-weight:600;opacity:0.92;margin-top:2px;">${esc(msg)}</div></div><button class="icon-pill" style="padding:3px 8px;flex-shrink:0;color:#fff;border-color:rgba(255,255,255,0.4);" onclick="this.parentElement.remove()">✕</button>`;
+      g.innerHTML = `<span>⚠️ <b>เสียง AI ยังไม่พร้อม:</b> ${esc(msg)}</span><button type="button" class="icon-pill" style="min-width:30px;min-height:30px;padding:2px 8px;flex-shrink:0;color:#fff;border-color:rgba(255,255,255,0.35);background:rgba(0,0,0,0.22);" onclick="this.parentElement.remove()">✕</button>`;
       document.body.appendChild(g);
-      setTimeout(() => { try { if (g && g.parentElement) g.remove(); } catch (e) {} }, 7500);
+      setTimeout(() => { try { if (g && g.parentElement) g.remove(); } catch (e) {} }, 6500);
     }
 
     function clearAiVoiceErrorBanner() {
@@ -9712,7 +9879,7 @@ Reply ONLY with valid JSON:
             ${lastAi.en_th ? `<div class="en-trans-box" style="text-align:left;">🇹🇭 แปลไทย: ${esc(lastAi.en_th)}</div>` : ''}
           </div>` : ''}
           ${lastAi.grammar_th ? `<div class="aicall-tip" style="text-align:left;">📚 ${esc(lastAi.grammar_th)}</div>` : ''}
-          <div id="aiVoiceErrBanner">${aiCallState.lastAudioError ? `<div class="ai-voice-err-banner"><span>⚠️ <b>ระบบเสียง AI ขัดข้อง:</b> ${esc(aiCallState.lastAudioError)}</span><button class="icon-pill" style="padding:2px 7px;flex-shrink:0;" onclick="this.parentElement.remove()">✕</button></div>` : ''}</div>`;
+`;
       }
 
       const rescueHtml = aiCallState.rescueOpen ? `<div class="rescue-drawer">
@@ -9741,6 +9908,7 @@ Reply ONLY with valid JSON:
           </div>
           <button class="sd-btn" id="aiCallHamburger" style="padding:7px 13px;font-size:16px;font-weight:900;" aria-label="เมนูเพิ่มเติม">☰</button>
         </div>
+        <div id="aiVoiceErrBanner">${aiCallState.lastAudioError ? `<div class="ai-voice-err-banner"><span>⚠️ <b>เสียง AI ยังไม่พร้อม:</b> ${esc(aiCallState.lastAudioError)}</span><button type="button" class="icon-pill" style="min-width:30px;min-height:30px;padding:2px 8px;flex-shrink:0;color:#fff;border-color:rgba(255,255,255,0.35);background:rgba(0,0,0,0.22);" onclick="if(typeof aiCallState!=='undefined')aiCallState.lastAudioError='';this.parentElement.remove()">✕</button></div>` : ''}</div>
 
         <div class="pingo-center-wrap">
           <div class="aicall-stage pingo-stage-clean state-${aiCallState.status} rage-lvl-${rLvl} ${aiCallState.rageExploding ? 'rage-explode' : ''}" id="aiCallStage" style="--call-col:${rageCol};">

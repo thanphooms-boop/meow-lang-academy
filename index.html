@@ -3738,6 +3738,292 @@
       box-shadow: 0 4px 16px rgba(14,165,233,0.35);
     }
 
+
+    /* =====================================================================
+       V11.0 PINGO FLAGSHIP MINIMALIST REDESIGN (Ultra-Clean, Orb-First)
+       ===================================================================== */
+    body {
+      background: radial-gradient(circle at 50% -10%, #10203a 0%, #070b14 55%, #050810 100%) !important;
+      color: #f8fafc;
+      letter-spacing: -0.01em;
+    }
+
+    /* Clean, calm top header */
+    .topbar {
+      background: rgba(7, 11, 20, 0.88) !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+      box-shadow: none !important;
+    }
+    .topbar .pill, .topbar .icon-btn, .topbar button {
+      background: rgba(255, 255, 255, 0.06) !important;
+      border: 1px solid rgba(255, 255, 255, 0.09) !important;
+      box-shadow: none !important;
+    }
+
+    /* HERO CENTERPIECE ON HOME: Living 3D Pingo Orb Stage */
+    .pingo-home-hero {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 28px 20px 22px;
+      margin: 4px 0 18px;
+      border-radius: 30px;
+      background: radial-gradient(circle at 50% 24%, rgba(56, 189, 248, 0.16) 0%, rgba(15, 23, 42, 0.62) 62%, rgba(9, 14, 26, 0.85) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+    .pingo-home-hero::before {
+      content: '';
+      position: absolute;
+      top: -40px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(34, 211, 238, 0.28) 0%, rgba(59, 130, 246, 0.08) 55%, transparent 72%);
+      pointer-events: none;
+    }
+    .pingo-hero-orb-wrap {
+      position: relative;
+      width: 126px;
+      height: 126px;
+      margin-bottom: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: pingoHeroFloat 3.8s ease-in-out infinite;
+    }
+    @keyframes pingoHeroFloat {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-6px) scale(1.025); }
+    }
+    .pingo-hero-orb-ring {
+      position: absolute;
+      inset: -10px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(56, 189, 248, 0.28);
+      box-shadow: 0 0 36px rgba(34, 211, 238, 0.28);
+      animation: pingoHaloPulse 3.2s ease-in-out infinite;
+    }
+    @keyframes pingoHaloPulse {
+      0%, 100% { transform: scale(0.97); opacity: 0.65; }
+      50% { transform: scale(1.05); opacity: 1; }
+    }
+    .pingo-hero-orb {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, #7dd3fc 0%, #38bdf8 34%, #0ea5e9 62%, #1d4ed8 100%);
+      box-shadow: 0 14px 34px rgba(14, 165, 233, 0.45), inset 0 -10px 22px rgba(15, 23, 42, 0.35), inset 0 6px 14px rgba(255, 255, 255, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .pingo-hero-eyes {
+      display: flex;
+      gap: 16px;
+      margin-top: 2px;
+    }
+    .pingo-hero-eye {
+      width: 22px;
+      height: 24px;
+      border-radius: 50%;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 -2px 4px rgba(15, 23, 42, 0.14);
+      animation: pingoEyeBlink 4.6s infinite;
+    }
+    .pingo-hero-pupil {
+      width: 10px;
+      height: 11px;
+      border-radius: 50%;
+      background: #0f172a;
+      position: relative;
+    }
+    .pingo-hero-pupil::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 3.5px;
+      height: 3.5px;
+      border-radius: 50%;
+      background: #fff;
+    }
+    @keyframes pingoEyeBlink {
+      0%, 94%, 100% { transform: scaleY(1); }
+      97% { transform: scaleY(0.1); }
+    }
+    .pingo-hero-smile {
+      width: 28px;
+      height: 11px;
+      border-bottom: 3.5px solid #0f172a;
+      border-radius: 0 0 22px 22px;
+    }
+    .pingo-hero-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.32);
+      color: #a7f3d0;
+      font-size: 11.5px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .pingo-hero-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 8px #34d399;
+    }
+    .pingo-hero-title {
+      font-size: 22px;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.25;
+      margin: 0;
+    }
+    .pingo-hero-sub {
+      font-size: 13px;
+      color: rgba(226, 232, 240, 0.78);
+      margin-top: 5px;
+      max-width: 320px;
+      line-height: 1.45;
+    }
+    .pingo-hero-actions {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+      max-width: 380px;
+      margin-top: 18px;
+    }
+    .pingo-cta-primary {
+      flex: 1.25;
+      min-height: 50px;
+      padding: 0 16px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #10b981, #06b6d4);
+      color: #ffffff;
+      font-size: 14.5px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      box-shadow: 0 10px 24px rgba(16, 185, 129, 0.36);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .pingo-cta-primary:active { transform: scale(0.96); }
+    .pingo-cta-secondary {
+      flex: 1;
+      min-height: 50px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.07);
+      color: #f8fafc;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .pingo-cta-secondary:active { transform: scale(0.96); }
+
+    .pingo-theater-strip {
+      width: 100%;
+      max-width: 380px;
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.04);
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .pingo-theater-strip:active { transform: scale(0.98); }
+
+    /* Minimalist Apple-clean refinement for Home secondary cards */
+    .coach-card {
+      background: rgba(15, 23, 42, 0.48) !important;
+      border: 1px solid rgba(255, 255, 255, 0.07) !important;
+      border-radius: 22px !important;
+      box-shadow: none !important;
+      margin-bottom: 12px !important;
+    }
+    .lang-bar {
+      background: rgba(15, 23, 42, 0.55) !important;
+      padding: 5px !important;
+      border-radius: 18px !important;
+      border: 1px solid rgba(255, 255, 255, 0.07) !important;
+      gap: 6px !important;
+    }
+    .lang-tab {
+      border-radius: 14px !important;
+      border: none !important;
+      background: transparent !important;
+      box-shadow: none !important;
+    }
+    .lang-tab.active {
+      background: rgba(56, 189, 248, 0.18) !important;
+      border: 1px solid rgba(56, 189, 248, 0.45) !important;
+      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.18) !important;
+    }
+    .quick-dock .qd-btn, .conv-banner, .hero-next, .stage-banner, .lesson-card, .mob-strip {
+      background: rgba(15, 23, 42, 0.52) !important;
+      border: 1px solid rgba(255, 255, 255, 0.075) !important;
+      border-radius: 22px !important;
+      box-shadow: none !important;
+    }
+    .hero-next {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.22), rgba(99, 102, 241, 0.22)) !important;
+      border: 1px solid rgba(56, 189, 248, 0.28) !important;
+    }
+
+    /* Ultra-clean floating Pingo Orb Screen (no heavy boxy frame!) */
+    .pingo-stage-card {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      padding: 6px 4px 8px !important;
+    }
+    .pingo-sub-card {
+      background: rgba(15, 23, 42, 0.72) !important;
+      border: 1px solid rgba(255, 255, 255, 0.09) !important;
+      border-radius: 24px !important;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35) !important;
+    }
+
+    /* Floating Apple-style Bottom Navigation */
+    .bottom-nav, .bnav {
+      background: rgba(9, 14, 26, 0.9) !important;
+      border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+      box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.4) !important;
+    }
   </style>
 </head>
 <body>
@@ -5010,51 +5296,105 @@
       }
     }
 
+    function playAudioBlobViaTag(blob, rate, onStartCb, onEndCb, onErrCb, voiceMeta = null) {
+      stopFallbackAudio();
+      if (!blob || blob.size < 64) {
+        if (onErrCb) onErrCb('Empty audio blob');
+        if (onEndCb) onEndCb();
+        return;
+      }
+      clearAiVoiceErrorBanner();
+      const a = getSharedAudioTag();
+      let finished = false;
+      const done = () => {
+        if (finished) return;
+        finished = true;
+        if (onEndCb) onEndCb();
+      };
+      try {
+        if (_aiAudioObjUrl) { try { URL.revokeObjectURL(_aiAudioObjUrl); } catch (e) {} }
+        _aiAudioObjUrl = URL.createObjectURL(blob);
+        a.src = _aiAudioObjUrl;
+      } catch (e) {
+        if (onErrCb) onErrCb(String(e));
+        done();
+        return;
+      }
+      const isFallbackMale = !!(voiceMeta && voiceMeta.audioEngine === 'free-mp3' && (voiceMeta.charKey === 'm1' || voiceMeta.charKey === 'm2' || voiceMeta.charKey === 'orb'));
+      const baseRate = Math.max(0.65, Math.min(1.45, Number(rate || 1.0)));
+      if (isFallbackMale) {
+        try { a.preservesPitch = false; a.mozPreservesPitch = false; a.webkitPreservesPitch = false; } catch (e) {}
+        a.playbackRate = Math.max(0.72, Math.min(1.15, baseRate * 0.88));
+      } else {
+        try { a.preservesPitch = true; a.mozPreservesPitch = true; a.webkitPreservesPitch = true; } catch (e) {}
+        a.playbackRate = baseRate;
+      }
+      a.onplay = () => { if (onStartCb) onStartCb(); };
+      a.onended = done;
+      a.onerror = () => {
+        showAiVoiceErrorBanner('ไม่สามารถเล่นไฟล์เสียงจาก /api/tts ได้ กรุณาลองกดปุ่มฟังอีกครั้ง');
+        if (onErrCb) onErrCb('Audio decode error');
+        done();
+      };
+      const p = a.play();
+      if (p && p.catch) {
+        p.catch(() => {
+          showAiVoiceErrorBanner('แตะปุ่ม "Start Talking" หรือปุ่มลำโพง 1 ครั้งเพื่อเปิดเสียงบนมือถือครับ');
+          done();
+        });
+      }
+    }
+
     async function requestAndPlayAiVoice(text, langCode, rate, charKey, onStartCb, onEndCb) {
-      const clean = String(text || '').trim();
+      const clean = String(text || '').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '').trim();
       if (!clean) { if (onEndCb) onEndCb(); return; }
       const tok = ++_speechToken;
       const normLang = langCode === 'th' ? 'th' : (langCode === 'zh' ? 'zh' : (langCode === 'ja' ? 'ja' : 'en'));
       const normRate = Math.max(0.65, Math.min(1.4, Number(rate || 1.0)));
       const ck = charKey || 'f1';
-      const cacheKey = `${normLang}|${ck}|${normRate.toFixed(2)}|${clean}`;
+      const cacheKey = `edge|${normLang}|${ck}|${normRate.toFixed(2)}|${clean}`;
 
       if (_aiTtsCache.has(cacheKey)) {
         const cached = _aiTtsCache.get(cacheKey);
         if (tok !== _speechToken) return;
-        playBase64AudioViaTag(cached.audioBase64, cached.audioMime, normRate, onStartCb, onEndCb, null, { charKey: ck, audioEngine: cached.audioEngine || '' });
+        playAudioBlobViaTag(cached.blob, normRate, onStartCb, onEndCb, null, { charKey: ck, audioEngine: cached.audioEngine || 'edge-tts' });
         return;
       }
 
+      const ttsCtrl = new AbortController();
+      const ttsTimer = setTimeout(() => ttsCtrl.abort(), 8000);
       try {
-        const res = await fetch('/api/chat', {
+        const res = await fetch('/api/tts', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
+          signal: ttsCtrl.signal,
           body: JSON.stringify({
-            mode: 'tts',
             text: clean,
             lang: normLang,
-            rate: normRate,
+            rate: normRate < 0.85 ? '-22%' : '+8%',
             charKey: ck
           })
         });
+        clearTimeout(ttsTimer);
         if (tok !== _speechToken) return;
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || !data.audioBase64) {
-          const errDetail = data.audioError || data.message || data.error || ('HTTP ' + res.status);
-          showAiVoiceErrorBanner(errDetail);
+        if (!res.ok) {
+          showAiVoiceErrorBanner('เชื่อมต่อ /api/tts ไม่สำเร็จ (HTTP ' + res.status + ')');
           if (onEndCb) onEndCb();
           return;
         }
+        const engineHeader = res.headers.get('X-TTS-Engine') || 'edge-tts';
+        const blob = await res.blob();
+        if (tok !== _speechToken) return;
         if (_aiTtsCache.size > 60) {
           const firstKey = _aiTtsCache.keys().next().value;
           _aiTtsCache.delete(firstKey);
         }
-        _aiTtsCache.set(cacheKey, { audioBase64: data.audioBase64, audioMime: data.audioMime || 'audio/wav', audioEngine: data.audioEngine || '' });
-        playBase64AudioViaTag(data.audioBase64, data.audioMime || 'audio/wav', normRate, onStartCb, onEndCb, null, { charKey: ck, audioEngine: data.audioEngine || '' });
+        _aiTtsCache.set(cacheKey, { blob, audioEngine: engineHeader });
+        playAudioBlobViaTag(blob, normRate < 0.85 ? 1.0 : normRate, onStartCb, onEndCb, null, { charKey: ck, audioEngine: engineHeader });
       } catch (e) {
+        clearTimeout(ttsTimer);
         if (tok !== _speechToken) return;
-        showAiVoiceErrorBanner('เชื่อมต่อ /api/chat สำหรับสร้างเสียง AI ไม่สำเร็จ: ' + (e && e.message ? e.message : String(e)));
+        showAiVoiceErrorBanner('เชื่อมต่อ /api/tts ไม่สำเร็จ: ' + (e && e.message ? e.message : String(e)));
         if (onEndCb) onEndCb();
       }
     }
@@ -5882,24 +6222,37 @@
         </div>
       </div>`;
 
-      const home3dDock = `<div class="home-3d-dock">
-        <button class="call-launch-btn" id="btnLaunchAiCall">
-          ${renderCartoonAvatar('meow', { size: 46, mood: 'cheer' })}
-          <div style="min-width:0;">
-            <div style="font-size:13.5px;font-weight:900;line-height:1.2;">🔥 ตัวกลมหัวร้อน × AI 3D</div>
-            <div style="font-size:11px;opacity:0.88;margin-top:2px;line-height:1.25;">Pingo × Tooter ปากแซ่บสอนภาษาไทย-อังกฤษสด</div>
+      const home3dDock = `<section class="pingo-home-hero">
+        <div class="pingo-hero-orb-wrap" id="homeHeroOrbTap" title="แตะเพื่อคุยกับตัวกลม AI">
+          <div class="pingo-hero-orb-ring"></div>
+          <div class="pingo-hero-orb">
+            <div class="pingo-hero-eyes">
+              <div class="pingo-hero-eye"><div class="pingo-hero-pupil"></div></div>
+              <div class="pingo-hero-eye"><div class="pingo-hero-pupil"></div></div>
+            </div>
+            <div class="pingo-hero-smile"></div>
           </div>
-        </button>
-        <button class="theater-launch-btn" id="btnLaunchTheater3d">
-          ${renderCartoonAvatar('f1', { size: 42, mood: 'warm' })}
-          <div style="min-width:0;">
-            <div style="font-size:13px;font-weight:900;line-height:1.2;">🎭 สตูดิโอสนทนา 3D</div>
-            <div style="font-size:11px;opacity:0.82;margin-top:2px;line-height:1.25;">24 หัวข้อ • สวมบทบาทกับแก๊ง 3D</div>
+        </div>
+        <div class="pingo-hero-status"><span class="pingo-hero-dot"></span> พร้อมคุยสด • ไทย-อังกฤษ</div>
+        <h2 class="pingo-hero-title">คุยกับตัวกลม AI</h2>
+        <div class="pingo-hero-sub">พูดไทยหรืออังกฤษปนกันได้เลย บอทคุยโต้ตอบเหมือนเพื่อนแล้วสอนประโยคฝรั่งให้ทันที</div>
+        <div class="pingo-hero-actions">
+          <button type="button" class="pingo-cta-primary" id="btnLaunchAiLiveCall">🎙️ Start Talking</button>
+          <button type="button" class="pingo-cta-secondary" id="btnLaunchAiCall">💬 แชต / ฝึกพูด</button>
+        </div>
+        <button type="button" class="pingo-theater-strip" id="btnLaunchTheater3d">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+            ${renderCartoonAvatar('f1', { size: 36, mood: 'warm' })}
+            <div style="min-width:0;">
+              <div style="font-size:13px;font-weight:900;color:#f8fafc;">🎭 สตูดิโอสนทนา 3D (Emma &amp; Liam)</div>
+              <div style="font-size:11px;color:rgba(203,213,225,0.75);">24 สถานการณ์จริง • ฝึกฟัง-สวมบทบาทโต้ตอบ</div>
+            </div>
           </div>
+          <span style="font-size:15px;opacity:0.7;">→</span>
         </button>
-      </div>`;
+      </section>`;
 
-      let leftHtml = coachCard + home3dDock + langBar + mobileStrip + quickDock + convBanner + srsCard + `<div class="hero-next">
+      let leftHtml = home3dDock + coachCard + langBar + mobileStrip + quickDock + convBanner + srsCard + `<div class="hero-next">
         <div style="position:relative;z-index:1;">
           <div style="font-size:11.5px;font-weight:800;opacity:0.92;">${langMeta(code).flag} ผ่าน ${passedCount}/${ls.length} บท • ต่อเนื่อง 🔥 ${p.streak || 0} วัน</div>
           <div style="font-size:17.5px;font-weight:900;margin-top:3px;">${lessonIcon(target)} บทที่ ${target.num}: ${esc(target.title)}</div>
@@ -5978,15 +6331,26 @@
       area.innerHTML = `<div class="learn-layout"><div>${leftHtml}</div><aside class="side-panel">${rightHtml}</aside></div>`;
       const famSw = document.getElementById('btnFamSwitch');
       if (famSw) famSw.onclick = () => openFamilyProfileModal();
-      const lcBtn = document.getElementById('btnLaunchAiCall');
-      if (lcBtn) lcBtn.onclick = () => {
+      const openOrbScreen = (autoStartLiveCall = false) => {
+        unlockMobileAudioOnce(true);
         haptic('tap');
         ui.screen = 'ai_call';
         initAiCallGreeting(false);
         render();
-        const first = aiCallState.messages[aiCallState.messages.length - 1];
-        if (first && first.who === 'ai') setTimeout(() => speakAiCallBilingual(first.th_roast, first.en, aiCallState.charKey, first.mood || 'smirk'), 220);
+        if (autoStartLiveCall) {
+          aiCallState.liveCallMode = true;
+          setTimeout(() => startContinuousSpeechAutoListen(), 180);
+        } else {
+          const first = aiCallState.messages[aiCallState.messages.length - 1];
+          if (first && first.who === 'ai') setTimeout(() => speakAiCallBilingual(first.th_roast, first.en, aiCallState.charKey, first.mood || 'smirk'), 220);
+        }
       };
+      const lcBtn = document.getElementById('btnLaunchAiCall');
+      if (lcBtn) lcBtn.onclick = () => openOrbScreen(false);
+      const liveLaunchBtn = document.getElementById('btnLaunchAiLiveCall');
+      if (liveLaunchBtn) liveLaunchBtn.onclick = () => openOrbScreen(true);
+      const orbHeroTap = document.getElementById('homeHeroOrbTap');
+      if (orbHeroTap) orbHeroTap.onclick = () => openOrbScreen(false);
       const ltBtn = document.getElementById('btnLaunchTheater3d');
       if (ltBtn) ltBtn.onclick = () => {
         haptic('tap');
@@ -9150,7 +9514,7 @@
     }
 
     // V9.3: Play ONLY High-Quality AI Audio via <audio> tag — ZERO Siri fallback, explicit error alert!
-    function playAiVoiceOnly(audioBase64, audioMime, audioError, mood, rate, audioEngine) {
+    function playAiVoiceOnly(audioBase64, audioMime, audioError, mood, rate, audioEngine, fallbackSpeakText) {
       stopRealVoiceAudio();
       stopFallbackAudio();
       const finish = () => {
@@ -9160,22 +9524,33 @@
           if (aiCallState.liveCallMode && ui.screen === 'ai_call') {
             setTimeout(() => {
               if (aiCallState.liveCallMode && aiCallState.status === 'idle' && ui.screen === 'ai_call') {
-                startRealMicRecording(true);
+                startContinuousSpeechAutoListen();
               }
-            }, 380);
+            }, 260);
           }
         }
       };
-      if (!audioBase64) {
-        showAiVoiceErrorBanner(audioError || 'API สร้างเสียง AI ไม่ได้ส่งไฟล์เสียงกลับมา (ตรวจสอบ GEMINI_API_KEY ใน Vercel และ Redeploy)');
-        finish();
-        return;
-      }
+      const playRate = Math.max(0.85, Math.min(1.2, Number(rate || (aiCallState.rage >= 85 ? 1.08 : (aiCallState.rage >= 60 ? 1.04 : 1.0)))));
       aiCallState.status = 'speaking';
       aiCallState.mood = mood || 'smirk';
       updateAiCallStageVisuals();
-      const playRate = Math.max(0.85, Math.min(1.2, Number(rate || (aiCallState.rage >= 85 ? 1.08 : (aiCallState.rage >= 60 ? 1.04 : 1.0)))));
-      playBase64AudioViaTag(audioBase64, audioMime || 'audio/wav', playRate, null, finish, () => finish(), { charKey: aiCallState.charKey, audioEngine: audioEngine || '' });
+
+      // Start lightweight Barge-in detector while AI is speaking in Start Talking mode
+      if (aiCallState.liveCallMode) {
+        startBargeInWatcher();
+      }
+
+      if (audioBase64) {
+        playBase64AudioViaTag(audioBase64, audioMime || 'audio/wav', playRate, null, finish, () => finish(), { charKey: aiCallState.charKey, audioEngine: audioEngine || '' });
+        return;
+      }
+      const speakTxt = String(fallbackSpeakText || '').trim();
+      if (speakTxt) {
+        const isTh = /[\u0E00-\u0E7F]/.test(speakTxt);
+        requestAndPlayAiVoice(speakTxt, isTh ? 'th' : 'en', playRate, aiCallState.charKey, null, finish);
+        return;
+      }
+      finish();
     }
 
     function stopAiCallAudio() {
@@ -9368,10 +9743,13 @@
       }));
 
       // 1) Primary Secure Backend: Vercel Serverless Function (/api/chat) using process.env.GEMINI_API_KEY
+      const _chatAbort = new AbortController();
+      const _chatTimeoutId = setTimeout(() => _chatAbort.abort(), 11000);
       try {
         const srvRes = await fetch('/api/chat', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
+          signal: _chatAbort.signal,
           body: JSON.stringify({
             userText,
             userAudioBase64: voicePayload && voicePayload.audioBase64 ? voicePayload.audioBase64 : '',
@@ -9382,11 +9760,12 @@
             rage: aiCallState.rage,
             spice: aiCallState.spice,
             charKey: aiCallState.charKey,
-            wantAudio: true,
+            wantAudio: false,
             gibberishStreak: Number(aiCallState.gibberishStreak || 0),
             history: histSimple
           })
         });
+        clearTimeout(_chatTimeoutId);
         if (srvRes.ok) {
           const parsed = await srvRes.json();
           if (parsed && (parsed.speechText || parsed.displayText || parsed.th_roast || parsed.englishExample || parsed.en)) {
@@ -9422,7 +9801,7 @@
           const errData = await srvRes.json().catch(() => ({}));
           window._lastChatApiErr = errData.audioError || errData.message || errData.error || ('API HTTP ' + srvRes.status);
         }
-      } catch (e) {
+      } catch (e) { clearTimeout(_chatTimeoutId);
         window._lastChatApiErr = 'เชื่อมต่อ /api/chat ไม่สำเร็จ: ' + (e && e.message ? e.message : String(e));
       }
 
@@ -9529,8 +9908,23 @@ Reply ONLY with valid JSON:
       logStudyActivity();
       renderAiCallScreen(document.getElementById('app'), true);
 
-      const reply = await callTooterGeminiReply(clean, voicePayload);
-      if (hasVoice && reply && reply.heardText) {
+      let reply = null;
+      try {
+        reply = await callTooterGeminiReply(clean, voicePayload);
+      } catch (sendErr) {
+        aiCallState.status = 'idle';
+        aiCallState.interimText = '';
+        renderAiCallScreen(document.getElementById('app'), true);
+        toast('⚠️ เน็ตสะดุดชั่วคราว ลองพูดหรือพิมพ์ส่งอีกครั้งได้เลยครับ');
+        return;
+      }
+      if (!reply) {
+        aiCallState.status = 'idle';
+        aiCallState.interimText = '';
+        renderAiCallScreen(document.getElementById('app'), true);
+        return;
+      }
+      if (hasVoice && reply.heardText) {
         userMsgEntry.en = reply.heardText;
       }
       const isGibNow = !!reply.isGibberish || isClientGibberish(clean);
@@ -9592,7 +9986,7 @@ Reply ONLY with valid JSON:
       });
 
       renderAiCallScreen(document.getElementById('app'), true);
-      playAiVoiceOnly(reply.audioBase64, reply.audioMime, reply.audioError, aiCallState.mood, reply.recommendedRate);
+      playAiVoiceOnly(reply.audioBase64, reply.audioMime, reply.audioError, reply.orb_expr || 'smirk', reply.recommendedRate, reply.audioEngine, reply.speechText || reply.displayText || reply.th_roast);
     }
 
     function isClientGibberish(raw) {
@@ -9653,24 +10047,175 @@ Reply ONLY with valid JSON:
       });
     }
 
+    let _bargeRec = null;
+
+    function stopBargeInWatcher() {
+      if (_bargeRec) {
+        try { _bargeRec.onresult = null; _bargeRec.onend = null; _bargeRec.onerror = null; _bargeRec.abort(); } catch (e) {}
+        _bargeRec = null;
+      }
+    }
+
+    // Barge-in: listens while AI is speaking; the instant user starts talking, stops AI audio immediately!
+    function startBargeInWatcher() {
+      stopBargeInWatcher();
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR || !aiCallState.liveCallMode) return;
+      try {
+        const rec = new SR();
+        rec.lang = aiCallState.micLang || 'th-TH';
+        rec.interimResults = true;
+        rec.continuous = true;
+        rec.onspeechstart = () => {
+          if (aiCallState.status === 'speaking' && aiCallState.liveCallMode) {
+            stopBargeInWatcher();
+            stopRealVoiceAudio();
+            stopFallbackAudio();
+            aiCallState.status = 'idle';
+            startContinuousSpeechAutoListen();
+          }
+        };
+        rec.onresult = (ev) => {
+          if (aiCallState.status === 'speaking' && aiCallState.liveCallMode) {
+            const heard = ev.results && ev.results[0] && ev.results[0][0] ? ev.results[0][0].transcript : '';
+            if (heard && heard.trim().length >= 2) {
+              stopBargeInWatcher();
+              stopRealVoiceAudio();
+              stopFallbackAudio();
+              aiCallState.status = 'idle';
+              startContinuousSpeechAutoListen();
+            }
+          }
+        };
+        rec.onerror = () => { stopBargeInWatcher(); };
+        rec.onend = () => { _bargeRec = null; };
+        _bargeRec = rec;
+        rec.start();
+      } catch (e) {
+        _bargeRec = null;
+      }
+    }
+
+    // Continuous Web Speech API Auto-Listen (falls back seamlessly to MediaRecorder VAD if unsupported)
+    function startContinuousSpeechAutoListen() {
+      stopBargeInWatcher();
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        startRealMicRecording(true);
+        return;
+      }
+      stopAiCallAudio();
+      cleanupRealMicStream();
+
+      const rec = new SR();
+      rec.lang = aiCallState.micLang || 'th-TH';
+      rec.interimResults = true;
+      rec.maxAlternatives = 1;
+      rec.continuous = false;
+
+      let finalSpoken = '';
+      let latestInterim = '';
+      let handled = false;
+      let silenceTimer = null;
+
+      const finishSpeech = (shouldSend) => {
+        if (handled) return;
+        handled = true;
+        if (silenceTimer) { clearTimeout(silenceTimer); silenceTimer = null; }
+        clearMicWatchdog();
+        aiCallState.listeningRec = null;
+        const textOut = (finalSpoken.trim() || latestInterim.trim());
+        if (shouldSend && textOut) {
+          handleAiCallSend(textOut);
+        } else if (aiCallState.liveCallMode && ui.screen === 'ai_call') {
+          // Stay alive in hands-free mode
+          aiCallState.status = 'idle';
+          setTimeout(() => {
+            if (aiCallState.liveCallMode && aiCallState.status === 'idle' && ui.screen === 'ai_call') {
+              startContinuousSpeechAutoListen();
+            }
+          }, 350);
+        } else {
+          aiCallState.status = 'idle';
+          aiCallState.interimText = '';
+          renderAiCallScreen(document.getElementById('app'), true);
+        }
+      };
+
+      rec.onresult = (ev) => {
+        let interim = '';
+        let fullFinal = '';
+        for (let i = 0; i < ev.results.length; i++) {
+          const tr = (ev.results[i] && ev.results[i][0]) ? ev.results[i][0].transcript : '';
+          if (ev.results[i].isFinal) fullFinal += tr + ' ';
+          else interim += tr;
+        }
+        if (fullFinal.trim()) finalSpoken = fullFinal.trim();
+        latestInterim = (fullFinal + interim).trim();
+        aiCallState.interimText = latestInterim || finalSpoken;
+        const subEl = document.getElementById('liveTranscriptText');
+        if (subEl) subEl.textContent = aiCallState.interimText || '🎙️ กำลังฟังอยู่... พูดได้เลยครับ';
+
+        if (silenceTimer) clearTimeout(silenceTimer);
+        if (finalSpoken.trim()) {
+          try { rec.stop(); } catch (e) {}
+        } else if (latestInterim.trim()) {
+          silenceTimer = setTimeout(() => {
+            try { rec.stop(); } catch (e) {}
+          }, 1350);
+        }
+      };
+
+      rec.onerror = (ev) => {
+        const err = ev && ev.error ? ev.error : '';
+        if (err === 'not-allowed' || err === 'service-not-allowed') {
+          // Seamless fallback to MediaRecorder VAD if browser blocks SpeechRecognition (e.g. iPhone without Dictation)
+          handled = true;
+          aiCallState.listeningRec = null;
+          startRealMicRecording(true);
+          return;
+        }
+        finishSpeech(!!(finalSpoken.trim() || latestInterim.trim()));
+      };
+
+      rec.onend = () => {
+        finishSpeech(!!(finalSpoken.trim() || latestInterim.trim()));
+      };
+
+      try {
+        rec.start();
+      } catch (e) {
+        startRealMicRecording(true);
+        return;
+      }
+
+      aiCallState.listeningRec = rec;
+      aiCallState.status = 'listening';
+      aiCallState.interimText = '🎙️ Start Talking: กำลังฟังอยู่... พูดได้เลยครับ (พูดแทรกได้ตลอด)';
+      renderAiCallScreen(document.getElementById('app'), true);
+      const wrap = document.getElementById('micLevelWrap');
+      if (wrap) wrap.classList.add('active');
+    }
+
     function toggleLiveRealTimeCall() {
       if (aiCallState.liveCallMode) {
         aiCallState.liveCallMode = false;
+        stopBargeInWatcher();
         cleanupRealMicStream();
         stopAiCallAudio();
         aiCallState.status = 'idle';
         aiCallState.interimText = '';
         haptic('tap');
-        toast('☎️ วางสายแล้วครับ');
+        toast('⏹ หยุดโหมด Start Talking แล้วครับ');
         renderAiCallScreen(document.getElementById('app'), true);
         return;
       }
-      // Unlock audio output synchronously inside this user tap so bot replies autoplay on iPhone Safari!
+      // Unlock audio output synchronously inside this user tap so mobile autoplay works immediately!
       unlockMobileAudioOnce(true);
       aiCallState.liveCallMode = true;
       haptic('tap');
-      toast('📞 เริ่มสายโทรคุยสดแล้ว! พูดไทยหรืออังกฤษได้เลย พูดจบระบบจะส่งและตอบโต้อัตโนมัติครับ');
-      startRealMicRecording(true);
+      toast('🎙️ Start Talking เปิดแล้ว! พูดคุยโต้ตอบต่อเนื่องและพูดแทรกได้ทันทีครับ');
+      startContinuousSpeechAutoListen();
     }
 
     async function startRealMicRecording(autoVad = false) {
@@ -10352,7 +10897,7 @@ Reply ONLY with valid JSON:
             <span class="mic-level-bar"></span><span class="mic-level-bar"></span><span class="mic-level-bar"></span><span class="mic-level-bar"></span><span class="mic-level-bar"></span><span class="mic-level-bar"></span><span class="mic-level-bar"></span>
           </div>
           <div class="pingo-mic-row">
-            <button type="button" class="pingo-live-call-btn ${aiCallState.liveCallMode ? 'on-call' : ''}" id="aiCallLiveBtn" title="โทรคุยสดแบบ Real-time พูดจบส่งอัตโนมัติและฟังต่อทันที">${aiCallState.liveCallMode ? '☎️ วางสาย' : '📞 โทรคุยสด'}</button>
+            <button type="button" class="pingo-live-call-btn ${aiCallState.liveCallMode ? 'on-call' : ''}" id="aiCallLiveBtn" title="โทรคุยสดแบบ Real-time พูดจบส่งอัตโนมัติและฟังต่อทันที">${aiCallState.liveCallMode ? '⏹ Stop Talking' : '🎙️ Start Talking'}</button>
             <button type="button" class="aicall-mic-btn pingo-mic-btn ${aiCallState.status === 'listening' ? 'live' : ''}" id="aiCallMicBtn" title="แตะเพื่อพูดไทยหรืออังกฤษได้เลย">${aiCallState.status === 'listening' ? '⏹ ส่งเสียง' : '🎤 กดพูด'}</button>
           </div>
           <div class="live-typing-preview" id="liveTypingPreview"></div>
@@ -10422,8 +10967,9 @@ Reply ONLY with valid JSON:
       if (orbTapEl) {
         orbTapEl.onclick = () => {
           if (aiCallState.liveCallMode && aiCallState.status === 'speaking') {
+            stopBargeInWatcher();
             stopAiCallAudio();
-            startRealMicRecording(true);
+            startContinuousSpeechAutoListen();
           }
         };
       }

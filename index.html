@@ -12,7 +12,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="shortcut icon" href="./favicon.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <title>Meow Lang Academy V7.6 STORYTELLER FLOW — คอร์ส 3 ภาษา + คุยโต้ตอบยาว</title>
+  <title>Meow Lang Academy V8.0 PRO MAX — คอร์ส 3 ภาษา + คุยโต้ตอบยาว</title>
   <style>
     :root {
       --bg: #060d1b;
@@ -1791,6 +1791,71 @@
       border-radius: 12px; padding: 8px 11px; font-size: 12px; font-weight: 800; cursor: pointer;
     }
 
+  
+    /* ===== V8.0 PRO MAX UI: PRONUNCIATION SCORER, WORD POPOVER, ROLEPLAY, SYNC ===== */
+    .pron-box {
+      margin-top: 12px; padding: 12px 14px; border-radius: 16px;
+      background: rgba(15, 23, 42, 0.72); border: 1.5px solid rgba(56, 189, 248, 0.34);
+      text-align: left; animation: thPop 0.22s ease;
+    }
+    body.light .pron-box { background: rgba(240, 249, 255, 0.92); }
+    .pron-word {
+      display: inline-block; padding: 2px 7px; border-radius: 8px; margin: 2px 3px 2px 0;
+      font-size: 13.5px; font-weight: 800;
+    }
+    .pron-word.ok { background: rgba(34, 197, 94, 0.22); color: #4ade80; border: 1px solid rgba(34,197,94,0.40); }
+    .pron-word.miss { background: rgba(245, 158, 11, 0.20); color: #fbbf24; border: 1px solid rgba(245,158,11,0.38); }
+    body.light .pron-word.ok { color: #15803d; }
+    body.light .pron-word.miss { color: #b45309; }
+
+    .word-pop-bg {
+      position: fixed; inset: 0; z-index: 9998; background: rgba(2, 6, 23, 0.56);
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      display: flex; align-items: flex-end; justify-content: center; padding: 14px;
+    }
+    .word-pop-card {
+      width: 100%; max-width: 460px; background: var(--surface); border: 1.5px solid var(--accent);
+      border-radius: 22px; padding: 18px; color: var(--text);
+      box-shadow: 0 20px 50px rgba(2, 6, 23, 0.72); animation: thPop 0.2s ease;
+      margin-bottom: max(6px, env(safe-area-inset-bottom, 0px));
+    }
+    .k-word.tap-able { cursor: pointer; text-decoration: underline dotted rgba(167,139,250,0.45); text-underline-offset: 4px; }
+    .k-word.tap-able:hover { background: rgba(167,139,250,0.22); }
+
+    .rp-bar {
+      display: flex; gap: 6px; overflow-x: auto; padding: 6px 0 4px; margin-top: 8px;
+      scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    }
+    .rp-bar::-webkit-scrollbar { display: none; }
+    .rp-chip {
+      flex-shrink: 0; border: 1.5px solid var(--border); background: var(--surface-2); color: var(--muted);
+      border-radius: 999px; padding: 5px 11px; font-size: 11.5px; font-weight: 800; cursor: pointer;
+    }
+    .rp-chip.on {
+      border-color: #34d399; background: rgba(52, 211, 153, 0.20); color: #6ee7b7;
+    }
+    body.light .rp-chip.on { color: #047857; }
+    .rp-turn-card {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(14, 165, 233, 0.14));
+      border: 1.5px dashed rgba(52, 211, 153, 0.55); border-radius: 18px; padding: 14px; margin-top: 6px;
+    }
+    .smart-rev-card {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%;
+      padding: 13px 15px; border-radius: 18px; margin-bottom: 12px; text-align: left;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(244, 63, 94, 0.12));
+      border: 1.5px solid rgba(245, 158, 11, 0.38); color: var(--text); cursor: pointer;
+    }
+    .hm-grid-84 {
+      display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 4px; margin-top: 8px;
+    }
+    .hm-cell {
+      aspect-ratio: 1; border-radius: 5px; background: rgba(148, 163, 184, 0.14);
+    }
+    .hm-cell.l1 { background: rgba(52, 211, 153, 0.35); }
+    .hm-cell.l2 { background: rgba(52, 211, 153, 0.65); }
+    .hm-cell.l3 { background: #10b981; box-shadow: 0 0 8px rgba(16,185,129,0.45); }
+    .hm-cell.today { outline: 2px solid var(--accent); outline-offset: 1px; }
+
   </style>
 </head>
 <body>
@@ -2062,6 +2127,8 @@
           storyAutoNext: s.storyAutoNext === false ? false : true,
           storyAmbient: ['auto', 'off', 'rain', 'space'].includes(s.storyAmbient) ? s.storyAmbient : 'auto',
           storyAmbVol: ['low', 'med'].includes(s.storyAmbVol) ? s.storyAmbVol : 'med',
+          autoSpeak: s.autoSpeak === false ? false : true,
+          savedWords: Array.isArray(s.savedWords) ? s.savedWords : [],
           light: !!s.light,
           speed: [0.6, 1.0, 1.35].includes(Number(s.speed)) ? Number(s.speed) : (Number(s.speed) === 0.75 ? 0.6 : 1.0),
           quiet: !!s.quiet,
@@ -2339,6 +2406,337 @@
     }
     function getText(obj, code) { return code === 'zh' ? obj.zh : (code === 'ja' ? obj.ja : obj.en); }
     function getRead(obj, code) { return code === 'zh' ? (obj.zhPy || '') : (code === 'ja' ? (obj.jaRo || '') : ''); }
+
+    
+    // ===== V8.0 PRO MAX: HAPTIC, STUDIO UI SFX, PRONUNCIATION SCORER, TAP-TO-TRANSLATE & SYNC CODE =====
+    function haptic(type) {
+      try {
+        if (!navigator.vibrate) return;
+        if (type === 'tap') navigator.vibrate(12);
+        else if (type === 'ok') navigator.vibrate([18, 35, 22]);
+        else if (type === 'bad') navigator.vibrate([35, 30, 35]);
+        else if (type === 'win') navigator.vibrate([22, 40, 22, 40, 45]);
+      } catch (e) {}
+    }
+
+    let _sfxCtx = null;
+    function sfx(type) {
+      if (store.quiet) return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!_sfxCtx || _sfxCtx.state === 'closed') _sfxCtx = new AC();
+        if (_sfxCtx.state === 'suspended') _sfxCtx.resume();
+        const now = _sfxCtx.currentTime;
+        const playTone = (freq, startOff, dur, vol) => {
+          const o = _sfxCtx.createOscillator();
+          const g = _sfxCtx.createGain();
+          o.type = 'sine';
+          o.frequency.setValueAtTime(freq, now + startOff);
+          g.gain.setValueAtTime(0.0001, now + startOff);
+          g.gain.linearRampToValueAtTime(vol, now + startOff + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + startOff + dur);
+          o.connect(g); g.connect(_sfxCtx.destination);
+          o.start(now + startOff); o.stop(now + startOff + dur + 0.02);
+        };
+        if (type === 'step') { playTone(523.25, 0, 0.11, 0.045); }
+        else if (type === 'ok') { playTone(587.33, 0, 0.14, 0.06); playTone(880.0, 0.08, 0.22, 0.07); }
+        else if (type === 'bad') { playTone(260.0, 0, 0.16, 0.05); playTone(220.0, 0.09, 0.20, 0.05); }
+        else if (type === 'win') {
+          playTone(523.25, 0, 0.16, 0.06);
+          playTone(659.25, 0.09, 0.18, 0.065);
+          playTone(783.99, 0.18, 0.22, 0.07);
+          playTone(1046.5, 0.27, 0.38, 0.08);
+        }
+      } catch (e) {}
+    }
+
+    // Build Offline Instant Dictionary (2,000+ words indexed from all tracks + stories + theater + common words)
+    const COMMON_EN_DICT = {
+      the:'คำนำหน้านามชี้เฉพาะ', a:'หนึ่ง/อัน', an:'หนึ่ง/อัน', and:'และ', or:'หรือ', but:'แต่', yet:'ทว่า/ยัง',
+      in:'ใน', on:'บน', at:'ที่', to:'ไปยัง', for:'สำหรับ', of:'ของ', with:'กับ/ด้วย', from:'จาก', by:'โดย',
+      about:'เกี่ยวกับ', into:'เข้าไปใน', through:'ผ่าน/ทะลุ', across:'ข้าม', beneath:'เบื้องล่าง/ใต้', above:'เหนือ',
+      under:'ใต้', over:'เหนือ/ข้าม', between:'ระหว่าง', behind:'ด้านหลัง', inside:'ข้างใน', outside:'ข้างนอก',
+      quiet:'เงียบสงบ', night:'กลางคืน', stars:'ดวงดาว', space:'อวกาศ', universe:'จักรวาล', galaxy:'กาแล็กซี',
+      planet:'ดาวเคราะห์', earth:'โลก', ocean:'มหาสมุทร', sea:'ทะเล', deep:'ลึก', water:'น้ำ', light:'แสงสว่าง',
+      dark:'มืด', darkness:'ความมืด', sound:'เสียง', wave:'คลื่น', waves:'คลื่น', voice:'เสียงพูด', song:'บทเพลง',
+      time:'เวลา', clock:'นาฬิกา', gravity:'แรงโน้มถ่วง', energy:'พลังงาน', glass:'แก้ว/กระจก', ice:'น้ำแข็ง',
+      fire:'ไฟ', wind:'ลม', rain:'ฝน', storm:'พายุ', lightning:'สายฟ้า', sky:'ท้องฟ้า', cloud:'เมฆ', clouds:'หมู่เมฆ',
+      desert:'ทะเลทราย', sand:'ทราย', forest:'ผืนป่า', tree:'ต้นไม้', trees:'ต้นไม้', brain:'สมอง', dream:'ความฝัน',
+      sleep:'นอนหลับ', memory:'ความทรงจำ', life:'ชีวิต', human:'มนุษย์', nature:'ธรรมชาติ', science:'วิทยาศาสตร์',
+      scientist:'นักวิทยาศาสตร์', scientists:'นักวิทยาศาสตร์', mystery:'ปริศนา/ความลึกลับ', secret:'ความลับ',
+      strange:'ประหลาด/แปลก', giant:'ขนาดยักษ์', tiny:'จิ๋วหลิว', ancient:'โบราณ', glowing:'เรืองแสง',
+      silent:'เงียบสนิท', gentle:'อ่อนโยน', softly:'อย่างแผ่วเบา', slowly:'อย่างช้าๆ', suddenly:'ทันใดนั้น',
+      forever:'ตลอดกาล', actually:'จริงๆ แล้ว', honestly:'พูดตรงๆ', definitely:'แน่นอน', probably:'น่าจะ/อาจจะ',
+      amazing:'น่าทึ่งมาก', awesome:'สุดยอดมาก', brilliant:'ยอดเยี่ยม/ฉลาดมาก', incredible:'เหลือเชื่อ',
+      breathtaking:'สวยจนแทบลืมหายใจ', fascinating:'น่าหลงใหล/น่าทึ่ง', peaceful:'สงบสุข', comfortable:'สบายใจ',
+      excited:'ตื่นเต้น', nervous:'ตื่นเต้นประหม่า', proud:'ภูมิใจ', grateful:'ซาบซึ้งใจ', supportive:'คอยช่วยเหลือ',
+      challenge:'ความท้าทาย', habit:'นิสัย', consistent:'สม่ำเสมอ', focus:'โฟกัส/สมาธิ', future:'อนาคต',
+      weekend:'สุดสัปดาห์', coffee:'กาแฟ', dinner:'มื้อเย็น', friend:'เพื่อน', friends:'เพื่อนๆ', family:'ครอบครัว',
+      team:'ทีม', project:'โปรเจกต์', meeting:'การประชุม', deadline:'กำหนดส่งงาน', budget:'งบประมาณ',
+      interview:'สัมภาษณ์งาน', strength:'จุดแข็ง', pressure:'ความกดดัน', experience:'ประสบการณ์',
+      travel:'ท่องเที่ยว', flight:'เที่ยวบิน', passport:'พาสปอร์ต', culture:'วัฒนธรรม', music:'ดนตรี',
+      movie:'ภาพยนตร์', series:'ซีรีส์', episode:'ตอน', twist:'จุดหักมุม', spoiler:'สปอยล์',
+      whale:'วาฬ', jellyfish:'แมงกะพรุน', bird:'นก', birds:'ฝูงนก', bear:'หมี', bacteria:'แบคทีเรีย',
+      atom:'อะตอม', atoms:'อะตอม', electron:'อิเล็กตรอน', quantum:'ควอนตัม', magnetic:'แม่เหล็ก',
+      telescope:'กล้องโทรทรรศน์', satellite:'ดาวเทียม', spacecraft:'ยานอวกาศ', glacier:'ธารน้ำแข็ง',
+      volcano:'ภูเขาไฟ', lake:'ทะเลสาบ', river:'แม่น้ำ', mountain:'ภูเขา', beach:'ชายหาด', island:'เกาะ'
+    };
+    let _offlineDictCache = null;
+    function getOfflineDict() {
+      if (_offlineDictCache) return _offlineDictCache;
+      const d = Object.assign({}, COMMON_EN_DICT);
+      try {
+        Object.values(DATA || {}).forEach(lessons => {
+          (lessons || []).forEach(ls => (ls.words || []).forEach(w => {
+            const k = String(w.en || '').toLowerCase().replace(/[^a-z0-9\s'-]/g, '').trim();
+            if (k && !d[k]) d[k] = w.th;
+          }));
+        });
+        (SCIENCE_STORIES || []).forEach(st => (st.vocab || []).forEach(v => {
+          const k = String(v.w || '').toLowerCase().trim();
+          if (k) d[k] = v.th;
+        }));
+        (THEATER_DATA || []).forEach(th => (th.phrases || []).forEach(p => {
+          const k = String(p.en || '').toLowerCase().replace(/[^a-z0-9\s'-]/g, '').trim();
+          if (k) d[k] = p.th;
+        }));
+      } catch (e) {}
+      _offlineDictCache = d;
+      return d;
+    }
+
+    function lookupWordTh(rawWord, sentenceTh) {
+      const clean = String(rawWord || '').toLowerCase().replace(/[^a-z0-9'-]/g, '');
+      const dict = getOfflineDict();
+      if (dict[clean]) return dict[clean];
+      // Try simple stem (remove trailing s/ed/ing)
+      if (clean.endsWith('s') && dict[clean.slice(0, -1)]) return dict[clean.slice(0, -1)];
+      if (clean.endsWith('ed') && dict[clean.slice(0, -2)]) return dict[clean.slice(0, -2)];
+      if (clean.endsWith('ing') && dict[clean.slice(0, -3)]) return dict[clean.slice(0, -3)];
+      return sentenceTh ? ('ดูบริบทในประโยค: "' + sentenceTh + '"') : 'แตะฟังเสียงและเซฟเข้าคลังส่วนตัวเพื่อทบทวนครับ';
+    }
+
+    function openWordLookupPopover(rawWord, sentenceTh) {
+      const clean = String(rawWord || '').replace(/[^a-zA-Z0-9'-]/g, '').trim();
+      if (!clean) return;
+      haptic('tap');
+      speak(clean, 'en', 0.85, false);
+      const thMeaning = lookupWordTh(clean, sentenceTh);
+      const saved = (store.savedWords || []).some(x => x.w.toLowerCase() === clean.toLowerCase());
+      const old = document.getElementById('wordPopBg');
+      if (old) old.remove();
+      const bg = document.createElement('div');
+      bg.id = 'wordPopBg';
+      bg.className = 'word-pop-bg';
+      bg.innerHTML = `<div class="word-pop-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+          <div>
+            <div style="font-size:11px;font-weight:800;color:var(--accent);">📖 แตะคำแปลทันที</div>
+            <div style="font-size:24px;font-weight:900;margin-top:2px;">${esc(clean)}</div>
+          </div>
+          <button class="sd-btn" id="wpClose" style="padding:5px 10px;">✕</button>
+        </div>
+        <div style="font-size:14.5px;line-height:1.55;color:#e2e8f0;margin:10px 0 14px;padding:10px 12px;border-radius:12px;background:var(--surface-2);">
+          ${esc(thMeaning)}
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="sd-btn" id="wpHear" style="flex:1;">🔊 ฟังชัดๆ</button>
+          <button class="sd-btn" id="wpSlow">🐢 ช้า</button>
+          <button class="sd-btn ${saved ? 'on' : ''}" id="wpSave" style="flex:1.2;">${saved ? '⭐ เซฟแล้ว' : '⭐ เซฟเข้าคลังส่วนตัว'}</button>
+        </div>
+      </div>`;
+      document.body.appendChild(bg);
+      bg.onclick = (e) => { if (e.target === bg) bg.remove(); };
+      document.getElementById('wpClose').onclick = () => bg.remove();
+      document.getElementById('wpHear').onclick = () => speak(clean, 'en', 0.90, false);
+      document.getElementById('wpSlow').onclick = () => speak(clean, 'en', 0.65, false);
+      document.getElementById('wpSave').onclick = () => {
+        if (!Array.isArray(store.savedWords)) store.savedWords = [];
+        const idx = store.savedWords.findIndex(x => x.w.toLowerCase() === clean.toLowerCase());
+        if (idx >= 0) {
+          store.savedWords.splice(idx, 1);
+          toast('นำ "' + clean + '" ออกจากคลังส่วนตัวแล้ว');
+        } else {
+          store.savedWords.unshift({ w: clean, th: thMeaning, at: todayStr() });
+          haptic('ok'); sfx('ok');
+          toast('⭐ เซฟ "' + clean + '" เข้าคลังคำส่วนตัวแล้วครับ');
+        }
+        save();
+        bg.remove();
+      };
+    }
+
+    // ELSA-style Word-by-Word Pronunciation Scorer
+    function evaluatePronunciation(targetText, spokenText, langCode) {
+      const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9\u0e00-\u0e7f\u4e00-\u9fff\u3040-\u30ff\s]/g, ' ').replace(/\s+/g, ' ').trim();
+      const tNorm = norm(targetText);
+      const sNorm = norm(spokenText);
+      if (langCode === 'zh' || langCode === 'ja') {
+        const tChars = tNorm.replace(/\s+/g, '').split('');
+        const sSet = sNorm.replace(/\s+/g, '');
+        let hits = 0;
+        const items = tChars.map(ch => {
+          const ok = sSet.includes(ch);
+          if (ok) hits++;
+          return { w: ch, ok };
+        });
+        const pct = tChars.length ? Math.round((hits / tChars.length) * 100) : 0;
+        return { pct, items, spoken: spokenText };
+      }
+      const tWords = tNorm.split(' ').filter(Boolean);
+      const sWords = sNorm.split(' ').filter(Boolean);
+      let hits = 0;
+      const items = tWords.map(w => {
+        const ok = sWords.includes(w) || (w.length > 3 && sWords.some(sw => sw.startsWith(w.slice(0, -1)) || w.startsWith(sw.slice(0, -1))));
+        if (ok) hits++;
+        return { w, ok };
+      });
+      const pct = tWords.length ? Math.round((hits / tWords.length) * 100) : 0;
+      return { pct, items, spoken: spokenText };
+    }
+
+    function runPronunciationCheck(targetText, langCode, onResult) {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        if (IS_ANDROID || IS_INAPP_WV) showWebViewHelperBanner('เปิดใน Chrome เพื่อใช้โหมดเช็กสำเนียงให้คะแนน % คำต่อคำได้เลยครับ');
+        else toast('⚠️ เบราว์เซอร์นี้ไม่รองรับการจับเสียงพูด แนะนำเปิดใน Chrome / Edge ครับ');
+        return;
+      }
+      haptic('tap');
+      try {
+        const rec = new SR();
+        rec.lang = langCode === 'zh' ? 'zh-CN' : (langCode === 'ja' ? 'ja-JP' : 'en-US');
+        rec.interimResults = false;
+        rec.maxAlternatives = 2;
+        toast('🎤 พูดตามประโยคได้เลยครับ กำลังฟัง...');
+        rec.onresult = (e) => {
+          const best = (e.results[0] && e.results[0][0] && e.results[0][0].transcript) || '';
+          const res = evaluatePronunciation(targetText, best, langCode);
+          if (res.pct >= 80) { haptic('win'); sfx('win'); }
+          else if (res.pct >= 50) { haptic('ok'); sfx('ok'); }
+          else { haptic('bad'); sfx('bad'); }
+          if (onResult) onResult(res);
+        };
+        rec.onerror = () => toast('⚠️ ไม่ได้ยินเสียงพูด ลองกดแล้วพูดใกล้ไมค์อีกทีครับ');
+        rec.start();
+      } catch (e) {
+        toast('⚠️ ไม่สามารถเปิดไมค์ได้ ลองอนุญาตไมโครโฟนใน Chrome ครับ');
+      }
+    }
+
+    function renderPronResultHtml(res) {
+      if (!res) return '';
+      const msg = res.pct >= 85 ? '🌟 ชัดระดับเจ้าของภาษา!' : (res.pct >= 60 ? '👏 ดีมากครับ เหลือเน้นคำสีส้มอีกนิด!' : '💪 ลองฟังช้าแล้วพูดซ้ำอีกรอบครับ');
+      const col = res.pct >= 80 ? '#4ade80' : (res.pct >= 55 ? '#fbbf24' : '#fb7185');
+      return `<div class="pron-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+          <span style="font-size:12.5px;font-weight:900;color:${col};">🎤 ความชัด ${res.pct}% — ${msg}</span>
+        </div>
+        <div>${res.items.map(it => `<span class="pron-word ${it.ok ? 'ok' : 'miss'}">${esc(it.w)}</span>`).join('')}</div>
+        <div style="font-size:11.5px;color:var(--muted);margin-top:6px;">ระบบได้ยินว่า: "${esc(res.spoken)}"</div>
+      </div>`;
+    }
+
+    // 5-Second Cross-Device Sync Code (PC <-> S25 Ultra <-> iPhone)
+    function openSyncCodeModal() {
+      let m = document.getElementById('syncCodeModal');
+      if (!m) {
+        m = document.createElement('div');
+        m.id = 'syncCodeModal';
+        m.className = 'modal-bg';
+        document.body.appendChild(m);
+      }
+      const rawJson = localStorage.getItem(STORE_KEY) || JSON.stringify(store);
+      let codeStr = '';
+      try {
+        codeStr = 'MEOW8:' + btoa(unescape(encodeURIComponent(rawJson)));
+      } catch (e) { codeStr = ''; }
+      m.innerHTML = `<div class="modal-card" style="max-width:480px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div style="font-size:16.5px;font-weight:900;">📲 ย้ายข้อมูลข้ามเครื่องใน 5 วินาที</div>
+          <button class="icon-pill" id="scClose">✕</button>
+        </div>
+        <div style="font-size:12.5px;color:var(--muted);line-height:1.5;margin-bottom:12px;">
+          โอนดาว XP, Streak, นิทานที่ฟังจบ, บทสนทนา และคำศัพท์ที่เซฟไว้ระหว่าง <b>คอม / S25 Ultra / iPhone</b> ได้ทันทีโดยไม่ต้องสมัครสมาชิกครับ
+        </div>
+        <button class="btn-primary" id="scCopyBtn" style="width:100%;margin-bottom:14px;">📋 คัดลอกรหัสเซฟของเครื่องนี้ (Sync Code)</button>
+        <div style="font-size:12px;font-weight:800;margin-bottom:6px;">📥 หรือวางรหัสเซฟจากอีกเครื่องเพื่อกู้คืน:</div>
+        <textarea id="scInput" rows="3" placeholder="วางรหัสที่ขึ้นต้นด้วย MEOW8:... ที่นี่" style="width:100%;border-radius:12px;padding:10px;background:var(--surface-2);color:var(--text);border:1.5px solid var(--border);font-size:12px;"></textarea>
+        <button class="btn-secondary" id="scRestoreBtn" style="width:100%;margin-top:8px;border-color:var(--good);color:var(--good);">✅ กู้คืนข้อมูลจากรหัสนี้</button>
+      </div>`;
+      m.classList.add('open');
+      m.onclick = (e) => { if (e.target === m) m.classList.remove('open'); };
+      document.getElementById('scClose').onclick = () => m.classList.remove('open');
+      document.getElementById('scCopyBtn').onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(codeStr);
+          haptic('ok'); sfx('ok');
+          toast('📋 คัดลอกรหัสเซฟแล้ว! ส่งเข้าแชตส่วนตัวแล้ววางในอีกเครื่องได้เลยครับ');
+        } catch (e) {
+          document.getElementById('scInput').value = codeStr;
+          document.getElementById('scInput').select();
+          toast('เลือกข้อความในช่องแล้วกดคัดลอกได้เลยครับ');
+        }
+      };
+      document.getElementById('scRestoreBtn').onclick = () => {
+        const val = (document.getElementById('scInput').value || '').trim();
+        if (!val.startsWith('MEOW8:')) return toast('⚠️ รหัสไม่ถูกต้อง ต้องขึ้นต้นด้วย MEOW8: ครับ');
+        try {
+          const decoded = decodeURIComponent(escape(atob(val.slice(6))));
+          const parsed = JSON.parse(decoded);
+          if (!parsed || typeof parsed !== 'object') throw new Error('bad');
+          localStorage.setItem(STORE_KEY, JSON.stringify(parsed));
+          store = loadStore();
+          haptic('win'); sfx('win');
+          toast('🎉 กู้คืนข้อมูลข้ามเครื่องเรียบร้อยแล้วครับ!');
+          m.classList.remove('open');
+          render();
+        } catch (e) {
+          toast('⚠️ รหัสไม่ครบหรือเสียหาย กรุณาคัดลอกมาใหม่ครับ');
+        }
+      };
+    }
+
+    function openSavedWordsModal() {
+      let m = document.getElementById('savedWordsModal');
+      if (!m) {
+        m = document.createElement('div');
+        m.id = 'savedWordsModal';
+        m.className = 'modal-bg';
+        document.body.appendChild(m);
+      }
+      const list = store.savedWords || [];
+      m.innerHTML = `<div class="modal-card" style="max-width:500px;max-height:84vh;overflow-y:auto;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div style="font-size:16.5px;font-weight:900;">⭐ คลังคำศัพท์ส่วนตัว (${list.length} คำ)</div>
+          <button class="icon-pill" id="swClose">✕</button>
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">คำที่คุณแตะเซฟจากนิทานวิทย์และสตูดิโอสนทนา แตะเพื่อฟังเสียงได้เลยครับ</div>
+        ${list.length ? list.map((it, i) => `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border);margin-bottom:7px;">
+          <div style="min-width:0;flex:1;">
+            <div style="font-size:15px;font-weight:900;">${esc(it.w)}</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px;">${esc(it.th)}</div>
+          </div>
+          <div style="display:flex;gap:5px;">
+            <button class="sd-btn" data-sw-say="${i}" style="padding:6px 10px;">🔊</button>
+            <button class="sd-btn" data-sw-del="${i}" style="padding:6px 9px;">🗑️</button>
+          </div>
+        </div>`).join('') : '<div style="text-align:center;padding:24px 0;color:var(--muted);font-size:13px;">ยังไม่มีคำที่เซฟไว้ ลองแตะที่คำภาษาอังกฤษในหน้านิทานหรือสตูดิโอสนทนาเพื่อแปลและเซฟได้เลยครับ</div>'}
+      </div>`;
+      m.classList.add('open');
+      m.onclick = (e) => { if (e.target === m) m.classList.remove('open'); };
+      document.getElementById('swClose').onclick = () => m.classList.remove('open');
+      m.querySelectorAll('[data-sw-say]').forEach(b => b.onclick = () => {
+        const it = list[Number(b.dataset.swSay)];
+        if (it) speak(it.w, 'en', 0.88, false);
+      });
+      m.querySelectorAll('[data-sw-del]').forEach(b => b.onclick = () => {
+        store.savedWords.splice(Number(b.dataset.swDel), 1);
+        save();
+        openSavedWordsModal();
+      });
+    }
 
     function scoreVoice(v, code) {
       const name = String(v.name || '');
@@ -3171,7 +3569,7 @@
       if (!store.track) {
         app.innerHTML = `<div class="welcome anim-in">
           <div class="brand-logo"><img src="./icon-192.png" alt="Meow Lang Academy" /></div>
-          <h1>Meow Lang Academy<span class="v-badge">V7.6 FLOW</span></h1>
+          <h1>Meow Lang Academy<span class="v-badge">V8.0 PRO MAX</span></h1>
           <div class="sub">รวม 4 สายการเรียน • 125 บท • 1,875 คำหลัก • 24 ฉากคุยโต้ตอบยาว (B1–B2) แยกหน้าเรียน ดาว และ SRS ขาดกัน 100% ครับ</div>
           <div class="profile-grid">
             <button class="profile-card ev" id="pickEv">
@@ -3373,7 +3771,14 @@
 
       const trConvs = CONV_DATA[curTrack()] || [];
       const convDoneCnt = trConvs.filter(c => (p.convDone || []).includes(c.id)).length;
-      const convBanner = `<button class="conv-banner" id="goConvBanner">
+      const convBanner = `${getWeakWords(code).length > 0 ? `<button class="smart-rev-card" id="goSmartRevToday">
+          <div>
+            <div style="font-size:14px;font-weight:900;">🧠 ทบทวนคำที่ใกล้ลืมวันนี้ (${Math.min(12, getWeakWords(code).length)} คำ)</div>
+            <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">รวมคำที่เคยพลาด/ไม่ได้ทบทวนนาน กดจบใน 2 นาที ช่วยจำแม่นขึ้นหลายเท่า</div>
+          </div>
+          <span style="font-size:12.5px;font-weight:900;color:#fbbf24;white-space:nowrap;">ทบทวนเลย →</span>
+        </button>` : ''}
+        <button class="conv-banner" id="goConvBanner">
         <div style="display:flex;align-items:center;gap:12px;min-width:0;">
           <div class="conv-ico" style="background:rgba(168,85,247,0.18);border-color:rgba(168,85,247,0.4);">💬</div>
           <div style="min-width:0;">
@@ -3475,6 +3880,8 @@
       if (qdc) qdc.onclick = () => openCounterModal();
       const qdg = document.getElementById('qdComms');
       if (qdg) qdg.onclick = () => openCommsModal();
+      const gsr = document.getElementById('goSmartRevToday');
+      if (gsr) gsr.onclick = () => { haptic('tap'); ui.tab = 'review'; ui.reviewMode = 'quick3'; render(); };
       const gcb = document.getElementById('goConvBanner');
       if (gcb) gcb.onclick = () => { ui.tab = 'conv'; ui.conv.activeId = null; render(); };
       area.querySelectorAll('[data-boss]').forEach(b => b.onclick = () => {
@@ -3497,6 +3904,7 @@
         <div class="focus-top">
           <button class="icon-pill" id="fExit">✕</button>
           <div class="prog-track"><div class="prog-bar" style="width:${pct}%;"></div></div>
+          <button class="icon-pill ${store.autoSpeak ? 'on' : ''}" id="fAutoSpk" style="font-size:11px;padding:4px 9px;" title="อ่านออกเสียงอัตโนมัติเมื่อกดคำถัดไป">${store.autoSpeak ? '🔊 ออโต้' : '🔇 กดเอง'}</button>
           <span style="font-size:12px;font-weight:800;color:var(--muted);">${ui.wordIdx + 1}/${total}</span>
         </div>
         <div class="focus-body">
@@ -3511,10 +3919,12 @@
               <button class="speed-chip" id="fSpeedChip" title="กดเพื่อสลับความเร็วเสียง">${(store.speed || 1.0).toFixed(2).replace('.00','.0')}x</button>
               <button class="btn-secondary" id="fShadow" style="${ui.shadowing ? 'border-color:var(--good);color:var(--good);' : ''}">${ui.shadowing ? '⏹ หยุดฟังวน' : '🔁 ฟังวนพูดตาม'}</button>
               ${canDraw ? `<button class="btn-secondary" id="fDraw">✍️ คัดอักษร</button>` : ''}
+              <button class="btn-secondary" id="fPron" style="border-color:var(--accent);color:var(--accent);">🎤 เช็กสำเนียง %</button>
               <button class="btn-secondary ${ui.rec.recording ? 'rec-live' : ''}" id="fRec">${ui.rec.recording ? '⏹ หยุดอัด' : '🎙️ อัดเสียงเทียบ'}</button>
               ${(ui.rec.url && ui.rec.wordId === w.id) ? `<button class="btn-secondary" id="fPlayRec" style="border-color:var(--good);color:var(--good);">▶️ ฟังเสียงเรา</button>` : ''}
               <button class="btn-secondary" id="fShow">📱 โชว์จอเต็ม</button>
             </div>
+            ${(ui.pronRes && ui.pronRes.wordId === w.id) ? renderPronResultHtml(ui.pronRes) : ''}
             ${ui.shadowing ? `<div class="shadow-bar">🗣️ กำลังเล่นโหมด Shadowing — ฟังแล้วพูดตามได้เลยครับ (เว้นจังหวะ 2.2 วิ)</div>` : ''}
           </div>
           <div style="display:flex;gap:10px;">
@@ -3539,11 +3949,37 @@
       if (fr) fr.onclick = () => toggleVoiceRec(w.id);
       const fpr = document.getElementById('fPlayRec');
       if (fpr) fpr.onclick = () => playVoiceRec();
-      const pr = document.getElementById('fPrev'); if (pr) pr.onclick = () => { stopShadowing(); clearVoiceRec(); ui.wordIdx--; render(); };
+      const faBtn = document.getElementById('fAutoSpk');
+      if (faBtn) faBtn.onclick = () => {
+        store.autoSpeak = !store.autoSpeak;
+        save();
+        toast(store.autoSpeak ? '🔊 เปิดอ่านอัตโนมัติเมื่อกดคำถัดไปแล้วครับ' : '🔇 ปิดอ่านอัตโนมัติแล้ว');
+        render();
+      };
+      const fpBtn = document.getElementById('fPron');
+      if (fpBtn) fpBtn.onclick = () => {
+        runPronunciationCheck(main, lang, (res) => {
+          ui.pronRes = Object.assign({ wordId: w.id }, res);
+          render();
+        });
+      };
+      const pr = document.getElementById('fPrev');
+      if (pr) pr.onclick = () => {
+        haptic('tap'); stopShadowing(); clearVoiceRec(); ui.pronRes = null;
+        ui.wordIdx--; render();
+        if (store.autoSpeak) setTimeout(() => speak(getText(lesson.words[ui.wordIdx], lang), lang, null, true), 60);
+      };
       document.getElementById('fNext').onclick = () => {
-        stopShadowing(); clearVoiceRec();
-        if (ui.wordIdx + 1 < total) { ui.wordIdx++; render(); }
-        else { ui.roleplayShown = {}; ui.screen = 'chat_step'; render(); }
+        haptic('tap'); sfx('step'); stopShadowing(); clearVoiceRec(); ui.pronRes = null;
+        if (ui.wordIdx + 1 < total) {
+          ui.wordIdx++; render();
+          if (store.autoSpeak) setTimeout(() => speak(getText(lesson.words[ui.wordIdx], lang), lang, null, true), 60);
+        } else {
+          ui.screen = 'chat_step'; render();
+          if (store.autoSpeak && lesson.dialogue && lesson.dialogue[0]) {
+            setTimeout(() => speakLessonChatLine(lesson.dialogue[0], 0, lang), 140);
+          }
+        }
       };
     }
 
@@ -5745,6 +6181,7 @@
           <div id="stLineProg" style="font-size:12.5px;font-weight:900;color:#c4b5fd;">ประโยค ${storyState.lineIdx + 1} / ${st.lines.length}</div>
           <div style="display:flex;gap:6px;">
             <button class="sd-btn ${isFavS ? 'on' : ''}" id="stFavBtn">${isFavS ? '⭐' : '☆'}</button>
+            <button class="sd-btn" id="stSavedBtn" title="คลังคำส่วนตัว">📖 ${(store.savedWords || []).length}</button>
             <button class="sd-btn" id="stVoiceBtn2">🎙️</button>
           </div>
         </div>
@@ -5768,7 +6205,10 @@
           </div>
         </div>
 
-        <div style="font-size:12px;color:var(--muted);margin:0 4px 10px;">💡 แตะที่ประโยคไหนก็ได้เพื่อกระโดดไปฟังตรงจุดนั้นแบบคาราโอเกะครับ</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 4px 10px;flex-wrap:wrap;">
+          <span style="font-size:12px;color:var(--muted);">💡 แตะประโยคเพื่อกระโดดฟัง • หรือเปิดโหมด <b>แตะคำเพื่อแปล</b></span>
+          <button class="sd-btn ${storyState.tapDict ? 'on' : ''}" id="stTapDictBtn" style="padding:4px 10px;font-size:11.5px;">${storyState.tapDict ? '📖 แตะคำแปลทันที: เปิด' : '📖 แตะคำแปลทันที'}</button>
+        </div>
 
         <div class="karaoke-list">
           ${st.lines.map((ln, idx) => {
@@ -5870,8 +6310,28 @@
         const next = opts[(opts.indexOf(storyState.sleepMin) + 1) % opts.length];
         setStorySleep(next);
       };
-      app.querySelectorAll('.k-line').forEach(el => el.onclick = () => {
-        playStoryFrom(Number(el.dataset.li));
+      const stSavedEl = document.getElementById('stSavedBtn');
+      if (stSavedEl) stSavedEl.onclick = () => openSavedWordsModal();
+      const stTapEl = document.getElementById('stTapDictBtn');
+      if (stTapEl) stTapEl.onclick = () => {
+        storyState.tapDict = !storyState.tapDict;
+        toast(storyState.tapDict ? '📖 แตะคำภาษาอังกฤษคำไหนก็ได้เพื่อแปลและเซฟเลยครับ' : '🎧 กลับเป็นโหมดแตะประโยคเพื่อกระโดดฟังแล้ว');
+        renderScienceStoriesApp(app);
+      };
+      if (storyState.tapDict) {
+        app.querySelectorAll('.k-word').forEach(wEl => wEl.classList.add('tap-able'));
+      }
+      app.querySelectorAll('.k-line').forEach(el => el.onclick = (ev) => {
+        const li = Number(el.dataset.li);
+        if (storyState.tapDict && ev.target && ev.target.classList && ev.target.classList.contains('k-word')) {
+          ev.stopPropagation();
+          stopStoryPlaybackOnly();
+          updateStoryPlayerControls();
+          openWordLookupPopover(ev.target.textContent, st.lines[li] && st.lines[li].th);
+          return;
+        }
+        haptic('tap');
+        playStoryFrom(li);
       });
       app.querySelectorAll('[data-svoc]').forEach(b => b.onclick = () => {
         const vc = st.vocab[Number(b.dataset.svoc)];
@@ -6259,6 +6719,11 @@
             }).join('')}
           </div>
 
+          <div class="rp-bar">
+            <button class="rp-chip ${!theaterState.roleId ? 'on' : ''}" data-rp-pick="">👀 ฟังอย่างเดียว (AI ครบ)</button>
+            ${conv.cast.map(sp => `<button class="rp-chip ${theaterState.roleId === sp.id ? 'on' : ''}" data-rp-pick="${sp.id}">🎭 สวมบทเป็น ${sp.avatar} ${esc(sp.name)}</button>`).join('')}
+          </div>
+
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">
             ${speeds.map(sp => `<button class="sd-btn ${Number(store.theaterSpeed) === sp.v ? 'on' : ''}" data-th-spd="${sp.v}" style="padding:5px 10px;font-size:11.5px;">${sp.lb}</button>`).join('')}
             <button class="sd-btn ${store.theaterShowTh ? 'on' : ''}" id="thToggleTh" style="padding:5px 10px;font-size:11.5px;">${store.theaterShowTh ? '🇹🇭 แปลไทย: เปิด' : '🇹🇭 ซ่อนแปลไทย'}</button>
@@ -6287,8 +6752,20 @@
                   <button class="th-mini-btn" data-th-slow="${idx}" title="ฟังช้า 0.72x">🐢</button>
                 </div>
               </div>
-              <div class="th-bubble-en">${htmlStr}</div>
-              ${store.theaterShowTh ? `<div class="th-bubble-th">${esc(ln.th)}</div>` : ''}
+              ${(theaterState.roleId && ln.sp === theaterState.roleId && idx === shownCount - 1 && !theaterState.rpRevealed)
+                ? `<div class="rp-turn-card">
+                    <div style="font-size:12px;font-weight:900;color:#6ee7b7;margin-bottom:5px;">🎤 ตาคุณพูด (บท ${esc(sp.name)}) — ลองพูดเป็นภาษาอังกฤษดูครับ</div>
+                    <div style="font-size:14.5px;font-weight:700;color:var(--text);margin-bottom:10px;">🇹🇭 "${esc(ln.th)}"</div>
+                    <div style="display:flex;gap:7px;flex-wrap:wrap;">
+                      <button class="sd-btn primary" data-th-pron="${idx}" style="flex:1;min-height:38px;padding:7px 12px;font-size:12.5px;background:linear-gradient(135deg,#10b981,#0ea5e9);">🎤 กดพูดเช็กสำเนียง %</button>
+                      <button class="sd-btn" data-th-hint="${idx}" style="padding:7px 11px;font-size:12px;">💡 เฉลยประโยค</button>
+                      <button class="sd-btn" data-th-play="${idx}" style="padding:7px 11px;font-size:12px;">🔊 ฟังตัวอย่าง</button>
+                    </div>
+                    ${(theaterState.pronRes && theaterState.pronRes.idx === idx) ? renderPronResultHtml(theaterState.pronRes) : ''}
+                  </div>`
+                : `<div class="th-bubble-en">${htmlStr}</div>
+                   ${store.theaterShowTh ? `<div class="th-bubble-th">${esc(ln.th)}</div>` : ''}
+                   ${(theaterState.pronRes && theaterState.pronRes.idx === idx) ? renderPronResultHtml(theaterState.pronRes) : ''}`}
             </div>`;
           }).join('')}
         </div>
@@ -6376,13 +6853,58 @@
         renderTheaterApp(app);
         setTimeout(() => speakTheaterLine(nextConv, 0), 180);
       };
+      app.querySelectorAll('[data-rp-pick]').forEach(b => b.onclick = () => {
+        haptic('tap');
+        theaterState.roleId = b.dataset.rpPick || '';
+        theaterState.rpRevealed = false;
+        theaterState.pronRes = null;
+        if (theaterState.roleId) {
+          store.theaterAutoPlay = false;
+          save();
+          const sp = conv.cast.find(x => x.id === theaterState.roleId);
+          toast('🎭 สวมบทเป็น ' + (sp ? sp.name : '') + ' แล้ว! ถึงคิวคุณระบบจะหยุดรอให้พูดครับ');
+        } else {
+          toast('👀 เปลี่ยนเป็นโหมดฟัง AI ครบทุกคนแล้วครับ');
+        }
+        renderTheaterApp(app, true);
+      });
+      app.querySelectorAll('[data-th-hint]').forEach(b => b.onclick = () => {
+        haptic('tap');
+        theaterState.rpRevealed = true;
+        renderTheaterApp(app, true);
+      });
+      app.querySelectorAll('[data-th-pron]').forEach(b => b.onclick = () => {
+        const idx = Number(b.dataset.thPron);
+        runPronunciationCheck(conv.lines[idx].en, 'en', (res) => {
+          theaterState.pronRes = Object.assign({ idx }, res);
+          theaterState.rpRevealed = true;
+          renderTheaterApp(app, true);
+        });
+      });
+      // Tap any word inside revealed theater bubbles to translate & save!
+      app.querySelectorAll('.th-bubble .k-word').forEach(wEl => {
+        wEl.classList.add('tap-able');
+        wEl.onclick = (ev) => {
+          ev.stopPropagation();
+          const bEl = wEl.closest('.th-bubble');
+          const li = bEl ? Number(bEl.dataset.ti) : 0;
+          openWordLookupPopover(wEl.textContent, conv.lines[li] && conv.lines[li].th);
+        };
+      });
       document.getElementById('thStepBtn').onclick = () => {
+        haptic('tap'); sfx('step');
         if (hasNext) {
           const nextIdx = shownCount;
           theaterState.revealedCount = shownCount + 1;
           theaterState.activeIdx = nextIdx;
+          theaterState.rpRevealed = false;
+          theaterState.pronRes = null;
           renderTheaterApp(app, true);
-          setTimeout(() => speakTheaterLine(conv, nextIdx), 60);
+          const nextLn = conv.lines[nextIdx];
+          // If it's the user's Roleplay turn, pause and let user speak! Otherwise AI speaks immediately!
+          if (!theaterState.roleId || nextLn.sp !== theaterState.roleId) {
+            setTimeout(() => speakTheaterLine(conv, nextIdx), 60);
+          }
         } else {
           goNextTopic();
         }
@@ -6629,16 +7151,20 @@
       const phases = [...new Set(ls.map(l => l.phase))];
 
       const days = [];
-      for (let i = 29; i >= 0; i--) {
+      for (let i = 83; i >= 0; i--) {
         const d = addDays(t, -i);
         const c = p.history[d] || 0;
-        const cls = 'cal-dot' + (c >= 3 ? ' l3' : c === 2 ? ' l2' : c === 1 ? ' l1' : '') + (i === 0 ? ' today' : '');
+        const cls = 'hm-cell' + (c >= 3 ? ' l3' : c === 2 ? ' l2' : c === 1 ? ' l1' : '') + (i === 0 ? ' today' : '');
         days.push(`<div class="${cls}" title="${d}: ${c} บท"></div>`);
       }
 
       area.innerHTML = `
-        <div style="display:flex;justify-content:flex-end;margin-bottom:8px;">
-          <button class="btn-secondary" id="btnSaveStatsPng" style="padding:7px 14px;font-size:12.5px;border-color:var(--accent);color:var(--accent);">📸 เซฟการ์ดสถิติ (PNG)</button>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn-secondary" id="btnOpenSync" style="padding:7px 12px;font-size:12px;border-color:var(--good);color:var(--good);">📲 ย้ายข้อมูลข้ามเครื่อง</button>
+            <button class="btn-secondary" id="btnOpenSavedW" style="padding:7px 12px;font-size:12px;">⭐ คลังคำส่วนตัว (${(store.savedWords || []).length})</button>
+          </div>
+          <button class="btn-secondary" id="btnSaveStatsPng" style="padding:7px 13px;font-size:12px;border-color:var(--accent);color:var(--accent);">📸 เซฟการ์ด PNG</button>
         </div>
         <div class="stat-grid">
           <div class="stat-card"><div class="stat-val">${passedCount}/${ls.length}</div><div class="stat-lbl">บทที่สอบผ่าน (${langMeta(code).name})</div></div>
@@ -6666,7 +7192,7 @@
         </div>
         <div class="v-card">
           <div style="font-size:13px;font-weight:900;">📅 ความสม่ำเสมอ 30 วันล่าสุด</div>
-          <div class="cal-grid">${days.join('')}</div>
+          <div class="hm-grid-84">${days.join('')}</div>
         </div>
         <div class="v-card">
           <div style="font-size:13px;font-weight:900;margin-bottom:6px;">📈 ความคืบหน้าแยกตามขั้น</div>
@@ -6710,6 +7236,10 @@
             <button class="icon-pill" style="padding:3px 7px;" data-ws="${encodeURIComponent(getText(w, code))}">🔊</button>
           </div>`).join('') : `<div style="font-size:12px;color:var(--muted);padding-top:4px;">ยังไม่มีคำที่ตอบพลาดครับ เรียนและสอบต่อได้เลย!</div>`}
         </div>`;
+      const syncBtn = document.getElementById('btnOpenSync');
+      if (syncBtn) syncBtn.onclick = () => openSyncCodeModal();
+      const swBtn = document.getElementById('btnOpenSavedW');
+      if (swBtn) swBtn.onclick = () => openSavedWordsModal();
       const sp = document.getElementById('btnSaveStatsPng');
       if (sp) sp.onclick = () => exportStatsCardPng(code);
       const fw = document.getElementById('fixWeakBtn');
@@ -7132,7 +7662,7 @@
       const rows = words.map((w, i) => `<tr><td>${i + 1}</td><td><b>${esc(getText(w, lang))}</b><br><small style="color:#475569;">${esc(getRead(w, lang))}</small></td><td>${esc(w.th)}</td><td style="color:#64748b;font-size:11px;">${esc(w.scene || '')}</td></tr>`).join('');
       const win = window.open('', '_blank');
       if (!win) return toast('กรุณาอนุญาตหน้าต่างป๊อปอัปเพื่อพิมพ์ PDF ครับ');
-      win.document.write(`<!doctype html><html lang="th"><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font-family:-apple-system,BlinkMacSystemFont,'Noto Sans Thai',sans-serif;padding:24px;color:#0f172a}h1{font-size:18px;margin:0 0 6px}p{font-size:12px;color:#475569;margin:0 0 14px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #cbd5e1;padding:7px 9px;text-align:left;vertical-align:top}th{background:#f1f5f9}@media print{.no-p{display:none}}</style></head><body><div class="no-p" style="margin-bottom:12px;"><button onclick="window.print()" style="padding:8px 16px;background:#0ea5e9;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;">🖨️ พิมพ์ / บันทึกเป็น PDF</button></div><h1>${esc(title)}</h1><p>จำนวน ${words.length} คำ • สร้างจาก Meow Lang Academy V7.6 STORYTELLER FLOW</p><table><thead><tr><th>#</th><th>คำศัพท์ (${esc(langMeta(lang).name)})</th><th>ความหมายภาษาไทย</th><th>สถานการณ์</th></tr></thead><tbody>${rows}</tbody></table></body></html>`);
+      win.document.write(`<!doctype html><html lang="th"><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font-family:-apple-system,BlinkMacSystemFont,'Noto Sans Thai',sans-serif;padding:24px;color:#0f172a}h1{font-size:18px;margin:0 0 6px}p{font-size:12px;color:#475569;margin:0 0 14px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #cbd5e1;padding:7px 9px;text-align:left;vertical-align:top}th{background:#f1f5f9}@media print{.no-p{display:none}}</style></head><body><div class="no-p" style="margin-bottom:12px;"><button onclick="window.print()" style="padding:8px 16px;background:#0ea5e9;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;">🖨️ พิมพ์ / บันทึกเป็น PDF</button></div><h1>${esc(title)}</h1><p>จำนวน ${words.length} คำ • สร้างจาก Meow Lang Academy V8.0 PRO MAX</p><table><thead><tr><th>#</th><th>คำศัพท์ (${esc(langMeta(lang).name)})</th><th>ความหมายภาษาไทย</th><th>สถานการณ์</th></tr></thead><tbody>${rows}</tbody></table></body></html>`);
       win.document.close();
       setTimeout(() => { try { win.print(); } catch (e) {} }, 250);
     }

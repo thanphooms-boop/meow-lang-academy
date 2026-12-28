@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meow-lang-v13-7-nap-quota-countdown';
+const CACHE_NAME = 'meow-lang-v13-8-stop-mic-and-type-fix';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {

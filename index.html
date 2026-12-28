@@ -10120,7 +10120,7 @@ Reply ONLY with valid JSON:
           if (nextRage < 50) {
             store.rageState.offTopicStreak = 0;
           }
-          if (typeof saveStore === 'function') saveStore();
+          if (typeof save === 'function') save();
         }
         if (Number(store.rageState.rage || 0) >= 100) store.rageState.locked = true;
         if (Number(store.rageState.rage || 0) < 80) store.rageState.locked = false;
@@ -10143,7 +10143,7 @@ Reply ONLY with valid JSON:
           locked: nowLocked
         };
         aiCallState.rageLocked = nowLocked;
-        if (typeof saveStore === 'function') saveStore();
+        if (typeof save === 'function') save();
       } catch (e) {}
     }
 
@@ -10182,7 +10182,7 @@ Reply ONLY with valid JSON:
         if (!store.studyLog || typeof store.studyLog !== 'object') store.studyLog = {};
         store.studyLog[today] = (Number(store.studyLog[today]) || 0) + 1;
         store.lastStudyDate = today;
-        if (typeof saveStore === 'function') saveStore();
+        if (typeof save === 'function') save();
       } catch (e) {}
     }
 
@@ -10212,7 +10212,7 @@ Reply ONLY with valid JSON:
         if (!store || !store.quotaNap || !store.quotaNap.untilMs) return null;
         if (Date.now() >= Number(store.quotaNap.untilMs)) {
           store.quotaNap = null;
-          if (typeof saveStore === 'function') saveStore();
+          if (typeof save === 'function') save();
           return null;
         }
         return store.quotaNap;
@@ -10227,7 +10227,7 @@ Reply ONLY with valid JSON:
           quotaType: String(quotaType || 'daily'),
           resumeTimeTh: String(resumeTimeTh || formatNapClockTh(untilMs))
         };
-        if (typeof saveStore === 'function') saveStore();
+        if (typeof save === 'function') save();
       } catch (e) {}
     }
 
@@ -10235,7 +10235,7 @@ Reply ONLY with valid JSON:
       try {
         if (typeof store === 'object' && store && store.quotaNap) {
           store.quotaNap = null;
-          if (typeof saveStore === 'function') saveStore();
+          if (typeof save === 'function') save();
         }
       } catch (e) {}
     }
@@ -10472,8 +10472,11 @@ Reply ONLY with valid JSON:
     let _vadSrcNode = null;
     let _vadTimer = null;
     let _manualForceSend = false;
+    let _micSessionGen = 0;
+    let _liveToggleBusy = false;
 
-    function cleanupRealMicStream() {
+    function cleanupRealMicStream(cancelSession = true) {
+      if (cancelSession) _micSessionGen++;
       if (_activeRecTimer) { clearInterval(_activeRecTimer); _activeRecTimer = null; }
       if (_vadTimer) { clearInterval(_vadTimer); _vadTimer = null; }
       if (_vadSrcNode) {
@@ -10486,11 +10489,21 @@ Reply ONLY with valid JSON:
       _vadAudioCtx = null;
       clearMicWatchdog();
       stopMicLevelMeter();
+      if (_activeMediaRecorder) {
+        try {
+          _activeMediaRecorder.ondataavailable = null;
+          _activeMediaRecorder.onstop = null;
+          _activeMediaRecorder.onerror = null;
+          if (_activeMediaRecorder.state !== 'inactive') {
+            _activeMediaRecorder.stop();
+          }
+        } catch (e) {}
+        _activeMediaRecorder = null;
+      }
       if (_activeMediaStream) {
         try { _activeMediaStream.getTracks().forEach(t => t.stop()); } catch (e) {}
         _activeMediaStream = null;
       }
-      _activeMediaRecorder = null;
       _activeRecChunks = [];
     }
 
@@ -10712,18 +10725,23 @@ Reply ONLY with valid JSON:
     }
 
     async function toggleLiveRealTimeCall() {
-      if (aiCallState.liveCallMode) {
+      if (aiCallState.liveCallMode || aiCallState.status === 'listening') {
+        _liveToggleBusy = false;
         aiCallState.liveCallMode = false;
+        _micSessionGen++;
         stopBargeInWatcher();
-        cleanupRealMicStream();
+        cleanupRealMicStream(true);
         stopAiCallAudio();
         aiCallState.status = 'idle';
         aiCallState.interimText = '';
         haptic('tap');
-        toast('⏹ หยุดโหมด Start Talking แล้วครับ');
+        toast('⏹ ปิดไมค์และหยุดโหมด Start Talking แล้วครับ');
         renderAiCallScreen(document.getElementById('app'), true);
         return;
       }
+      if (_liveToggleBusy) return;
+      _liveToggleBusy = true;
+      const myGen = ++_micSessionGen;
       // Unlock audio output synchronously inside this user tap so iPhone/Android autoplay works immediately!
       unlockMobileAudioOnce(true);
       haptic('tap');
@@ -10731,6 +10749,7 @@ Reply ONLY with valid JSON:
         if (typeof showWebViewHelperBanner === 'function') {
           showWebViewHelperBanner('เบราว์เซอร์นี้ไม่รองรับไมค์ในโหมดคุยสด กรุณากดเปิดใน Chrome หรือ Safari ครับ');
         }
+        _liveToggleBusy = false;
         toast('⚠️ กรุณาเปิดลิงก์ใน Chrome (Android) หรือ Safari (iPhone) เพื่อใช้ไมค์คุยสดครับ');
         return;
       }
@@ -10748,8 +10767,11 @@ Reply ONLY with valid JSON:
             showWebViewHelperBanner('หากเปิดจาก LINE/Facebook อาจโดนบล็อกไมค์ แตะเปิดใน Chrome หรือ Safari แทนครับ');
           }
         }
+        _liveToggleBusy = false;
         return;
       }
+      _liveToggleBusy = false;
+      if (myGen !== _micSessionGen) return;
       toast('🎙️ Start Talking เปิดแล้ว! ฟังบอททักทายแล้วคุยโต้ตอบได้เลยครับ');
       startLiveCallWithAiGreeting();
     }
@@ -10762,12 +10784,18 @@ Reply ONLY with valid JSON:
       }
 
       stopAiCallAudio();
-      cleanupRealMicStream();
+      cleanupRealMicStream(true);
+      const myRecGen = _micSessionGen;
 
       try {
         const stream = await navigator.mediaDevices.getUserMedia({
           audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
         });
+        // If user tapped Stop Talking (or left screen) while getUserMedia was opening -> close immediately!
+        if (myRecGen !== _micSessionGen || ui.screen !== 'ai_call') {
+          try { stream.getTracks().forEach(t => t.stop()); } catch (e) {}
+          return;
+        }
         _activeMediaStream = stream;
         _activeRecChunks = [];
 
@@ -10792,12 +10820,15 @@ Reply ONLY with valid JSON:
         };
 
         recorder.onstop = async () => {
+          if (myRecGen !== _micSessionGen) {
+            return;
+          }
           const chunks = _activeRecChunks.slice();
           const finalMime = (recorder.mimeType || chosenMime || 'audio/webm').split(';')[0].trim() || 'audio/webm';
           const wasLiveCall = !!aiCallState.liveCallMode;
           const forceSend = _manualForceSend;
           _manualForceSend = false;
-          cleanupRealMicStream();
+          cleanupRealMicStream(false);
 
           if (!wasLiveCall && autoVad && !speechHeardInTurn && !forceSend) {
             aiCallState.status = 'idle';
@@ -10892,7 +10923,7 @@ Reply ONLY with valid JSON:
               const startTs = Date.now();
 
               _vadTimer = setInterval(() => {
-                if (!_activeMediaRecorder || _activeMediaRecorder.state !== 'recording') return;
+                if (myRecGen !== _micSessionGen || !_activeMediaRecorder || _activeMediaRecorder.state !== 'recording') return;
                 analyser.getByteTimeDomainData(dataArr);
                 let sumSq = 0;
                 for (let i = 0; i < dataArr.length; i++) {
@@ -11356,7 +11387,7 @@ Reply ONLY with valid JSON:
       const _tvBtn = bg.querySelector('#cmToggleVocab');
       if (_tvBtn) _tvBtn.onclick = () => {
         store.useVocabInChat = (store.useVocabInChat === false);
-        if (typeof saveStore === 'function') saveStore();
+        if (typeof save === 'function') save();
         toast(store.useVocabInChat ? '📚 เปิดแทรกศัพท์จากในเว็บแล้วครับ' : '💬 ปิดแทรกศัพท์แล้ว (คุยเล่นอิสระล้วนๆ)');
         bg.remove();
         openCallHamburgerMenu();
@@ -11501,10 +11532,10 @@ Reply ONLY with valid JSON:
             ${aiCallState.liveCallMode ? '' : `<button type="button" class="aicall-mic-btn pingo-mic-btn ${aiCallState.status === 'listening' ? 'live' : ''}" id="aiCallMicBtn" title="แตะเพื่อพูดทีละประโยค">${aiCallState.status === 'listening' ? '⏹' : '🎤'}</button>`}
           </div>
           <div class="live-typing-preview" id="liveTypingPreview"></div>
-          <div class="pingo-type-row">
+          <form class="pingo-type-row" id="aiCallTypeForm" action="javascript:void(0)">
             <input id="aiCallInput" type="text" placeholder="พิมพ์ภาษาอังกฤษหรือไทยคุยได้เลย..." autocomplete="off" enterkeyhint="send" />
-            <button type="button" class="pingo-send-btn" id="aiCallSendBtn" aria-label="ส่งข้อความ" title="ส่งข้อความ">➤</button>
-          </div>
+            <button type="submit" class="pingo-send-btn" id="aiCallSendBtn" aria-label="ส่งข้อความ" title="ส่งข้อความ">➤</button>
+          </form>
         </div>
       </div>`;
 
@@ -11630,7 +11661,8 @@ Reply ONLY with valid JSON:
           if (orbEl) orbEl.setAttribute('data-expr', isGib ? 'eyeroll' : 'smirk');
         };
       }
-      const sendNow = () => {
+      const sendNow = (ev) => {
+        if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
         unlockMobileAudioOnce(true);
         const inp = document.getElementById('aiCallInput');
         if (!inp || !inp.value.trim()) return;
@@ -11638,10 +11670,18 @@ Reply ONLY with valid JSON:
         inp.value = '';
         if (livePrev) { livePrev.classList.remove('show', 'gibberish-warn'); livePrev.innerHTML = ''; }
         try { inp.blur(); } catch (e) {}
+        // If mic was open while typing, cancel mic cleanly before sending typed text
+        if (aiCallState.status === 'listening' || _activeMediaRecorder) {
+          cleanupRealMicStream(true);
+          aiCallState.status = 'idle';
+        }
         handleAiCallSend(txt);
       };
-      const _sendBtnEl = document.getElementById('aiCallSendBtn'); if (_sendBtnEl) _sendBtnEl.onclick = sendNow;
-      if (inpEl) inpEl.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); sendNow(); } };
+      const _typeFormEl = document.getElementById('aiCallTypeForm');
+      if (_typeFormEl) _typeFormEl.onsubmit = sendNow;
+      const _sendBtnEl = document.getElementById('aiCallSendBtn');
+      if (_sendBtnEl) _sendBtnEl.onclick = sendNow;
+      if (inpEl) inpEl.onkeydown = (e) => { if (e.key === 'Enter' || e.keyCode === 13) { e.preventDefault(); sendNow(); } };
 
       // Tap any word in English subtitle for instant smart dictionary!
       app.querySelectorAll('#pingoSubCard .k-word').forEach(wEl => {

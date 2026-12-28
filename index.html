@@ -9392,6 +9392,22 @@ Reply ONLY with valid JSON:
 
       // 3) Instant Offline Thai Sassy Tutor Fallback (explicitly reports voice API error instead of Siri)
       const fb = builtInSassyTutor(userText);
+      if (isClientGibberish(userText)) {
+        const st = Number(aiCallState.gibberishStreak || 0);
+        const gibLines = [
+          'เฮ้ย! พิมพ์ภาษาคนหน่อยสิ อันนี้แมวเดินเหยียบคีย์บอร์ดหรือเปล่าเนี่ย อ่านไม่ออกเลย ลองพิมพ์ใหม่ดีๆ สิ!',
+          'เดี๋ยวนะ นี่รอบสองแล้วนะ! พิมพ์ภาษาคนหน่อยได้ไหม ภาษาต่างดาวแบบนี้ฝรั่งที่ไหนจะเข้าใจ หายใจลึกๆ แล้วพิมพ์คำง่ายๆ มาสักประโยคสิ!',
+          'โอ๊ยยย พอแล้ววว! พิมพ์ภาษาคนหน่อยโว้ยยย ความดันจะขึ้นแล้วนะ นี่นิ้วพันกันหรือตั้งใจปั่นกันเนี่ย ลองพิมพ์คำว่า Hello มาก่อนก็ได้!'
+        ];
+        fb.isMistake = true;
+        fb.isGibberish = true;
+        fb.th_roast = gibLines[Math.min(st, gibLines.length - 1)];
+        fb.en = 'Hello! Nice to meet you.';
+        fb.en_phonetic_th = 'เฮล-โล่! ไนซ์ ทู มีท ยู';
+        fb.en_th = 'สวัสดี! ยินดีที่ได้รู้จัก';
+        fb.rage_delta = st >= 2 ? 35 : (st === 1 ? 30 : 25);
+        fb.orb_expr = st >= 2 ? 'rage' : (st === 1 ? 'annoyed' : 'eyeroll');
+      }
       fb.speechText = fb.th_roast;
       fb.displayText = fb.th_roast;
       fb.englishExample = fb.en;
@@ -9399,7 +9415,24 @@ Reply ONLY with valid JSON:
       fb.en_th = fb.en_th || (fb.isMistake ? 'ประโยคภาษาอังกฤษที่ถูกต้องสำหรับฝึกพูดตาม' : 'เยี่ยมมาก! ลองเล่าต่อได้เลยว่าวันนี้ทำอะไรอีกบ้าง');
       fb.audioBase64 = '';
       fb.audioMime = '';
-      fb.audioError = window._lastChatApiErr || 'ยังไม่ได้เชื่อมต่อ /api/chat หรือยังไม่ได้ตั้งค่า GEMINI_API_KEY ใน Vercel จึงไม่สามารถสร้างเสียง AI ได้';
+      fb.audioError = '';
+      try {
+        const ttsR = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ mode: 'tts', text: fb.speechText, lang: 'th', rate: 1.0, charKey: aiCallState.charKey })
+        });
+        if (ttsR.ok) {
+          const tj = await ttsR.json().catch(() => ({}));
+          if (tj && tj.audioBase64) {
+            fb.audioBase64 = tj.audioBase64;
+            fb.audioMime = tj.audioMime || 'audio/mpeg';
+          }
+        }
+      } catch (e) {}
+      if (!fb.audioBase64) {
+        fb.audioError = window._lastChatApiErr || 'ไม่สามารถเชื่อมต่อระบบเสียงเซิร์ฟเวอร์ได้ในขณะนี้';
+      }
       return fb;
     }
 

@@ -77,35 +77,41 @@ async function fallbackFreeMp3(text, lang) {
 
 async function synthesizeEdgeTts(text, voice, rateStr) {
   const tts = new MsEdgeTTS();
-  await tts.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
+  await Promise.race([
+    tts.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3),
+    new Promise((_, rej) => setTimeout(() => rej(new Error('Edge metadata timeout')), 2200))
+  ]);
 
   return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => {
-      reject(new Error('Edge TTS timeout'));
-    }, 5500);
+    let settled = false;
+    const done = (err, buf) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (err) reject(err);
+      else resolve(buf);
+    };
+    const timer = setTimeout(() => done(new Error('Edge TTS timeout')), 2800);
 
     try {
       const result = tts.toStream(text, { rate: rateStr });
       const audioStream = (result && result.audioStream) ? result.audioStream : result;
       const chunks = [];
 
+      const finalize = () => {
+        const buf = Buffer.concat(chunks);
+        if (buf.length < 128) return done(new Error('Empty Edge TTS stream'));
+        done(null, buf);
+      };
       audioStream.on('data', (chunk) => {
         if (Buffer.isBuffer(chunk)) chunks.push(chunk);
         else if (chunk) chunks.push(Buffer.from(chunk));
       });
-      audioStream.on('end', () => {
-        clearTimeout(timer);
-        const buf = Buffer.concat(chunks);
-        if (buf.length < 128) return reject(new Error('Empty Edge TTS stream'));
-        resolve(buf);
-      });
-      audioStream.on('error', (err) => {
-        clearTimeout(timer);
-        reject(err || new Error('Edge TTS stream error'));
-      });
+      audioStream.on('end', finalize);
+      audioStream.on('close', finalize);
+      audioStream.on('error', (err) => done(err || new Error('Edge TTS stream error')));
     } catch (err) {
-      clearTimeout(timer);
-      reject(err);
+      done(err);
     }
   });
 }

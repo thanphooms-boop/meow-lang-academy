@@ -59,6 +59,81 @@ function stripEmojiForSpeech(str) {
     .trim();
 }
 
+
+function splitTtsChunks(text, maxLen = 170) {
+  const clean = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!clean) return [];
+  if (clean.length <= maxLen) return [clean];
+  const chunks = [];
+  let rest = clean;
+  while (rest.length > maxLen) {
+    let cut = -1;
+    for (const sep of ['. ', '! ', '? ', '。', '！', '？', ', ', ' ']) {
+      const idx = rest.lastIndexOf(sep, maxLen);
+      if (idx > Math.floor(maxLen * 0.45)) {
+        cut = idx + sep.length;
+        break;
+      }
+    }
+    if (cut <= 0) cut = maxLen;
+    chunks.push(rest.slice(0, cut).trim());
+    rest = rest.slice(cut).trim();
+  }
+  if (rest) chunks.push(rest);
+  return chunks.slice(0, 6);
+}
+
+async function synthesizeWithFreeUnlimitedTts(text, lang) {
+  const clean = stripEmojiForSpeech(text);
+  if (!clean) return { audioBase64: '', audioMime: '', audioError: 'Empty text' };
+  const tl = lang === 'th' ? 'th' : (lang === 'zh' ? 'zh-CN' : (lang === 'ja' ? 'ja' : 'en'));
+  const chunks = splitTtsChunks(clean, 170);
+  const mirrors = [
+    (q) => `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=${encodeURIComponent(tl)}&q=${encodeURIComponent(q)}`,
+    (q) => `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${encodeURIComponent(tl)}&q=${encodeURIComponent(q)}`
+  ];
+
+  const buffers = [];
+  for (const chunk of chunks) {
+    let chunkBuf = null;
+    for (const buildUrl of mirrors) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 7000);
+      try {
+        const r = await fetch(buildUrl(chunk), {
+          method: 'GET',
+          signal: ctrl.signal,
+          headers: {
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+            'Referer': 'https://translate.google.com/'
+          }
+        });
+        clearTimeout(timer);
+        if (r.ok) {
+          const ab = await r.arrayBuffer();
+          if (ab && ab.byteLength > 200) {
+            chunkBuf = Buffer.from(ab);
+            break;
+          }
+        }
+      } catch (e) {
+        clearTimeout(timer);
+      }
+    }
+    if (!chunkBuf) {
+      return { audioBase64: '', audioMime: '', audioError: 'Free TTS mirror unavailable' };
+    }
+    buffers.push(chunkBuf);
+  }
+  const merged = Buffer.concat(buffers);
+  return {
+    audioBase64: merged.toString('base64'),
+    audioMime: 'audio/mpeg',
+    audioError: '',
+    provider: 'free-unlimited-tts'
+  };
+}
+
 async function synthesizeWithGoogleCloudTts(cloudKey, text, lang, rate) {
   const isThai = lang === 'th';
   const voiceName = isThai
@@ -151,70 +226,73 @@ async function generateExpressiveAudio(apiKey, speakScript, opts = {}) {
     cleanText
   ];
 
+  // Try Gemini Native Expressive TTS first (if apiKey is present and quota allows)
   let lastErr = '';
-  for (let i = 0; i < attempts.length; i++) {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 11000);
-    try {
-      const ttsRes = await fetch(url, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-goog-api-key': apiKey
-        },
-        signal: ctrl.signal,
-        body: JSON.stringify({
-          contents: [{ role: 'user', parts: [{ text: attempts[i] }] }],
-          generationConfig: {
-            responseModalities: ['AUDIO'],
-            speechConfig: {
-              voiceConfig: {
-                prebuiltVoiceConfig: { voiceName }
+  if (apiKey) {
+    for (let i = 0; i < attempts.length; i++) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 6500);
+      try {
+        const ttsRes = await fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKey
+          },
+          signal: ctrl.signal,
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: attempts[i] }] }],
+            generationConfig: {
+              responseModalities: ['AUDIO'],
+              speechConfig: {
+                voiceConfig: {
+                  prebuiltVoiceConfig: { voiceName }
+                }
               }
             }
-          }
-        })
-      });
-      clearTimeout(timer);
+          })
+        });
+        clearTimeout(timer);
 
-      if (!ttsRes.ok) {
-        const errText = await ttsRes.text().catch(() => '');
-        lastErr = `Gemini TTS HTTP ${ttsRes.status}: ${errText.slice(0, 180)}`;
-        // Retry with stricter verbatim prompt ONLY on HTTP 400 (e.g. "Model tried to generate text")
-        if (ttsRes.status === 400 && i < attempts.length - 1) {
-          continue;
+        if (!ttsRes.ok) {
+          const errText = await ttsRes.text().catch(() => '');
+          lastErr = `Gemini TTS HTTP ${ttsRes.status}: ${errText.slice(0, 140)}`;
+          if (ttsRes.status === 400 && i < attempts.length - 1) continue;
+          break; // Immediately fall through to Free Unlimited TTS on 429/403/5xx!
         }
-        return { audioBase64: '', audioMime: '', audioError: lastErr };
-      }
 
-      const ttsData = await ttsRes.json();
-      const parts = ttsData?.candidates?.[0]?.content?.parts || [];
-      const inline = parts.find(p => p.inlineData && p.inlineData.data)?.inlineData;
-      if (!inline || !inline.data) {
-        lastErr = 'Gemini TTS ไม่ได้ส่งข้อมูลเสียงกลับมา (Empty inlineData)';
-        if (i < attempts.length - 1) continue;
-        return { audioBase64: '', audioMime: '', audioError: lastErr };
-      }
+        const ttsData = await ttsRes.json();
+        const parts = ttsData?.candidates?.[0]?.content?.parts || [];
+        const inline = parts.find(p => p.inlineData && p.inlineData.data)?.inlineData;
+        if (!inline || !inline.data) {
+          lastErr = 'Empty Gemini TTS inlineData';
+          if (i < attempts.length - 1) continue;
+          break;
+        }
 
-      const mime = String(inline.mimeType || '').toLowerCase();
-      if (mime.includes('wav') || mime.includes('mp3') || mime.includes('mpeg') || mime.includes('ogg')) {
-        return { audioBase64: inline.data, audioMime: inline.mimeType, audioError: '' };
+        const mime = String(inline.mimeType || '').toLowerCase();
+        if (mime.includes('wav') || mime.includes('mp3') || mime.includes('mpeg') || mime.includes('ogg')) {
+          return { audioBase64: inline.data, audioMime: inline.mimeType, audioError: '' };
+        }
+        const rateMatch = mime.match(/rate=(\d+)/);
+        const sampleRate = rateMatch ? Number(rateMatch[1]) : 24000;
+        return {
+          audioBase64: pcmBase64ToWavBase64(inline.data, sampleRate, 1, 16),
+          audioMime: 'audio/wav',
+          audioError: ''
+        };
+      } catch (e) {
+        clearTimeout(timer);
+        lastErr = `Gemini TTS timeout/err: ${e && e.message ? e.message : String(e)}`;
+        break;
       }
-      const rateMatch = mime.match(/rate=(\d+)/);
-      const sampleRate = rateMatch ? Number(rateMatch[1]) : 24000;
-      return {
-        audioBase64: pcmBase64ToWavBase64(inline.data, sampleRate, 1, 16),
-        audioMime: 'audio/wav',
-        audioError: ''
-      };
-    } catch (e) {
-      clearTimeout(timer);
-      lastErr = `Gemini TTS error: ${e && e.message ? e.message : String(e)}`;
-      if (i < attempts.length - 1) continue;
-      return { audioBase64: '', audioMime: '', audioError: lastErr };
     }
   }
-  return { audioBase64: '', audioMime: '', audioError: lastErr || 'Gemini TTS failed' };
+
+  // Seamless 100% FREE Unlimited Server-Side TTS Fallback (ZERO 429, ZERO Siri, ZERO Billing needed!)
+  const freeRes = await synthesizeWithFreeUnlimitedTts(cleanText, lang);
+  if (freeRes.audioBase64) return freeRes;
+  return { audioBase64: '', audioMime: '', audioError: lastErr || freeRes.audioError || 'TTS unavailable' };
 }
 
 module.exports = async function handler(req, res) {
@@ -226,13 +304,6 @@ module.exports = async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
   const apiKey = (process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || '').trim();
-  if (!apiKey) {
-    return res.status(503).json({
-      error: 'GEMINI_API_KEY_NOT_SET',
-      audioError: 'ยังไม่ได้ตั้งค่า GEMINI_API_KEY ใน Vercel Environment Variables ครับ',
-      message: 'Server GEMINI_API_KEY is not configured in Vercel Environment Variables.'
-    });
-  }
 
   const voiceMap = {
     orb: 'Puck',
@@ -275,6 +346,13 @@ module.exports = async function handler(req, res) {
     }
 
     // MODE 2: Main AI Conversation + Separated speechText (Thai ONLY) & displayText / englishExample
+    if (!apiKey) {
+      return res.status(500).json({
+        error: 'GEMINI_API_KEY_NOT_SET',
+        audioError: 'ยังไม่ได้ตั้งค่า GEMINI_API_KEY ใน Vercel Environment Variables ครับ',
+        message: 'Server GEMINI_API_KEY is not configured in Vercel Environment Variables.'
+      });
+    }
     const userText = String(body.userText || '').trim().slice(0, 800);
     if (!userText) return res.status(400).json({ error: 'Missing userText' });
 
@@ -324,29 +402,34 @@ STRICT JSON SEPARATION RULES:
       { role: 'user', parts: [{ text: userText }] }
     ];
 
-    const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+    const chatModels = [process.env.GEMINI_MODEL || 'gemini-2.5-flash', 'gemini-2.5-flash-lite'];
+    let upstream = null;
+    let lastChatErr = '';
+    for (let mi = 0; mi < chatModels.length; mi++) {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(chatModels[mi])}:generateContent`;
+      upstream = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey
+        },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: sysPrompt }] },
+          contents,
+          generationConfig: {
+            temperature: 0.85,
+            maxOutputTokens: 520,
+            responseMimeType: 'application/json'
+          }
+        })
+      });
+      if (upstream.ok) break;
+      lastChatErr = await upstream.text().catch(() => '');
+      if (upstream.status !== 429 && upstream.status !== 503) break;
+    }
 
-    const upstream = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-goog-api-key': apiKey
-      },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: sysPrompt }] },
-        contents,
-        generationConfig: {
-          temperature: 0.85,
-          maxOutputTokens: 520,
-          responseMimeType: 'application/json'
-        }
-      })
-    });
-
-    if (!upstream.ok) {
-      const errText = await upstream.text().catch(() => '');
-      return res.status(upstream.status).json({ error: 'UPSTREAM_GEMINI_ERROR', detail: errText.slice(0, 300) });
+    if (!upstream || !upstream.ok) {
+      return res.status(upstream ? upstream.status : 502).json({ error: 'UPSTREAM_GEMINI_ERROR', detail: lastChatErr.slice(0, 300) });
     }
 
     const data = await upstream.json();

@@ -1,14 +1,60 @@
-// Vercel Serverless Function: /api/tts
-// Converts text to natural human speech (audio/mpeg) using Microsoft Edge TTS (msedge-tts)
-// Default voice: en-US-AriaNeural, rate: "+8%" (with automatic Thai & Male voice support + resilient fallback)
-
-const { MsEdgeTTS, OUTPUT_FORMAT } = require('msedge-tts');
+// Vercel Serverless Function: /api/tts (V12.3 Bulletproof 5-Tier Human Voice Engine)
+// Tier 1: ElevenLabs (ELEVENLABS_API_KEY)
+// Tier 2: Microsoft Azure Speech F0 (AZURE_SPEECH_KEY + AZURE_SPEECH_REGION)
+// Tier 3: Gemini Native Human TTS (GEMINI_API_KEY, GEMINI_API_KEY_2, GEMINI_API_KEY_3)
+// Tier 4: Microsoft Edge TTS (msedge-tts, safely loaded)
+// Tier 5: Free Unlimited MP3 Fallback (translate.googleapis.com -> translate.google.com)
 
 function stripEmojis(str) {
   return String(str || '')
     .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+function escapeXml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+function collectGeminiKeys() {
+  const raw = [
+    process.env.GEMINI_API_KEY,
+    process.env.GEMINI_API_KEY_2,
+    process.env.GEMINI_API_KEY_3,
+    process.env.GOOGLE_API_KEY
+  ];
+  const seen = new Set();
+  const out = [];
+  for (const k of raw) {
+    const clean = String(k || '').trim();
+    if (clean && !seen.has(clean)) { seen.add(clean); out.push(clean); }
+  }
+  return out;
+}
+
+function pcmToWavBuffer(pcmBuf, sampleRate = 24000, numChannels = 1, bitsPerSample = 16) {
+  const byteRate = sampleRate * numChannels * (bitsPerSample / 8);
+  const blockAlign = numChannels * (bitsPerSample / 8);
+  const header = Buffer.alloc(44);
+  header.write('RIFF', 0);
+  header.writeUInt32LE(36 + pcmBuf.length, 4);
+  header.write('WAVE', 8);
+  header.write('fmt ', 12);
+  header.writeUInt32LE(16, 16);
+  header.writeUInt16LE(1, 20);
+  header.writeUInt16LE(numChannels, 22);
+  header.writeUInt32LE(sampleRate, 24);
+  header.writeUInt32LE(byteRate, 28);
+  header.writeUInt16LE(blockAlign, 32);
+  header.writeUInt16LE(bitsPerSample, 34);
+  header.write('data', 36);
+  header.writeUInt32LE(pcmBuf.length, 40);
+  return Buffer.concat([header, pcmBuf]);
 }
 
 function splitChunks(text, maxLen = 170) {
@@ -18,17 +64,11 @@ function splitChunks(text, maxLen = 170) {
   const chunks = [];
   let rest = clean;
   while (rest.length > 0 && chunks.length < 6) {
-    if (rest.length <= maxLen) {
-      chunks.push(rest);
-      break;
-    }
+    if (rest.length <= maxLen) { chunks.push(rest); break; }
     let cut = -1;
     for (const sep of ['! ', '? ', '. ', ', ', ' ', '!', '?', '.', ',']) {
       const idx = rest.lastIndexOf(sep, maxLen);
-      if (idx > 40) {
-        cut = idx + sep.length;
-        break;
-      }
+      if (idx > 40) { cut = idx + sep.length; break; }
     }
     if (cut === -1) cut = maxLen;
     chunks.push(rest.slice(0, cut).trim());
@@ -37,19 +77,190 @@ function splitChunks(text, maxLen = 170) {
   return chunks.filter(Boolean);
 }
 
-async function fallbackFreeMp3(text, lang) {
+// Tier 1: ElevenLabs Studio Human Voice (Male: Josh / Female: Sarah)
+async function tryElevenLabs(cleanText, isMale) {
+  const key = String(process.env.ELEVENLABS_API_KEY || '').trim();
+  if (!key) return null;
+  const voiceId = isMale
+    ? String(process.env.ELEVENLABS_MALE_VOICE_ID || 'TxGEqnHWrfWFTfGW9XjX').trim()
+    : String(process.env.ELEVENLABS_VOICE_ID || 'EXAVITQu4vr4xnSDxMaL').trim();
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 4500);
+  try {
+    const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}?output_format=mp3_44100_128`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'xi-api-key': key },
+      signal: ctrl.signal,
+      body: JSON.stringify({
+        text: cleanText,
+        model_id: 'eleven_multilingual_v2',
+        voice_settings: { stability: 0.45, similarity_boost: 0.78, style: 0.45, use_speaker_boost: true }
+      })
+    });
+    clearTimeout(t);
+    if (!r.ok) return null;
+    const buf = Buffer.from(await r.arrayBuffer());
+    return buf.length > 256 ? { buf, mime: 'audio/mpeg', engine: 'elevenlabs', voice: voiceId } : null;
+  } catch (e) {
+    clearTimeout(t);
+    return null;
+  }
+}
+
+// Tier 2: Microsoft Azure Speech F0 (500,000 chars/mo FREE)
+async function tryAzureSpeech(cleanText, lang, rateStr, isMale) {
+  const key = String(process.env.AZURE_SPEECH_KEY || '').trim();
+  if (!key) return null;
+  const region = String(process.env.AZURE_SPEECH_REGION || 'southeastasia').trim();
+  const voiceName = lang === 'th'
+    ? (isMale ? 'th-TH-NiwatNeural' : 'th-TH-PremwadeeNeural')
+    : lang === 'zh'
+    ? (isMale ? 'zh-CN-YunxiNeural' : 'zh-CN-XiaoxiaoNeural')
+    : lang === 'ja'
+    ? (isMale ? 'ja-JP-KeitaNeural' : 'ja-JP-NanamiNeural')
+    : (isMale ? 'en-US-AndrewMultilingualNeural' : 'en-US-AvaMultilingualNeural');
+  const xmlLang = lang === 'th' ? 'th-TH' : (lang === 'zh' ? 'zh-CN' : (lang === 'ja' ? 'ja-JP' : 'en-US'));
+  const ssml = `<speak version='1.0' xml:lang='${xmlLang}'><voice name='${voiceName}'><prosody rate='${rateStr}'>${escapeXml(cleanText)}</prosody></voice></speak>`;
+
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 4500);
+  try {
+    const r = await fetch(`https://${encodeURIComponent(region)}.tts.speech.microsoft.com/cognitiveservices/v1`, {
+      method: 'POST',
+      headers: {
+        'Ocp-Apim-Subscription-Key': key,
+        'Content-Type': 'application/ssml+xml',
+        'X-Microsoft-OutputFormat': 'audio-24khz-48kbitrate-mono-mp3',
+        'User-Agent': 'MeowLangAcademy/12.3'
+      },
+      signal: ctrl.signal,
+      body: ssml
+    });
+    clearTimeout(t);
+    if (!r.ok) return null;
+    const buf = Buffer.from(await r.arrayBuffer());
+    return buf.length > 256 ? { buf, mime: 'audio/mpeg', engine: 'azure', voice: voiceName } : null;
+  } catch (e) {
+    clearTimeout(t);
+    return null;
+  }
+}
+
+// Tier 3: Gemini Native Human TTS (Multi-key free rotation: GEMINI_API_KEY, _2, _3)
+async function tryGeminiTts(cleanText, lang, isMale) {
+  const keys = collectGeminiKeys();
+  if (!keys.length) return null;
+  const model = process.env.GEMINI_TTS_MODEL || 'gemini-2.5-flash-preview-tts';
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+  const voiceName = isMale ? 'Charon' : 'Aoede';
+  const prompt = lang === 'th'
+    ? `Speak like a real friendly Thai person talking naturally on a phone call with authentic Bangkok Thai cadence: ${cleanText}`
+    : `Speak naturally and warmly like a native speaker: ${cleanText}`;
+
+  for (const k of keys) {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 3600);
+    try {
+      const r = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': k },
+        signal: ctrl.signal,
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts: [{ text: prompt }] }],
+          generationConfig: {
+            responseModalities: ['AUDIO'],
+            speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } }
+          }
+        })
+      });
+      clearTimeout(t);
+      if (!r.ok) {
+        if (r.status === 429 || r.status === 403) continue; // Rotate to next free key!
+        break;
+      }
+      const data = await r.json();
+      const parts = data?.candidates?.[0]?.content?.parts || [];
+      const inline = parts.find(p => p.inlineData && p.inlineData.data)?.inlineData;
+      if (!inline || !inline.data) continue;
+      const mime = String(inline.mimeType || '').toLowerCase();
+      const rawBuf = Buffer.from(inline.data, 'base64');
+      if (mime.includes('wav') || mime.includes('mp3') || mime.includes('mpeg')) {
+        return { buf: rawBuf, mime: inline.mimeType, engine: 'gemini', voice: voiceName };
+      }
+      const rateMatch = mime.match(/rate=(\d+)/);
+      const sr = rateMatch ? Number(rateMatch[1]) : 24000;
+      return { buf: pcmToWavBuffer(rawBuf, sr, 1, 16), mime: 'audio/wav', engine: 'gemini', voice: voiceName };
+    } catch (e) {
+      clearTimeout(t);
+    }
+  }
+  return null;
+}
+
+// Tier 4: Microsoft Edge TTS (safely lazy-loaded so missing/ESM never crashes endpoint!)
+async function tryEdgeTts(cleanText, voice, rateStr) {
+  let MsEdgeTTS, OUTPUT_FORMAT;
+  try {
+    const mod = require('msedge-tts');
+    MsEdgeTTS = mod.MsEdgeTTS;
+    OUTPUT_FORMAT = mod.OUTPUT_FORMAT;
+  } catch (e) {
+    return null;
+  }
+  if (!MsEdgeTTS || !OUTPUT_FORMAT) return null;
+
+  try {
+    const tts = new MsEdgeTTS();
+    await Promise.race([
+      tts.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3),
+      new Promise((_, rej) => setTimeout(() => rej(new Error('Edge metadata timeout')), 2000))
+    ]);
+
+    const buf = await new Promise((resolve, reject) => {
+      let settled = false;
+      const done = (err, outBuf) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        if (err) reject(err); else resolve(outBuf);
+      };
+      const timer = setTimeout(() => done(new Error('Edge timeout')), 2500);
+      try {
+        const result = tts.toStream(cleanText, { rate: rateStr });
+        const stream = (result && result.audioStream) ? result.audioStream : result;
+        const chunks = [];
+        const fin = () => {
+          const b = Buffer.concat(chunks);
+          if (b.length < 128) return done(new Error('Empty stream'));
+          done(null, b);
+        };
+        stream.on('data', c => chunks.push(Buffer.isBuffer(c) ? c : Buffer.from(c)));
+        stream.on('end', fin);
+        stream.on('close', fin);
+        stream.on('error', err => done(err || new Error('Edge stream err')));
+      } catch (err) {
+        done(err);
+      }
+    });
+    return buf ? { buf, mime: 'audio/mpeg', engine: 'edge-tts', voice } : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+// Tier 5: Free Unlimited MP3 Fallback (100% reliable)
+async function tryFreeMp3(cleanText, lang) {
   const tl = lang === 'th' ? 'th' : (lang === 'zh' ? 'zh-CN' : (lang === 'ja' ? 'ja' : 'en'));
-  const chunks = splitChunks(text, 170);
+  const chunks = splitChunks(cleanText, 170);
   const buffers = [];
   for (const chunk of chunks) {
     const urls = [
       `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=${encodeURIComponent(tl)}&q=${encodeURIComponent(chunk)}`,
       `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${encodeURIComponent(tl)}&q=${encodeURIComponent(chunk)}`
     ];
-    let got = null;
     for (const u of urls) {
       const ctrl = new AbortController();
-      const t = setTimeout(() => ctrl.abort(), 3500);
+      const t = setTimeout(() => ctrl.abort(), 3200);
       try {
         const r = await fetch(u, {
           signal: ctrl.signal,
@@ -61,59 +272,14 @@ async function fallbackFreeMp3(text, lang) {
         clearTimeout(t);
         if (r.ok) {
           const b = Buffer.from(await r.arrayBuffer());
-          if (b.length > 128) {
-            got = b;
-            break;
-          }
+          if (b.length > 128) { buffers.push(b); break; }
         }
       } catch (e) {
         clearTimeout(t);
       }
     }
-    if (got) buffers.push(got);
   }
-  return buffers.length ? Buffer.concat(buffers) : null;
-}
-
-async function synthesizeEdgeTts(text, voice, rateStr) {
-  const tts = new MsEdgeTTS();
-  await Promise.race([
-    tts.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3),
-    new Promise((_, rej) => setTimeout(() => rej(new Error('Edge metadata timeout')), 2200))
-  ]);
-
-  return new Promise((resolve, reject) => {
-    let settled = false;
-    const done = (err, buf) => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(timer);
-      if (err) reject(err);
-      else resolve(buf);
-    };
-    const timer = setTimeout(() => done(new Error('Edge TTS timeout')), 2800);
-
-    try {
-      const result = tts.toStream(text, { rate: rateStr });
-      const audioStream = (result && result.audioStream) ? result.audioStream : result;
-      const chunks = [];
-
-      const finalize = () => {
-        const buf = Buffer.concat(chunks);
-        if (buf.length < 128) return done(new Error('Empty Edge TTS stream'));
-        done(null, buf);
-      };
-      audioStream.on('data', (chunk) => {
-        if (Buffer.isBuffer(chunk)) chunks.push(chunk);
-        else if (chunk) chunks.push(Buffer.from(chunk));
-      });
-      audioStream.on('end', finalize);
-      audioStream.on('close', finalize);
-      audioStream.on('error', (err) => done(err || new Error('Edge TTS stream error')));
-    } catch (err) {
-      done(err);
-    }
-  });
+  return buffers.length ? { buf: Buffer.concat(buffers), mime: 'audio/mpeg', engine: 'free-mp3', voice: tl } : null;
 }
 
 module.exports = async function handler(req, res) {
@@ -122,9 +288,7 @@ module.exports = async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 
   if (req.method === 'OPTIONS') return res.status(200).end();
-  if (req.method !== 'POST' && req.method !== 'GET') {
-    return res.status(405).json({ error: 'Method not allowed' });
-  }
+  if (req.method !== 'POST' && req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
 
   try {
     const body = req.method === 'GET'
@@ -132,63 +296,47 @@ module.exports = async function handler(req, res) {
       : (typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {}));
 
     const cleanText = stripEmojis(String(body.text || '').slice(0, 600));
-    if (!cleanText) {
-      return res.status(400).json({ error: 'Missing text parameter' });
-    }
+    if (!cleanText) return res.status(400).json({ error: 'Missing text parameter' });
 
     const hasThaiChars = /[\u0E00-\u0E7F]/.test(cleanText);
     const lang = String(body.lang || (hasThaiChars ? 'th' : 'en')).toLowerCase();
     const charKey = String(body.charKey || 'f1').toLowerCase();
     const isMale = (charKey === 'm1' || charKey === 'm2' || charKey === 'male');
 
-    // Default requested voice: en-US-AriaNeural (with Thai & Male neural voices when appropriate)
-    let voice = String(body.voice || '').trim();
-    if (!voice) {
-      if (lang === 'th') {
-        voice = isMale ? 'th-TH-NiwatNeural' : 'th-TH-PremwadeeNeural';
-      } else if (lang === 'zh') {
-        voice = isMale ? 'zh-CN-YunxiNeural' : 'zh-CN-XiaoxiaoNeural';
-      } else if (lang === 'ja') {
-        voice = isMale ? 'ja-JP-KeitaNeural' : 'ja-JP-NanamiNeural';
-      } else {
-        voice = isMale ? 'en-US-GuyNeural' : 'en-US-AriaNeural';
-      }
+    let edgeVoice = String(body.voice || '').trim();
+    if (!edgeVoice) {
+      edgeVoice = lang === 'th'
+        ? (isMale ? 'th-TH-NiwatNeural' : 'th-TH-PremwadeeNeural')
+        : lang === 'zh'
+        ? (isMale ? 'zh-CN-YunxiNeural' : 'zh-CN-XiaoxiaoNeural')
+        : lang === 'ja'
+        ? (isMale ? 'ja-JP-KeitaNeural' : 'ja-JP-NanamiNeural')
+        : (isMale ? 'en-US-GuyNeural' : 'en-US-AriaNeural');
     }
 
-    // Default requested speed: rate: "+8%" (supports numeric override like 0.75 -> "-25%")
     let rateStr = '+8%';
     if (typeof body.rate === 'string' && /^[+-]\d+%$/.test(body.rate.trim())) {
       rateStr = body.rate.trim();
-    } else if (typeof body.rate === 'number' && Number.isFinite(body.rate)) {
-      if (body.rate < 0.9) {
-        rateStr = `${Math.round((body.rate - 1.0) * 100)}%`;
-      } else if (body.rate > 1.02) {
-        rateStr = `+${Math.min(30, Math.round((body.rate - 1.0) * 100) + 8)}%`;
-      } else {
-        rateStr = '+8%';
-      }
+    } else if (typeof body.rate === 'number' && Number.isFinite(body.rate) && body.rate < 0.9) {
+      rateStr = `${Math.round((body.rate - 1.0) * 100)}%`;
     }
 
-    let audioBuf = null;
-    let engineUsed = 'edge-tts';
+    const out =
+      (await tryElevenLabs(cleanText, isMale)) ||
+      (await tryAzureSpeech(cleanText, lang, rateStr, isMale)) ||
+      (await tryGeminiTts(cleanText, lang, isMale)) ||
+      (await tryEdgeTts(cleanText, edgeVoice, rateStr)) ||
+      (await tryFreeMp3(cleanText, lang));
 
-    try {
-      audioBuf = await synthesizeEdgeTts(cleanText, voice, rateStr);
-    } catch (edgeErr) {
-      // Resilient fallback if Microsoft Edge TTS blocks datacenter IP or times out
-      engineUsed = 'free-mp3';
-      audioBuf = await fallbackFreeMp3(cleanText, lang);
+    if (!out || !out.buf || out.buf.length < 128) {
+      return res.status(502).json({ error: 'All TTS engines failed' });
     }
 
-    if (!audioBuf || audioBuf.length < 128) {
-      return res.status(502).json({ error: 'TTS synthesis failed' });
-    }
-
-    res.setHeader('Content-Type', 'audio/mpeg');
+    res.setHeader('Content-Type', out.mime || 'audio/mpeg');
     res.setHeader('Cache-Control', 'public, max-age=3600');
-    res.setHeader('X-TTS-Engine', engineUsed);
-    res.setHeader('X-TTS-Voice', voice);
-    return res.status(200).send(audioBuf);
+    res.setHeader('X-TTS-Engine', out.engine);
+    res.setHeader('X-TTS-Voice', out.voice);
+    return res.status(200).send(out.buf);
   } catch (err) {
     return res.status(500).json({ error: 'TTS_SERVER_ERROR', message: String(err && err.message ? err.message : err) });
   }

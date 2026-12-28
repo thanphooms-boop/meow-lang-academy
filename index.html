@@ -3317,36 +3317,112 @@
       gap: 12px;
       width: 100%;
     }
+    .pingo-bottom-dock {
+      position: relative !important;
+      z-index: 999 !important;
+      pointer-events: auto !important;
+    }
     .pingo-mic-btn {
-      width: 74px !important;
-      height: 74px !important;
-      font-size: 30px !important;
-      flex-shrink: 0;
+      flex-shrink: 0 !important;
+      width: auto !important;
+      min-width: 72px;
+      height: 64px !important;
+      padding: 0 20px !important;
+      border-radius: 999px !important;
+      font-size: 26px !important;
+      position: relative;
+      z-index: 999;
+      pointer-events: auto;
     }
     .pingo-type-row {
+      position: relative;
+      z-index: 999;
+      pointer-events: auto;
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 8px;
       width: 100%;
     }
-    .pingo-type-row input {
-      flex: 1;
-      min-width: 0;
-      padding: 10px 13px;
+    .pingo-type-row input,
+    #aiCallInput {
+      flex: 1 1 auto !important;
+      min-width: 0 !important;
+      height: 48px !important;
+      padding: 0 14px !important;
       border-radius: 16px;
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--border);
       background: var(--surface);
       color: var(--text);
       font-family: inherit;
       font-size: 16px !important;
       font-weight: 600;
+      position: relative;
+      z-index: 999;
+      pointer-events: auto;
+    }
+    .pingo-type-row button,
+    #aiCallSendBtn {
+      flex-shrink: 0 !important;
+      width: auto !important;
+      height: 48px !important;
+      padding: 0 20px !important;
+      border: none;
+      border-radius: 16px;
+      font-size: 15px !important;
+      font-weight: 900;
+      white-space: nowrap;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      box-shadow: 0 4px 14px var(--accent-glow);
+      cursor: pointer;
+      position: relative;
+      z-index: 999;
+      pointer-events: auto;
+    }
+    .ai-voice-err-banner {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: 14px;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1.5px solid rgba(239, 68, 68, 0.55);
+      color: #fecaca;
+      font-size: 12.5px;
+      font-weight: 800;
+      line-height: 1.45;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      margin-top: 8px;
+    }
+    .ai-voice-global-err {
+      position: fixed;
+      top: calc(14px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(92vw, 440px);
+      z-index: 1200;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(127, 29, 29, 0.96);
+      border: 1.5px solid #f87171;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.45;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
     }
 
     /* Slide-over Hamburger Menu Drawer (☰) */
     .call-menu-bg {
       position: fixed;
       inset: 0;
-      z-index: 950;
+      z-index: 1050;
       background: rgba(2,6,23,0.68);
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
@@ -4504,41 +4580,173 @@
       if (/google|samantha|karen|daniel|serena|tingting|kyoko/i.test(name)) return { tier: 'hd', badge: '⭐ เสียงคมชัด HD', cls: 'vt-hd' };
       return { tier: 'std', badge: '🔊 เสียงระบบ', cls: 'vt-std' };
     }
-    function getRankedVoices(code) {
-      if (!('speechSynthesis' in window)) return [];
-      const voices = window.speechSynthesis.getVoices() || [];
-      const pfx = code === 'zh' ? 'zh' : (code === 'ja' ? 'ja' : (code === 'th' ? 'th' : 'en'));
-      return voices
-        .filter(v => (v.lang || '').toLowerCase().startsWith(pfx))
-        .sort((a, b) => scoreVoice(b, code) - scoreVoice(a, code));
-    }
-    function pickVoiceFor(code) {
-      if (!('speechSynthesis' in window)) return null;
-      const voices = window.speechSynthesis.getVoices() || [];
-      const key = code === 'story' ? 'story' : code;
-      const wanted = (store.voices && store.voices[key]) || (code === 'story' && store.voices && store.voices.en);
-      if (wanted) {
-        const hit = voices.find(v => v.name === wanted);
-        if (hit) return hit;
-      }
-      const ranked = getRankedVoices(code);
-      return ranked[0] || null;
-    }
+    function getRankedVoices() { return []; }
+    function pickVoiceFor() { return { name: 'Gemini Native AI Voice', lang: 'en-US' }; }
     const IS_ANDROID = /Android/i.test(navigator.userAgent || '');
     const IS_INAPP_WV = /Line\/|FBAN|FBAV|Instagram|Messenger|KAKAOTALK|MicroMessenger|; wv\)/i.test(navigator.userAgent || '');
-    const HAS_NATIVE_TTS = ('speechSynthesis' in window) && (typeof SpeechSynthesisUtterance !== 'undefined');
-    let _fallbackAudio = null;
+
+    // V9.3 ZERO-SIRI HIGH-QUALITY AI AUDIO ENGINE (<audio> tag ONLY, ZERO browser robot TTS!)
+    let _aiAudioTag = null;
+    let _aiAudioObjUrl = null;
+    const _aiTtsCache = new Map();
+    let _speechToken = 0;
+
+    function getSharedAudioTag() {
+      if (!_aiAudioTag) {
+        _aiAudioTag = document.getElementById('aiVoiceAudioPlayer');
+        if (!_aiAudioTag) {
+          _aiAudioTag = document.createElement('audio');
+          _aiAudioTag.id = 'aiVoiceAudioPlayer';
+          _aiAudioTag.setAttribute('playsinline', '');
+          _aiAudioTag.preload = 'auto';
+          _aiAudioTag.style.display = 'none';
+          document.body.appendChild(_aiAudioTag);
+        }
+      }
+      return _aiAudioTag;
+    }
 
     function stopFallbackAudio() {
       try {
-        if (_fallbackAudio) {
-          _fallbackAudio.pause();
-          _fallbackAudio.onended = null;
-          _fallbackAudio.onerror = null;
-          _fallbackAudio.src = '';
-          _fallbackAudio = null;
+        if (_aiAudioTag) {
+          _aiAudioTag.onplay = null;
+          _aiAudioTag.onended = null;
+          _aiAudioTag.onerror = null;
+          _aiAudioTag.pause();
+          _aiAudioTag.removeAttribute('src');
+          _aiAudioTag.load();
+        }
+        if (_aiAudioObjUrl) {
+          URL.revokeObjectURL(_aiAudioObjUrl);
+          _aiAudioObjUrl = null;
         }
       } catch (e) {}
+    }
+
+    function showAiVoiceErrorBanner(errMsg) {
+      const msg = String(errMsg || 'ไม่สามารถเชื่อมต่อระบบสร้างเสียง AI ได้ กรุณาตรวจสอบ GEMINI_API_KEY ใน Vercel ครับ');
+      if (typeof aiCallState !== 'undefined') aiCallState.lastAudioError = msg;
+      const inlineBox = document.getElementById('aiVoiceErrBanner');
+      if (inlineBox) {
+        inlineBox.innerHTML = `<div class="ai-voice-err-banner"><span>⚠️ <b>ระบบเสียง AI ขัดข้อง:</b> ${esc(msg)}</span><button class="icon-pill" style="padding:2px 7px;flex-shrink:0;" onclick="this.parentElement.remove()">✕</button></div>`;
+      }
+      const oldGlobal = document.getElementById('aiVoiceGlobalErr');
+      if (oldGlobal) oldGlobal.remove();
+      const g = document.createElement('div');
+      g.id = 'aiVoiceGlobalErr';
+      g.className = 'ai-voice-global-err';
+      g.innerHTML = `<div>⚠️ <b>เล่นเสียง AI ไม่สำเร็จ</b><div style="font-weight:600;opacity:0.92;margin-top:2px;">${esc(msg)}</div></div><button class="icon-pill" style="padding:3px 8px;flex-shrink:0;color:#fff;border-color:rgba(255,255,255,0.4);" onclick="this.parentElement.remove()">✕</button>`;
+      document.body.appendChild(g);
+      setTimeout(() => { try { if (g && g.parentElement) g.remove(); } catch (e) {} }, 7500);
+    }
+
+    function clearAiVoiceErrorBanner() {
+      if (typeof aiCallState !== 'undefined') aiCallState.lastAudioError = '';
+      const inlineBox = document.getElementById('aiVoiceErrBanner');
+      if (inlineBox) inlineBox.innerHTML = '';
+      const oldGlobal = document.getElementById('aiVoiceGlobalErr');
+      if (oldGlobal) oldGlobal.remove();
+    }
+
+    function base64ToBlobUrl(b64, mime) {
+      const bin = atob(b64);
+      const len = bin.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+      const blob = new Blob([bytes], { type: mime || 'audio/wav' });
+      return URL.createObjectURL(blob);
+    }
+
+    function playBase64AudioViaTag(audioBase64, audioMime, rate, onStartCb, onEndCb, onErrCb) {
+      stopFallbackAudio();
+      if (!audioBase64) {
+        const msg = 'เซิร์ฟเวอร์ไม่ได้ส่งข้อมูลไฟล์เสียง AI กลับมา';
+        showAiVoiceErrorBanner(msg);
+        if (onErrCb) onErrCb(msg);
+        if (onEndCb) onEndCb();
+        return;
+      }
+      clearAiVoiceErrorBanner();
+      const a = getSharedAudioTag();
+      let finished = false;
+      const done = () => {
+        if (finished) return;
+        finished = true;
+        if (onEndCb) onEndCb();
+      };
+      try {
+        _aiAudioObjUrl = base64ToBlobUrl(audioBase64, audioMime || 'audio/wav');
+        a.src = _aiAudioObjUrl;
+      } catch (e) {
+        a.src = 'data:' + (audioMime || 'audio/wav') + ';base64,' + audioBase64;
+      }
+      a.playbackRate = Math.max(0.65, Math.min(1.45, Number(rate || 1.0)));
+      a.onplay = () => { if (onStartCb) onStartCb(); };
+      a.onended = done;
+      a.onerror = () => {
+        const msg = 'เบราว์เซอร์ไม่สามารถถอดรหัสไฟล์เสียง AI ได้ กรุณาลองกดปุ่มฟังอีกครั้ง';
+        showAiVoiceErrorBanner(msg);
+        if (onErrCb) onErrCb(msg);
+        done();
+      };
+      const p = a.play();
+      if (p && p.catch) {
+        p.catch((err) => {
+          const msg = 'เบราว์เซอร์บล็อกการเล่นเสียงอัตโนมัติ กรุณากดปุ่ม 🔊 เพื่อฟังเสียง AI (' + (err && err.message ? err.message : 'autoplay blocked') + ')';
+          showAiVoiceErrorBanner(msg);
+          if (onErrCb) onErrCb(msg);
+          done();
+        });
+      }
+    }
+
+    async function requestAndPlayAiVoice(text, langCode, rate, charKey, onStartCb, onEndCb) {
+      const clean = String(text || '').trim();
+      if (!clean) { if (onEndCb) onEndCb(); return; }
+      const tok = ++_speechToken;
+      const normLang = langCode === 'th' ? 'th' : (langCode === 'zh' ? 'zh' : (langCode === 'ja' ? 'ja' : 'en'));
+      const normRate = Math.max(0.65, Math.min(1.4, Number(rate || 1.0)));
+      const ck = charKey || 'f1';
+      const cacheKey = `${normLang}|${ck}|${normRate.toFixed(2)}|${clean}`;
+
+      if (_aiTtsCache.has(cacheKey)) {
+        const cached = _aiTtsCache.get(cacheKey);
+        if (tok !== _speechToken) return;
+        playBase64AudioViaTag(cached.audioBase64, cached.audioMime, normRate, onStartCb, onEndCb);
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            mode: 'tts',
+            text: clean,
+            lang: normLang,
+            rate: normRate,
+            charKey: ck
+          })
+        });
+        if (tok !== _speechToken) return;
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.audioBase64) {
+          const errDetail = data.audioError || data.message || data.error || ('HTTP ' + res.status);
+          showAiVoiceErrorBanner(errDetail);
+          if (onEndCb) onEndCb();
+          return;
+        }
+        if (_aiTtsCache.size > 60) {
+          const firstKey = _aiTtsCache.keys().next().value;
+          _aiTtsCache.delete(firstKey);
+        }
+        _aiTtsCache.set(cacheKey, { audioBase64: data.audioBase64, audioMime: data.audioMime || 'audio/wav' });
+        playBase64AudioViaTag(data.audioBase64, data.audioMime || 'audio/wav', normRate, onStartCb, onEndCb);
+      } catch (e) {
+        if (tok !== _speechToken) return;
+        showAiVoiceErrorBanner('เชื่อมต่อ /api/chat สำหรับสร้างเสียง AI ไม่สำเร็จ: ' + (e && e.message ? e.message : String(e)));
+        if (onEndCb) onEndCb();
+      }
     }
 
     function openInAndroidChromeUrl() {
@@ -4558,7 +4766,7 @@
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
           <div style="font-size:12.5px;line-height:1.45;">
             <b>📱 เปิดผ่านแอปอื่นอยู่ (In-App Browser)</b><br/>
-            <span style="color:#cbd5e1;">${esc(reasonText || 'ระบบกำลังใช้เสียงสำรองให้แทน แต่ถ้าเปิดใน Chrome หรือ Edge จะได้เสียง AI พรีเมียม + อัดเสียงไมค์ครบ 100% ครับ')}</span>
+            <span style="color:#cbd5e1;">${esc(reasonText || 'เปิดใน Chrome หรือ Safari จะใช้ไมค์และเสียง AI ได้เต็มประสิทธิภาพครับ')}</span>
           </div>
           <button class="wv-btn-sub" id="wvClose" style="padding:4px 9px;">✕</button>
         </div>
@@ -4569,108 +4777,22 @@
       document.body.appendChild(div);
       document.getElementById('wvClose').onclick = () => div.remove();
       document.getElementById('wvCopy').onclick = async () => {
-        try { await navigator.clipboard.writeText(window.location.href); toast('📋 คัดลอกลิงก์แล้ว นำไปวางใน Chrome/Edge ได้เลยครับ'); }
+        try { await navigator.clipboard.writeText(window.location.href); toast('📋 คัดลอกลิงก์แล้ว นำไปวางใน Chrome/Safari ได้เลยครับ'); }
         catch (e) { toast('ลิงก์: ' + window.location.href); }
       };
     }
 
-    function playAudioFallback(text, code, rate, onStartCb, onEndCb) {
-      stopFallbackAudio();
-      const tl = code === 'zh' ? 'zh-CN' : (code === 'ja' ? 'ja' : (code === 'th' ? 'th' : 'en'));
-      const clean = String(text || '').trim().slice(0, 190);
-      if (!clean) { if (onEndCb) onEndCb(); return; }
-      const url = 'https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=' + encodeURIComponent(tl) + '&q=' + encodeURIComponent(clean);
-      try {
-        const a = new Audio(url);
-        a.playbackRate = Math.max(0.65, Math.min(1.5, Number(rate || 1.0)));
-        _fallbackAudio = a;
-        let finished = false;
-        const done = () => { if (finished) return; finished = true; if (onEndCb) onEndCb(); };
-        a.onplay = () => { if (onStartCb) onStartCb(); };
-        a.onended = done;
-        a.onerror = () => {
-          if (IS_ANDROID || IS_INAPP_WV) showWebViewHelperBanner('แอปนี้บล็อกเสียงอ่านอัตโนมัติ กดปุ่มด้านล่างเพื่อเปิดใน Chrome ได้เลยครับ');
-          done();
-        };
-        const p = a.play();
-        if (p && p.catch) p.catch(() => {
-          if (IS_ANDROID || IS_INAPP_WV) showWebViewHelperBanner('แตะปุ่มด้านล่างเพื่อเปิดใน Chrome (เสียง AI + ไมค์ใช้ได้ครบ 100% ครับ)');
-          done();
-        });
-      } catch (e) {
-        if (onEndCb) onEndCb();
-      }
-    }
+    function stopKeepAlive() {}
+    function startKeepAlive() {}
 
-    let _speechToken = 0;
-    let _keepAliveTimer = null;
-    function stopKeepAlive() {
-      if (_keepAliveTimer) { clearInterval(_keepAliveTimer); _keepAliveTimer = null; }
-    }
-    function startKeepAlive() {
-      stopKeepAlive();
-      // Skip resume() heartbeat on Android Chrome because calling resume() mid-speech can stutter on Samsung/Android
-      if (IS_ANDROID) return;
-      _keepAliveTimer = setInterval(() => {
-        try {
-          if (window.speechSynthesis && window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
-            window.speechSynthesis.resume();
-          } else {
-            stopKeepAlive();
-          }
-        } catch (e) { stopKeepAlive(); }
-      }, 7500);
-    }
     function speak(text, code, rateOverride, silentIfQuiet, onEndCb) {
       if (silentIfQuiet && store.quiet) { if (onEndCb) onEndCb(); return; }
-      if (!HAS_NATIVE_TTS) {
-        stopFallbackAudio();
-        const rate = Math.max(0.65, Math.min(1.5, Number(rateOverride || store.speed || 1.0)));
-        if (IS_ANDROID && IS_INAPP_WV) showWebViewHelperBanner();
-        playAudioFallback(text, code, rate, null, onEndCb);
-        return;
-      }
-      try {
-        _speechToken++;
-        const tok = _speechToken;
-        stopKeepAlive();
-        window.speechSynthesis.cancel();
-        const rate = Math.max(0.50, Math.min(1.65, Number(rateOverride || store.speed || 1.0)));
-        const u = new SpeechSynthesisUtterance(String(text || '').trim());
-        u.lang = code === 'th' ? 'th-TH' : (code === 'story' ? 'en-US' : langMeta(code).bcp);
-        const v = pickVoiceFor(code);
-        if (v) u.voice = v;
-        u.rate = rate;
-        u.pitch = (code === 'story') ? 0.98 : 1.0;
-        u.volume = 1.0;
-        let done = false;
-        const finish = () => {
-          if (done || tok !== _speechToken) return;
-          done = true;
-          stopKeepAlive();
-          if (onEndCb) onEndCb();
-        };
-        u.onstart = () => { if (tok === _speechToken) startKeepAlive(); };
-        u.onend = finish;
-        u.onerror = finish;
-        if (onEndCb) setTimeout(finish, Math.max(12000, String(text || '').length * 140));
-        setTimeout(() => {
-          if (tok !== _speechToken) return;
-          try { window.speechSynthesis.speak(u); } catch (e) { finish(); }
-        }, 35);
-      } catch (e) { if (onEndCb) onEndCb(); }
+      const rate = Math.max(0.65, Math.min(1.4, Number(rateOverride || store.speed || 1.0)));
+      const ck = code === 'story' ? 'f2' : 'f1';
+      requestAndPlayAiVoice(text, code === 'story' ? 'en' : code, rate, ck, null, onEndCb);
     }
-    function openVoiceStudioModal(modeCode) {
-      const code = modeCode || 'story';
-      const ranked = getRankedVoices(code === 'story' ? 'story' : code);
-      const curName = (store.voices && store.voices[code]) || '';
-      const activeV = pickVoiceFor(code);
-      const activeTier = getVoiceTier(activeV);
-      const sampleText = code === 'zh'
-        ? '你好，今晚的星空真美，一起轻松练习发音吧。'
-        : (code === 'ja'
-          ? 'こんばんは。今夜の星空はとてもきれいですね。ゆっくり聞きましょう。'
-          : 'Late on a quiet night, a gentle mystery drifted across the stars.');
+
+    function openVoiceStudioModal() {
       let m = document.getElementById('voiceStudioModal');
       if (!m) {
         m = document.createElement('div');
@@ -4678,73 +4800,23 @@
         m.className = 'modal-bg';
         document.body.appendChild(m);
       }
-      const listHtml = ranked.slice(0, 18).map((v, idx) => {
-        const t = getVoiceTier(v);
-        const isSel = curName ? (v.name === curName) : (activeV && v.name === activeV.name);
-        return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:14px;background:${isSel ? 'rgba(139,92,246,0.18)' : 'var(--surface-2)'};border:1.5px solid ${isSel ? 'var(--accent)' : 'var(--border)'};margin-bottom:7px;">
-          <div style="min-width:0;flex:1;">
-            <div style="font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(v.name)}</div>
-            <div style="display:flex;align-items:center;gap:6px;margin-top:3px;flex-wrap:wrap;">
-              <span class="voice-tier-badge ${t.cls}">${t.badge}</span>
-              <span style="font-size:11px;color:var(--muted);">${esc(v.lang)}</span>
-            </div>
-          </div>
-          <div style="display:flex;gap:6px;flex-shrink:0;">
-            <button class="sd-btn" data-vs-try="${idx}" style="padding:6px 10px;">🔊 ลองฟัง</button>
-            <button class="sd-btn ${isSel ? 'on' : ''}" data-vs-pick="${idx}" style="padding:6px 10px;">${isSel ? '✓ ใช้อยู่' : 'เลือก'}</button>
-          </div>
-        </div>`;
-      }).join('');
-      m.innerHTML = `<div class="modal-card" style="max-width:520px;max-height:86vh;overflow-y:auto;">
+      m.innerHTML = `<div class="modal-card" style="max-width:460px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-          <div>
-            <div style="font-size:17px;font-weight:900;">🎙️ Voice Studio — เลือกเสียง AI พรีเมียม</div>
-            <div style="font-size:12px;color:var(--muted);margin-top:2px;">ระบบเรียงเสียงที่นุ่มและสมจริงที่สุดไว้ด้านบนให้อัตโนมัติครับ</div>
-          </div>
+          <div style="font-size:17px;font-weight:900;">🎙️ ระบบเสียง AI คุณภาพสูง (Zero-Siri)</div>
           <button class="icon-pill" id="vsClose">✕</button>
         </div>
-        <div style="padding:11px 13px;border-radius:14px;background:rgba(56,189,248,0.10);border:1px solid rgba(56,189,248,0.28);font-size:12px;line-height:1.55;margin-bottom:12px;">
-          <div><b>เสียงที่ใช้งานอยู่:</b> ${activeV ? esc(activeV.name) : 'ค่าเริ่มต้นของเครื่อง'} <span class="voice-tier-badge ${activeTier.cls}" style="margin-left:4px;">${activeTier.badge}</span></div>
-          <div style="color:var(--muted);margin-top:5px;">💡 <b>เคล็ดลับได้เสียงคนจริงฟรี 100%:</b> เปิดเว็บนี้ผ่านแอป <b>Microsoft Edge</b> (คอม/มือถือ) จะปลดล็อกเสียง <b>Online (Natural)</b> เช่น Aria / Emma / Andrew ที่นุ่มเหมือนนักเล่านิทานมืออาชีพ หรือบน <b>iPhone</b> ไปที่ การตั้งค่า → การช่วยการเข้าถึง → เสียงพูด → เสียง → อังกฤษ แล้วโหลดเสียง <b>Enhanced / Premium</b> ครับ</div>
+        <div style="padding:12px 14px;border-radius:14px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.32);font-size:13px;line-height:1.55;">
+          <div><b>สถานะ:</b> ใช้งานเสียง <b>Gemini Native AI Voice</b> ผ่านแท็ก <code>&lt;audio&gt;</code> โดยตรง (ปิดเสียงหุ่นยนต์ Siri ถาวร 100%)</div>
+          <div style="color:var(--muted);margin-top:6px;">หากเสียงไม่ดัง ให้ตรวจสอบว่าได้ตั้งค่า <b>GEMINI_API_KEY</b> ใน Vercel Environment Variables แล้วกด Redeploy ครับ</div>
         </div>
-        <div style="margin-bottom:10px;">
-          <button class="sd-btn" id="vsAuto" style="width:100%;">✨ ใช้อัตโนมัติ (เลือกเสียงคุณภาพสูงสุดให้เอง)</button>
-        </div>
-        <div>${listHtml || '<div style="font-size:13px;color:var(--muted);padding:12px 0;">ยังโหลดรายชื่อเสียงไม่เสร็จ ลองปิดแล้วเปิดใหม่อีกครั้งครับ</div>'}</div>
+        <button class="sd-btn on" id="vsTestBtn" style="width:100%;margin-top:12px;padding:11px;">🔊 ทดสอบเสียง AI ตอนนี้</button>
       </div>`;
       m.classList.add('open');
       m.onclick = (e) => { if (e.target === m) m.classList.remove('open'); };
       document.getElementById('vsClose').onclick = () => m.classList.remove('open');
-      document.getElementById('vsAuto').onclick = () => {
-        if (!store.voices) store.voices = { en: '', zh: '', ja: '', story: '' };
-        store.voices[code] = '';
-        save();
-        toast('✨ ใช้โหมดเลือกเสียงพรีเมียมอัตโนมัติแล้วครับ');
-        m.classList.remove('open');
-        if (store.track === 'stories') render();
+      document.getElementById('vsTestBtn').onclick = () => {
+        requestAndPlayAiVoice('สวัสดีครับ นี่คือเสียง AI ธรรมชาติคุณภาพสูง พร้อมฝึกภาษาอังกฤษไปด้วยกันแล้วนะ!', 'th', 1.0, 'orb');
       };
-      m.querySelectorAll('[data-vs-try]').forEach(b => b.onclick = () => {
-        const v = ranked[Number(b.dataset.vsTry)];
-        if (!v) return;
-        try {
-          _speechToken++;
-          window.speechSynthesis.cancel();
-          const u = new SpeechSynthesisUtterance(sampleText);
-          u.voice = v; u.lang = v.lang; u.rate = code === 'story' ? (store.storySpeed || 0.90) : (store.speed || 1.0); u.pitch = 0.98;
-          setTimeout(() => window.speechSynthesis.speak(u), 35);
-        } catch (e) {}
-      });
-      m.querySelectorAll('[data-vs-pick]').forEach(b => b.onclick = () => {
-        const v = ranked[Number(b.dataset.vsPick)];
-        if (!v) return;
-        if (!store.voices) store.voices = { en: '', zh: '', ja: '', story: '' };
-        store.voices[code] = v.name;
-        if (code === 'story' && !store.voices.en) store.voices.en = v.name;
-        save();
-        toast('🎙️ เปลี่ยนเสียงเป็น ' + v.name + ' แล้วครับ');
-        openVoiceStudioModal(code);
-        if (store.track === 'stories') render();
-      });
     }
 
     function isFav(id) { return (trState().favs || []).includes(id); }
@@ -4768,7 +4840,7 @@
       const pl = ui.playlist;
       if (pl && pl.timer) { clearTimeout(pl.timer); pl.timer = null; }
       if (pl) pl.playing = false;
-      stopFallbackAudio(); try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+      stopFallbackAudio();
     }
     function getAchievements(code) {
       const p = syncDailyState(code), ls = curLessons();
@@ -4802,18 +4874,11 @@
     function stopLessonChatAudio() {
       _chatToken++;
       if (_chatKaraokeTimer) { clearInterval(_chatKaraokeTimer); _chatKaraokeTimer = null; }
-      stopKeepAlive();
       document.querySelectorAll('.chat-row.speaking').forEach(el => el.classList.remove('speaking'));
       setCastStageSpeaker('lessonCastStage', null);
-      stopFallbackAudio(); try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+      stopFallbackAudio();
     }
     function speakLessonChatLine(ln, idx, code, onDone) {
-      if (!HAS_NATIVE_TTS) {
-        const txt = getText(ln, code);
-        if (IS_ANDROID) showWebViewHelperBanner();
-        playAudioFallback(txt, code, Number(store.speed || 1.0), null, onDone);
-        return;
-      }
       stopLessonChatAudio();
       const tok = _chatToken;
       const txt = getText(ln, code);
@@ -4823,18 +4888,7 @@
         try { row.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
       }
       setCastStageSpeaker('lessonCastStage', ln.who === 'me' ? 'me' : 'partner', /[?？]/.test(txt) ? 'curious' : (/[!！]/.test(txt) ? 'excited' : 'warm'));
-      const u = new SpeechSynthesisUtterance(txt);
-      u.lang = langMeta(code).bcp;
-      // Distinct male/female voices + natural expressive intonation for lesson dialogues
-      const v = (code === 'en') ? pickCastVoice(ln.who === 'me' ? 'm1' : 'f1') : pickVoiceFor(code);
-      if (v) u.voice = v;
-      const baseSpd = Number(store.speed || 1.0);
-      const isQ = /[?？]/.test(txt);
-      const isExc = /[!！]/.test(txt);
-      u.rate = Math.max(0.55, Math.min(1.5, baseSpd * (isExc ? 1.04 : 0.96)));
-      const baseP = ln.who === 'me' ? 0.98 : 1.02;
-      u.pitch = Math.max(0.94, Math.min(1.06, baseP + (isQ ? 0.02 : (isExc ? 0.02 : 0))));
-
+      const rate = Math.max(0.65, Math.min(1.35, Number(store.speed || 1.0)));
       const { meta } = buildWordSpans(txt);
       const hlWord = (wi) => {
         if (!row) return;
@@ -4844,52 +4898,32 @@
           else { sp.classList.remove('spoken', 'current'); }
         });
       };
-
-      let gotB = false;
-      u.onboundary = (ev) => {
-        if (tok !== _chatToken || (ev.name && ev.name !== 'word')) return;
-        gotB = true;
-        if (_chatKaraokeTimer) { clearInterval(_chatKaraokeTimer); _chatKaraokeTimer = null; }
-        const ci = ev.charIndex || 0;
-        let hit = 0;
-        for (let k = 0; k < meta.length; k++) { if (ci >= meta[k].start) hit = k; else break; }
-        hlWord(hit);
-      };
-      u.onstart = () => {
+      const done = () => {
         if (tok !== _chatToken) return;
-        startKeepAlive();
+        if (_chatKaraokeTimer) { clearInterval(_chatKaraokeTimer); _chatKaraokeTimer = null; }
+        hlWord(meta.length);
+        if (row) row.classList.remove('speaking');
+        setCastStageSpeaker('lessonCastStage', null);
+        if (onDone) onDone();
+      };
+      requestAndPlayAiVoice(txt, code, rate, ln.who === 'me' ? 'm1' : 'f1', () => {
+        if (tok !== _chatToken) return;
         hlWord(0);
         if (code === 'en' && meta.length > 1) {
           const totalC = Math.max(1, txt.length);
-          const estMs = (totalC / (14.2 * u.rate)) * 1000;
+          const estMs = (totalC / (14.0 * rate)) * 1000;
           const t0 = Date.now();
           _chatKaraokeTimer = setInterval(() => {
-            if (tok !== _chatToken || gotB) { clearInterval(_chatKaraokeTimer); _chatKaraokeTimer = null; return; }
-            const elap = Date.now() - t0;
-            if (elap < 280) return;
-            const tc = Math.min(0.99, elap / Math.max(650, estMs)) * totalC;
+            if (tok !== _chatToken) { clearInterval(_chatKaraokeTimer); _chatKaraokeTimer = null; return; }
+            const tc = Math.min(0.99, (Date.now() - t0) / Math.max(650, estMs)) * totalC;
             let hit = 0;
             for (let k = 0; k < meta.length; k++) { if (tc >= meta[k].start) hit = k; else break; }
             hlWord(hit);
           }, 85);
         }
-      };
-      let fin = false;
-      const done = () => {
-        if (fin || tok !== _chatToken) return;
-        fin = true;
-        if (_chatKaraokeTimer) { clearInterval(_chatKaraokeTimer); _chatKaraokeTimer = null; }
-        stopKeepAlive();
-        hlWord(meta.length);
-        if (row) row.classList.remove('speaking'); setCastStageSpeaker('lessonCastStage', null);
-        if (onDone) onDone();
-      };
-      u.onend = done;
-      u.onerror = done;
-      setTimeout(() => { if (tok === _chatToken) try { window.speechSynthesis.speak(u); } catch (e) { done(); } }, 35);
+      }, done);
     }
     function playChatAll(lines, code) {
-      if (!('speechSynthesis' in window)) return;
       stopLessonChatAudio();
       let i = 0;
       const runNext = () => {
@@ -5182,7 +5216,7 @@
     function stopShadowing() {
       ui.shadowing = false;
       if (ui.shadowTimer) { clearTimeout(ui.shadowTimer); ui.shadowTimer = null; }
-      stopFallbackAudio(); try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+      stopFallbackAudio();
     }
     function cycleSpeed() {
       const speeds = [0.6, 1.0, 1.35];
@@ -5258,37 +5292,21 @@
       const w = lesson.words[ui.wordIdx];
       if (!w) { stopShadowing(); return; }
       const main = getText(w, lang);
-      try {
-        if ('speechSynthesis' in window) {
-          window.speechSynthesis.cancel();
-          const u = new SpeechSynthesisUtterance(main);
-          u.lang = langMeta(lang).bcp;
-          const v = pickVoiceFor(lang); if (v) u.voice = v;
-          u.rate = Number(store.speed || 1.0);
-          u.onend = () => {
-            if (!ui.shadowing) return;
-            ui.shadowTimer = setTimeout(() => {
-              if (!ui.shadowing || ui.screen !== 'vocab_step') { stopShadowing(); return; }
-              if (ui.wordIdx + 1 < total) {
-                ui.wordIdx++;
-                render();
-                runShadowStep();
-              } else {
-                stopShadowing();
-                toast('🎉 ฟังวนครบทั้งบทแล้วครับ!');
-                render();
-              }
-            }, 2200);
-          };
-          window.speechSynthesis.speak(u);
-          return;
-        }
-      } catch (e) {}
-      ui.shadowTimer = setTimeout(() => {
-        if (!ui.shadowing || ui.screen !== 'vocab_step') { stopShadowing(); return; }
-        if (ui.wordIdx + 1 < total) { ui.wordIdx++; render(); runShadowStep(); }
-        else { stopShadowing(); toast('🎉 ฟังวนครบทั้งบทแล้วครับ!'); render(); }
-      }, 2800);
+      speak(main, lang, Number(store.speed || 1.0), false, () => {
+        if (!ui.shadowing) return;
+        ui.shadowTimer = setTimeout(() => {
+          if (!ui.shadowing || ui.screen !== 'vocab_step') { stopShadowing(); return; }
+          if (ui.wordIdx + 1 < total) {
+            ui.wordIdx++;
+            render();
+            runShadowStep();
+          } else {
+            stopShadowing();
+            toast('🎉 ฟังวนครบทั้งบทแล้วครับ!');
+            render();
+          }
+        }, 2000);
+      });
     }
 
     function render() {
@@ -7599,7 +7617,7 @@
       if (storyState.karaokeTimer) { clearInterval(storyState.karaokeTimer); storyState.karaokeTimer = null; }
       if (storyState.pauseTimer) { clearTimeout(storyState.pauseTimer); storyState.pauseTimer = null; }
       stopKeepAlive();
-      stopFallbackAudio(); try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+      stopFallbackAudio();
     }
 
     function stopStoryAll() {
@@ -7732,7 +7750,7 @@
         return;
       }
 
-      if (!HAS_NATIVE_TTS) {
+      if (false) {
         if (!isSeamlessNext) stopStoryPlaybackOnly();
         else {
           storyState.playToken++;
@@ -7776,7 +7794,6 @@
         return;
       }
 
-      // Seamless continuation: avoid speechSynthesis.cancel() between sentences so audio never clicks or resets!
       if (!isSeamlessNext) {
         stopStoryPlaybackOnly();
       } else {
@@ -7807,79 +7824,35 @@
       const beat = analyzeStoryBeat(line.en, storyState.lineIdx, st.lines.length, nextLn && nextLn.en);
       const baseRate = Number(store.storySpeed || 0.90);
       const finalRate = Math.max(0.70, Math.min(1.28, baseRate * beat.rateMul));
-      const v = pickVoiceFor('story');
 
-      const spokenText = formatNaturalSpeechText(line.en);
-      const u = new SpeechSynthesisUtterance(spokenText);
-      u.lang = (v && v.lang) || 'en-US';
-      if (v) u.voice = v;
-      u.rate = finalRate;
-      u.pitch = beat.pitch;
-      u.volume = 1.0;
-
-      let gotBoundary = false;
-      u.onboundary = (ev) => {
+      requestAndPlayAiVoice(line.en, 'en', finalRate, 'f2', () => {
         if (tok !== storyState.playToken) return;
-        if (ev.name && ev.name !== 'word') return;
-        gotBoundary = true;
-        if (storyState.karaokeTimer) { clearInterval(storyState.karaokeTimer); storyState.karaokeTimer = null; }
-        const ci = ev.charIndex || 0;
-        let hit = 0;
-        for (let i = 0; i < meta.length; i++) {
-          if (ci >= meta[i].start) hit = i; else break;
-        }
-        highlightKaraokeWord(storyState.lineIdx, hit);
-      };
-
-      u.onstart = () => {
-        if (tok !== storyState.playToken) return;
-        startKeepAlive();
         highlightKaraokeWord(storyState.lineIdx, 0);
         const totalC = Math.max(1, line.en.length);
         const estMs = (totalC / (14.2 * finalRate)) * 1000;
         const t0 = Date.now();
         storyState.karaokeTimer = setInterval(() => {
-          if (tok !== storyState.playToken || gotBoundary) {
+          if (tok !== storyState.playToken) {
             clearInterval(storyState.karaokeTimer); storyState.karaokeTimer = null; return;
           }
-          const elap = Date.now() - t0;
-          if (elap < 260) return;
-          const tc = Math.min(0.99, elap / Math.max(680, estMs)) * totalC;
+          const tc = Math.min(0.99, (Date.now() - t0) / Math.max(680, estMs)) * totalC;
           let hit = 0;
           for (let i = 0; i < meta.length; i++) {
             if (tc >= meta[i].start) hit = i; else break;
           }
           highlightKaraokeWord(storyState.lineIdx, hit);
         }, 80);
-      };
-
-      let ended = false;
-      const onFinish = () => {
-        if (ended || tok !== storyState.playToken) return;
-        ended = true;
+      }, () => {
+        if (tok !== storyState.playToken) return;
         if (storyState.karaokeTimer) { clearInterval(storyState.karaokeTimer); storyState.karaokeTimer = null; }
-        stopKeepAlive();
         highlightKaraokeWord(storyState.lineIdx, meta.length);
         document.querySelectorAll('.k-line.speaking').forEach(el => el.classList.remove('speaking'));
-        // Only gently swell background music on real dramatic story beats (never pumping on every sentence!)
         if (beat.swell) duckAmbient(false);
         storyState.pauseTimer = setTimeout(() => {
           if (tok !== storyState.playToken || !storyState.playing) return;
           playStoryFrom(storyState.lineIdx + 1, true);
         }, beat.pauseAfter);
-      };
-      u.onend = onFinish;
-      u.onerror = onFinish;
-
-      // Launch immediately when chaining seamlessly, small 30ms settle only after manual cancel
-      if (isSeamlessNext) {
-        try { window.speechSynthesis.speak(u); } catch (e) { onFinish(); }
-      } else {
-        setTimeout(() => {
-          if (tok !== storyState.playToken) return;
-          try { window.speechSynthesis.speak(u); } catch (e) { onFinish(); }
-        }, 30);
-      }
+      });
     }
 
     function renderScienceStoriesApp(app) {
@@ -8426,14 +8399,7 @@
           src.start(0);
         }
       } catch (e) {}
-      try {
-        if ('speechSynthesis' in window) {
-          window.speechSynthesis.getVoices();
-          const silentU = new SpeechSynthesisUtterance('');
-          silentU.volume = 0;
-          window.speechSynthesis.speak(silentU);
-        }
-      } catch (e) {}
+      try { getSharedAudioTag(); } catch (e) {}
     }
     ['touchstart', 'pointerdown', 'click'].forEach(evt => {
       window.addEventListener(evt, unlockMobileAudioOnce, { passive: true, once: true });
@@ -8856,70 +8822,25 @@
       } catch (e) {}
     }
 
-    function playRealVoiceOrFallback(audioBase64, audioMime, thText, enText, charKey, mood) {
+    // V9.3: Play ONLY High-Quality AI Audio via <audio> tag — ZERO Siri fallback, explicit error alert!
+    function playAiVoiceOnly(audioBase64, audioMime, audioError, mood) {
       stopRealVoiceAudio();
-      if (!audioBase64) {
-        speakAiCallBilingual(thText, enText, charKey, mood);
-        return;
-      }
-      aiCallState.status = 'speaking';
-      aiCallState.mood = mood || 'smirk';
-      updateAiCallStageVisuals();
-
+      stopFallbackAudio();
       const finish = () => {
         if (aiCallState.status === 'speaking') {
           aiCallState.status = 'idle';
           updateAiCallStageVisuals();
         }
       };
-
-      // Try Web Audio API decodeAudioData first (most reliable on iOS Safari once unlocked)
-      try {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (AC) {
-          if (!window._viralAudioCtx) window._viralAudioCtx = new AC();
-          const ctx = window._viralAudioCtx;
-          if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-          const bin = atob(audioBase64);
-          const bytes = new Uint8Array(bin.length);
-          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-          ctx.decodeAudioData(bytes.buffer.slice(0), (decoded) => {
-            try {
-              const src = ctx.createBufferSource();
-              src.buffer = decoded;
-              src.connect(ctx.destination);
-              _realAudioBufSrc = src;
-              src.onended = () => { _realAudioBufSrc = null; finish(); };
-              src.start(0);
-            } catch (e) {
-              speakAiCallBilingual(thText, enText, charKey, mood);
-            }
-          }, () => {
-            // Fallback to HTML5 <audio> data URI
-            try {
-              const a = new Audio('data:' + (audioMime || 'audio/wav') + ';base64,' + audioBase64);
-              _realAudioEl = a;
-              a.onended = finish;
-              a.onerror = () => speakAiCallBilingual(thText, enText, charKey, mood);
-              a.play().catch(() => speakAiCallBilingual(thText, enText, charKey, mood));
-            } catch (e) {
-              speakAiCallBilingual(thText, enText, charKey, mood);
-            }
-          });
-          return;
-        }
-      } catch (e) {}
-
-      // Fallback HTML5 Audio
-      try {
-        const a = new Audio('data:' + (audioMime || 'audio/wav') + ';base64,' + audioBase64);
-        _realAudioEl = a;
-        a.onended = finish;
-        a.onerror = () => speakAiCallBilingual(thText, enText, charKey, mood);
-        a.play().catch(() => speakAiCallBilingual(thText, enText, charKey, mood));
-      } catch (e) {
-        speakAiCallBilingual(thText, enText, charKey, mood);
+      if (!audioBase64) {
+        showAiVoiceErrorBanner(audioError || 'API สร้างเสียง AI ไม่ได้ส่งไฟล์เสียงกลับมา (ตรวจสอบ GEMINI_API_KEY ใน Vercel และ Redeploy)');
+        finish();
+        return;
       }
+      aiCallState.status = 'speaking';
+      aiCallState.mood = mood || 'smirk';
+      updateAiCallStageVisuals();
+      playBase64AudioViaTag(audioBase64, audioMime || 'audio/wav', 1.0, null, finish, () => finish());
     }
 
     function stopAiCallAudio() {
@@ -8928,64 +8849,9 @@
       stopMicLevelMeter();
       try { if (aiCallState.listeningRec) { aiCallState.listeningRec.stop(); aiCallState.listeningRec = null; } } catch (e) {}
       stopFallbackAudio();
-      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
       if (aiCallState.status === 'speaking' || aiCallState.status === 'listening') {
         aiCallState.status = 'idle';
       }
-    }
-
-    // Pillar 2: Dynamic Emotion TTS (Rate & Pitch adapt to Rage Meter!)
-    function speakAiCallBilingual(thText, enText, charKey, mood) {
-      const p = AI_CALL_PERSONAS[charKey] || AI_CALL_PERSONAS.orb;
-      aiCallState.status = 'speaking';
-      aiCallState.mood = mood || 'smirk';
-      updateAiCallStageVisuals();
-
-      const rLvl = getRageLevel(aiCallState.rage);
-      const emoRate = rLvl === 2 ? 1.18 : (rLvl === 1 ? 1.08 : 1.00);
-      const emoPitch = rLvl === 2 ? 1.15 : (rLvl === 1 ? 1.06 : 1.00);
-
-      const finishAll = () => {
-        if (aiCallState.status === 'speaking') {
-          aiCallState.status = 'idle';
-          updateAiCallStageVisuals();
-        }
-      };
-      const speakEnPart = () => {
-        if (!enText || !String(enText).trim()) { finishAll(); return; }
-        if (!HAS_NATIVE_TTS) {
-          playAudioFallback(enText, 'en', Math.min(1.2, Number(store.theaterSpeed || 0.94) * (rLvl === 2 ? 1.08 : 1)), null, finishAll);
-          return;
-        }
-        const u2 = new SpeechSynthesisUtterance(enText);
-        u2.lang = 'en-US';
-        const v2 = pickCastVoice(p.voiceSlot);
-        if (v2) u2.voice = v2;
-        u2.rate = Math.max(0.76, Math.min(1.28, Number(store.theaterSpeed || 0.94) * (rLvl === 2 ? 1.08 : 1.0)));
-        u2.pitch = Math.max(0.88, Math.min(1.22, (p.slot === 'meow' ? 1.05 : (SLOT_BASE_PITCH[p.voiceSlot] || 1.0)) * (rLvl === 2 ? 1.06 : 1.0)));
-        u2.onend = finishAll;
-        u2.onerror = finishAll;
-        setTimeout(() => { try { window.speechSynthesis.speak(u2); } catch (e) { finishAll(); } }, 60);
-      };
-
-      const cleanTh = String(thText || '').replace(/[😏😤🤬😇🔥🌋✨💡😮‍💨💢💨👉🎮🛒✈️💼]/g, '').trim();
-      if (!cleanTh) { speakEnPart(); return; }
-
-      if (!HAS_NATIVE_TTS) {
-        if (IS_ANDROID) showWebViewHelperBanner();
-        playAudioFallback(cleanTh, 'th', emoRate, null, speakEnPart);
-        return;
-      }
-      try { window.speechSynthesis.cancel(); } catch (e) {}
-      const u1 = new SpeechSynthesisUtterance(cleanTh);
-      u1.lang = 'th-TH';
-      const thVoices = (window.speechSynthesis.getVoices() || []).filter(v => /th/i.test(v.lang));
-      if (thVoices.length) u1.voice = thVoices[0];
-      u1.rate = emoRate;
-      u1.pitch = p.isOrb ? emoPitch : 1.02;
-      u1.onend = speakEnPart;
-      u1.onerror = speakEnPart;
-      setTimeout(() => { try { window.speechSynthesis.speak(u1); } catch (e) { speakEnPart(); } }, 40);
     }
 
     function updateAiCallStageVisuals() {
@@ -9185,13 +9051,19 @@
         });
         if (srvRes.ok) {
           const parsed = await srvRes.json();
-          if (parsed && (parsed.th_roast || parsed.en)) {
+          if (parsed && (parsed.speechText || parsed.displayText || parsed.th_roast || parsed.englishExample || parsed.en)) {
             window._serverAiReady = true;
+            const dText = String(parsed.displayText || parsed.th_roast || parsed.speechText || '');
+            const sText = String(parsed.speechText || dText);
+            const enEx = String(parsed.englishExample || parsed.en || '');
             return {
               isMistake: !!parsed.isMistake || (Array.isArray(parsed.wrong_words) && parsed.wrong_words.length > 0),
-              th_roast: String(parsed.th_roast || ''),
-              en: String(parsed.en || ''),
-              en_phonetic_th: String(parsed.en_phonetic_th || '') || makeSimplePhonetic(parsed.en),
+              speechText: sText,
+              displayText: dText,
+              englishExample: enEx,
+              th_roast: dText,
+              en: enEx,
+              en_phonetic_th: String(parsed.en_phonetic_th || '') || makeSimplePhonetic(enEx),
               en_th: String(parsed.en_th || ''),
               grammar_th: String(parsed.grammar_th || ''),
               wrong_words: Array.isArray(parsed.wrong_words) ? parsed.wrong_words : [],
@@ -9200,11 +9072,17 @@
               orb_expr: String(parsed.orb_expr || 'smirk'),
               audioBase64: String(parsed.audioBase64 || ''),
               audioMime: String(parsed.audioMime || 'audio/wav'),
-              suggestions: Array.isArray(parsed.suggestions) && parsed.suggestions.length ? parsed.suggestions.slice(0, 2) : [String(parsed.en || "Let's try again!"), 'Tell me more!']
+              audioError: String(parsed.audioError || ''),
+              suggestions: Array.isArray(parsed.suggestions) && parsed.suggestions.length ? parsed.suggestions.slice(0, 2) : [enEx || "Let's try again!", 'Tell me more!']
             };
           }
+        } else {
+          const errData = await srvRes.json().catch(() => ({}));
+          window._lastChatApiErr = errData.audioError || errData.message || errData.error || ('API HTTP ' + srvRes.status);
         }
-      } catch (e) {}
+      } catch (e) {
+        window._lastChatApiErr = 'เชื่อมต่อ /api/chat ไม่สำเร็จ: ' + (e && e.message ? e.message : String(e));
+      }
 
       // 2) Optional Local BYOK fallback (if user pasted a key in their own browser before setting Vercel env)
       const apiKey = getSavedGeminiKey();
@@ -9249,10 +9127,16 @@ Reply ONLY with valid JSON:
         } catch (e) {}
       }
 
-      // 3) Instant Offline Thai Sassy Tutor Fallback (always returns Thai phonetics & translation)
+      // 3) Instant Offline Thai Sassy Tutor Fallback (explicitly reports voice API error instead of Siri)
       const fb = builtInSassyTutor(userText);
+      fb.speechText = fb.th_roast;
+      fb.displayText = fb.th_roast;
+      fb.englishExample = fb.en;
       fb.en_phonetic_th = fb.en_phonetic_th || makeSimplePhonetic(fb.en);
       fb.en_th = fb.en_th || (fb.isMistake ? 'ประโยคภาษาอังกฤษที่ถูกต้องสำหรับฝึกพูดตาม' : 'เยี่ยมมาก! ลองเล่าต่อได้เลยว่าวันนี้ทำอะไรอีกบ้าง');
+      fb.audioBase64 = '';
+      fb.audioMime = '';
+      fb.audioError = window._lastChatApiErr || 'ยังไม่ได้เชื่อมต่อ /api/chat หรือยังไม่ได้ตั้งค่า GEMINI_API_KEY ใน Vercel จึงไม่สามารถสร้างเสียง AI ได้';
       return fb;
     }
 
@@ -9309,20 +9193,24 @@ Reply ONLY with valid JSON:
       aiCallState.suggestions = reply.suggestions || [];
       aiCallState.messages.push({
         who: 'ai',
-        th_roast: reply.th_roast,
-        en: reply.en,
+        speechText: reply.speechText || reply.th_roast || '',
+        displayText: reply.displayText || reply.th_roast || '',
+        englishExample: reply.englishExample || reply.en || '',
+        th_roast: reply.displayText || reply.th_roast || '',
+        en: reply.englishExample || reply.en || '',
         en_phonetic_th: reply.en_phonetic_th || '',
         en_th: reply.en_th || '',
         grammar_th: reply.grammar_th,
         audioBase64: reply.audioBase64 || '',
         audioMime: reply.audioMime || 'audio/wav',
+        audioError: reply.audioError || '',
         wrong_words: reply.wrong_words || [],
         good_words: reply.good_words || [],
         mood: aiCallState.mood
       });
 
       renderAiCallScreen(document.getElementById('app'), true);
-      playRealVoiceOrFallback(reply.audioBase64, reply.audioMime, reply.th_roast, reply.en, aiCallState.charKey, aiCallState.mood);
+      playAiVoiceOnly(reply.audioBase64, reply.audioMime, reply.audioError, aiCallState.mood);
     }
 
     function toggleAiCallMic() {
@@ -9807,18 +9695,24 @@ Reply ONLY with valid JSON:
                ${aiCallState.lastDiff.wrongWords.length && aiCallState.lastDiff.goodWords.length ? '<span style="color:var(--muted);font-weight:900;">→</span>' : ''}
                ${aiCallState.lastDiff.goodWords.map(w => `<span class="diff-good">${esc(w)}</span>`).join('')}
              </div>` : '';
+        const shownTh = lastAi.displayText || lastAi.th_roast || '';
+        const shownEn = lastAi.englishExample || lastAi.en || '';
         subContent = `${diffBar}
-          ${lastAi.th_roast ? `<div style="font-size:14.5px;font-weight:800;color:var(--text);line-height:1.48;">${esc(lastAi.th_roast)}</div>` : ''}
-          ${lastAi.en ? `<div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);">
-            <div class="aicall-msg-en" style="color:#7dd3fc;">${buildWordSpans(lastAi.en).htmlStr}</div>
-            <div style="display:flex;justify-content:center;gap:6px;margin-top:6px;">
+          ${shownTh ? `<div style="font-size:14.5px;font-weight:800;color:var(--text);line-height:1.48;">${esc(shownTh)}</div>` : ''}
+          ${lastAi.audioBase64 ? `<div style="margin-top:5px;"><button class="slow-75-btn" id="btnSubReplay">🗣️ ฟังเสียงไทยอีกครั้ง</button></div>` : ''}
+          ${shownEn ? `<div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);">
+            <div style="display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;">
+              <div class="aicall-msg-en" style="color:#7dd3fc;">${buildWordSpans(shownEn).htmlStr}</div>
+            </div>
+            <div style="display:flex;justify-content:center;gap:6px;margin-top:6px;flex-wrap:wrap;">
+              <button class="slow-75-btn" id="btnSubEnSpeak">🔊 ฟังประโยคอังกฤษ</button>
               <button class="slow-75-btn" id="btnSubSlow">🐢 ฟังช้า 0.75x</button>
-              <button class="slow-75-btn" id="btnSubReplay">🔊 ฟังอีกครั้ง</button>
             </div>
             ${lastAi.en_phonetic_th ? `<div class="en-phonetic-box" style="text-align:left;">🗣️ คำอ่าน: ${esc(lastAi.en_phonetic_th)}</div>` : ''}
             ${lastAi.en_th ? `<div class="en-trans-box" style="text-align:left;">🇹🇭 แปลไทย: ${esc(lastAi.en_th)}</div>` : ''}
           </div>` : ''}
-          ${lastAi.grammar_th ? `<div class="aicall-tip" style="text-align:left;">📚 ${esc(lastAi.grammar_th)}</div>` : ''}`;
+          ${lastAi.grammar_th ? `<div class="aicall-tip" style="text-align:left;">📚 ${esc(lastAi.grammar_th)}</div>` : ''}
+          <div id="aiVoiceErrBanner">${aiCallState.lastAudioError ? `<div class="ai-voice-err-banner"><span>⚠️ <b>ระบบเสียง AI ขัดข้อง:</b> ${esc(aiCallState.lastAudioError)}</span><button class="icon-pill" style="padding:2px 7px;flex-shrink:0;" onclick="this.parentElement.remove()">✕</button></div>` : ''}</div>`;
       }
 
       const rescueHtml = aiCallState.rescueOpen ? `<div class="rescue-drawer">
@@ -9868,7 +9762,7 @@ Reply ONLY with valid JSON:
           </div>
           <div class="pingo-type-row">
             <input id="aiCallInput" type="text" placeholder="พิมพ์ภาษาอังกฤษส่งแทนไมค์ได้ที่นี่..." autocomplete="off" />
-            <button class="btn-primary" id="aiCallSendBtn" style="padding:10px 16px;font-size:14px;border-radius:16px;">ส่ง</button>
+            <button type="button" class="pingo-send-btn" id="aiCallSendBtn">ส่ง</button>
           </div>
         </div>
       </div>`;
@@ -9883,13 +9777,27 @@ Reply ONLY with valid JSON:
       };
       document.getElementById('aiCallHamburger').onclick = () => openCallHamburgerMenu();
 
+      const btnEnSpk = document.getElementById('btnSubEnSpeak');
+      if (btnEnSpk && lastAi && (lastAi.englishExample || lastAi.en)) {
+        btnEnSpk.onclick = () => {
+          unlockMobileAudioOnce();
+          requestAndPlayAiVoice(lastAi.englishExample || lastAi.en, 'en', 1.0, aiCallState.charKey);
+        };
+      }
       const btnSlow = document.getElementById('btnSubSlow');
-      if (btnSlow && lastAi && lastAi.en) btnSlow.onclick = () => { unlockMobileAudioOnce(); speak(lastAi.en, 'en', 0.75, false); };
+      if (btnSlow && lastAi && (lastAi.englishExample || lastAi.en)) {
+        btnSlow.onclick = () => {
+          unlockMobileAudioOnce();
+          requestAndPlayAiVoice(lastAi.englishExample || lastAi.en, 'en', 0.75, aiCallState.charKey);
+        };
+      }
       const btnRep = document.getElementById('btnSubReplay');
-      if (btnRep && lastAi) btnRep.onclick = () => {
-        unlockMobileAudioOnce();
-        playRealVoiceOrFallback(lastAi.audioBase64, lastAi.audioMime, lastAi.th_roast, lastAi.en, aiCallState.charKey, lastAi.mood || 'smirk');
-      };
+      if (btnRep && lastAi) {
+        btnRep.onclick = () => {
+          unlockMobileAudioOnce();
+          playAiVoiceOnly(lastAi.audioBase64, lastAi.audioMime, lastAi.audioError, lastAi.mood || 'smirk');
+        };
+      }
 
       const cr = document.getElementById('btnCloseRescue');
       if (cr) cr.onclick = () => { aiCallState.rescueOpen = false; renderAiCallScreen(app, true); };
@@ -9972,8 +9880,7 @@ Reply ONLY with valid JSON:
       theaterState.speaking = false; setCastStageSpeaker('theaterCastStage', null);
       if (theaterState.karaokeTimer) { clearInterval(theaterState.karaokeTimer); theaterState.karaokeTimer = null; }
       if (theaterState.autoTimer) { clearTimeout(theaterState.autoTimer); theaterState.autoTimer = null; }
-      stopKeepAlive();
-      stopFallbackAudio(); try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+      stopFallbackAudio();
     }
 
     function highlightTheaterWord(lineIdx, activeWi) {
@@ -9989,7 +9896,7 @@ Reply ONLY with valid JSON:
 
     function speakTheaterLine(conv, lineIdx, rateOverride) {
       if (!conv || !conv.lines[lineIdx]) return;
-      if (!HAS_NATIVE_TTS) {
+      if (false) {
         stopTheaterAll();
         theaterState.activeIdx = lineIdx;
         theaterState.speaking = true;
@@ -10055,49 +9962,6 @@ Reply ONLY with valid JSON:
       const basePitch = SLOT_BASE_PITCH[sp.slot] || 1.0;
       const finalPitch = Math.max(0.72, Math.min(1.32, basePitch + mood.pitchAdd));
 
-      const u = new SpeechSynthesisUtterance(ln.en);
-      u.lang = (v && v.lang) || 'en-US';
-      if (v) u.voice = v;
-      u.rate = finalRate;
-      u.pitch = finalPitch;
-      u.volume = 1.0;
-
-      let gotBoundary = false;
-      u.onboundary = (ev) => {
-        if (tok !== theaterState.playToken) return;
-        if (ev.name && ev.name !== 'word') return;
-        gotBoundary = true;
-        if (theaterState.karaokeTimer) { clearInterval(theaterState.karaokeTimer); theaterState.karaokeTimer = null; }
-        const ci = ev.charIndex || 0;
-        let hit = 0;
-        for (let i = 0; i < meta.length; i++) {
-          if (ci >= meta[i].start) hit = i; else break;
-        }
-        highlightTheaterWord(lineIdx, hit);
-      };
-
-      u.onstart = () => {
-        if (tok !== theaterState.playToken) return;
-        startKeepAlive();
-        highlightTheaterWord(lineIdx, 0);
-        const totalChars = Math.max(1, ln.en.length);
-        const estMs = (totalChars / (14.4 * finalRate)) * 1000;
-        const t0 = Date.now();
-        theaterState.karaokeTimer = setInterval(() => {
-          if (tok !== theaterState.playToken || gotBoundary) {
-            clearInterval(theaterState.karaokeTimer); theaterState.karaokeTimer = null; return;
-          }
-          const elap = Date.now() - t0;
-          if (elap < 300) return;
-          const targetChar = Math.min(0.99, elap / Math.max(700, estMs)) * totalChars;
-          let hit = 0;
-          for (let i = 0; i < meta.length; i++) {
-            if (targetChar >= meta[i].start) hit = i; else break;
-          }
-          highlightTheaterWord(lineIdx, hit);
-        }, 85);
-      };
-
       let ended = false;
       const onFinish = () => {
         if (ended || tok !== theaterState.playToken) return;
@@ -10105,9 +9969,7 @@ Reply ONLY with valid JSON:
         theaterState.speaking = false;
         document.querySelectorAll('.th-bubble.speaking').forEach(el => el.classList.remove('speaking')); setCastStageSpeaker('theaterCastStage', null);
         if (theaterState.karaokeTimer) { clearInterval(theaterState.karaokeTimer); theaterState.karaokeTimer = null; }
-        stopKeepAlive();
         highlightTheaterWord(lineIdx, meta.length);
-        // Mark done if reached last line
         if (lineIdx >= conv.lines.length - 1) {
           if (!Array.isArray(store.theaterDone)) store.theaterDone = [];
           if (!store.theaterDone.includes(conv.id)) {
@@ -10115,7 +9977,6 @@ Reply ONLY with valid JSON:
             save();
           }
         }
-        // Only auto-advance if user explicitly enabled Auto-Play mode!
         const nextLnAuto = conv.lines[lineIdx + 1];
         const isNextUserRole = !!(theaterState.roleId && nextLnAuto && nextLnAuto.sp === theaterState.roleId);
         if (store.theaterAutoPlay && !isNextUserRole && !rateOverride && lineIdx + 1 < conv.lines.length) {
@@ -10127,13 +9988,20 @@ Reply ONLY with valid JSON:
           }, 750);
         }
       };
-      u.onend = onFinish;
-      u.onerror = onFinish;
-
-      setTimeout(() => {
+      requestAndPlayAiVoice(ln.en, 'en', finalRate, sp.slot || 'f1', () => {
         if (tok !== theaterState.playToken) return;
-        try { window.speechSynthesis.speak(u); } catch (e) { onFinish(); }
-      }, 40);
+        highlightTheaterWord(lineIdx, 0);
+        const totalChars = Math.max(1, ln.en.length);
+        const estMs = (totalChars / (14.4 * finalRate)) * 1000;
+        const t0 = Date.now();
+        theaterState.karaokeTimer = setInterval(() => {
+          if (tok !== theaterState.playToken) { clearInterval(theaterState.karaokeTimer); theaterState.karaokeTimer = null; return; }
+          const targetChar = Math.min(0.99, (Date.now() - t0) / Math.max(700, estMs)) * totalChars;
+          let hit = 0;
+          for (let i = 0; i < meta.length; i++) { if (targetChar >= meta[i].start) hit = i; else break; }
+          highlightTheaterWord(lineIdx, hit);
+        }, 85);
+      }, onFinish);
     }
 
     function renderTheaterApp(app, skipScrollTop) {
@@ -10895,29 +10763,11 @@ Reply ONLY with valid JSON:
     // Settings
     const setModal = document.getElementById('setModal');
     function populateVoiceSelects() {
-      const voices = ('speechSynthesis' in window) ? (window.speechSynthesis.getVoices() || []) : [];
-      const map = [
-        { id: 'vPickEn', code: 'en', pref: 'en' },
-        { id: 'vPickZh', code: 'zh', pref: 'zh' },
-        { id: 'vPickJa', code: 'ja', pref: 'ja' },
-      ];
-      map.forEach(item => {
-        const sel = document.getElementById(item.id);
+      ['vPickEn', 'vPickZh', 'vPickJa'].forEach(id => {
+        const sel = document.getElementById(id);
         if (!sel) return;
-        const list = getRankedVoices(item.code);
-        const cur = (store.voices && store.voices[item.code]) || '';
-        sel.innerHTML = `<option value="">อัตโนมัติตามเครื่อง</option>` +
-          list.map(v => { const t = getVoiceTier(v); return `<option value="${esc(v.name)}" ${v.name === cur ? 'selected' : ''}>${t.tier === 'neural' ? '✨ ' : (t.tier === 'hd' ? '⭐ ' : '')}${esc(v.name)} (${esc(v.lang)})</option>`; }).join('');
-        sel.onchange = () => {
-          if (!store.voices) store.voices = { en: '', zh: '', ja: '' };
-          store.voices[item.code] = sel.value;
-          save();
-          toast('🔊 บันทึกเสียงอ่านที่เลือกแล้วครับ');
-        };
+        sel.innerHTML = `<option value="gemini-ai" selected>✨ Gemini Native AI Voice (Zero-Siri)</option>`;
       });
-    }
-    if ('speechSynthesis' in window && 'onvoiceschanged' in window.speechSynthesis) {
-      window.speechSynthesis.onvoiceschanged = populateVoiceSelects;
     }
     function openSettings() {
       document.getElementById('mTheme').textContent = store.light ? '🌙 ธีมมืด' : '☀️ ธีมสว่าง';

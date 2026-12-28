@@ -1,4 +1,4 @@
-const CACHE = 'meow-lang-v9-2-pingo-clean';
+const CACHE = 'meow-lang-v9-3-zero-siri';
 const ASSETS = [
   './',
   './index.html',

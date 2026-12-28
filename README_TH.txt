@@ -1,17 +1,18 @@
-Meow Lang Academy V9.2 PINGO CLEAN & REAL VOICE (แก้ปัญหาจอมือถือ + หน้าจอมินิมอล + เสียงคนจริงจาก Gemini TTS)
-====================================================================================================
-สิ่งที่ยกเครื่องใหม่ใน V9.2 PINGO CLEAN:
-1. ล็อกจอมือถือ 100% ไม่ซูม ไม่โดนแถบบน/ล่างบัง:
-   - viewport ล็อก maximum-scale=1.0, user-scalable=no, viewport-fit=cover + touch-action: manipulation
-   - ช่อง input/textarea ทุกจุดตั้ง font-size: 16px ป้องกัน iPhone/Safari ซูมอัตโนมัติ
-   - เว้นขอบบนด้วย env(safe-area-inset-top) และใช้ความสูง 100dvh เต็มจอพอดี
-2. หน้าจอโหมดคุยแบบ Minimalist Pingo AI สะอาดตา:
-   - เหลือเฉพาะปุ่มย้อนกลับ, ปุ่มเมนู ☰ มุมบนขวา, ตัวกลมเรืองแสงใหญ่กลางจอ, การ์ดซับไตเติล + คำอ่านไทย/แปลไทย/ปุ่มฟังช้า 0.75x, ปุ่มไมค์ใหญ่ปุ่มเดียว และช่องพิมพ์ส่งด้านล่าง
-   - ย้ายตัวเลือกเปลี่ยนตัวละคร, ด่าน 60 วิ, ระดับความปากแซ่บ, โพยช่วยชีวิต, สมุดคำโดนด่า และการ์ด 9:16 เข้าไปในเมนู ☰ เรียบร้อย
-3. แก้บั๊กไมค์ค้าง/กดปุ่มอื่นไม่ได้:
-   - เพิ่ม Watchdog รีเซ็ตไมค์อัตโนมัติเมื่อค้างเกิน 10 วินาที ไม่ล็อกหน้าจอและกดปุ่มอื่นหรือพิมพ์ข้อความส่งได้ตลอดเวลา
-4. อัปเกรดเสียงพูดเป็นเสียงคนจริงมีอารมณ์ใน api/chat.js:
-   - เรียกใช้ Gemini Native Expressive TTS (gemini-2.5-flash-preview-tts) ผ่าน GEMINI_API_KEY เดิมบน Vercel แล้วส่งกลับเป็นไฟล์เสียง WAV (Base64) เล่นผ่าน Web Audio API ลื่นบน iPhone/Android (มี fallback อัตโนมัติหากยังไม่ได้ตั้งค่าคีย์บน Vercel)
+Meow Lang Academy — V9.3 ZERO-SIRI & FIXED LAYOUT
+==================================================
+อัปเกรดแก้ปัญหาการใช้งานจริงครบทั้ง 3 จุด:
+1. แก้ Layout ช่องพิมพ์ด้านล่างโดนปุ่ม "ส่ง" เบียด:
+   - ลบ class .btn-primary (width: 100%) ออกจากปุ่มส่ง
+   - จัด Flexbox ใหม่: input ใช้ flex: 1; min-width: 0; height: 48px; font-size: 16px; ปุ่มส่งและไมค์ใช้ flex-shrink: 0; width: auto; padding: 0 20px; พร้อม z-index: 999; pointer-events: auto;
+2. ลบเสียง Siri (window.speechSynthesis) ทิ้งถาวร 100%:
+   - ไม่มีโค้ดเรียก window.speechSynthesis หรือ SpeechSynthesisUtterance เหลืออยู่ใน index.html
+   - เล่นเสียง AI คุณภาพสูงจาก api/chat.js (Base64 WAV/MP3) ผ่านแท็ก <audio> เท่านั้น
+   - หากเรียก API เสียงไม่สำเร็จ จะแสดงแถบแจ้งเตือน Error ชัดเจนบนหน้าจอแทนการแอบสลับไปใช้เสียง Siri
+3. แก้บั๊กมีเสียงภาษาอังกฤษพูดต่อท้ายประโยคไทย:
+   - api/chat.js แยก JSON ชัดเจนเป็น speechText (ภาษาไทยล้วนสำหรับสังเคราะห์เสียงพูดเท่านั้น) และ displayText + englishExample (แสดงบนหน้าจอเท่านั้น)
+   - เพิ่มปุ่มลำโพงแยกต่างหาก (🔊 ฟังประโยคอังกฤษ และ 🐢 ฟังช้า 0.75x) สำหรับกดฟังประโยคภาษาอังกฤษเมื่อต้องการ
 
-วิธีอัปเดตขึ้น GitHub + Vercel:
-อัปโหลด index.html, api/chat.js, sw.js, manifest.json (หรือครบทั้ง 17 ไฟล์) ลงในรีโป meow-lang-academy และตั้งค่า GEMINI_API_KEY ใน Vercel Environment Variables แล้ว Redeploy ครับ
+วิธีอัปเดตขึ้น Vercel:
+1. อัปโหลดไฟล์ index.html, api/chat.js, sw.js (หรือทั้ง 17 ไฟล์) ทับใน GitHub repo meow-lang-academy
+2. ตรวจสอบว่าตั้งค่า GEMINI_API_KEY ใน Vercel > Settings > Environment Variables เรียบร้อยแล้ว
+3. กด Redeploy ใน Vercel

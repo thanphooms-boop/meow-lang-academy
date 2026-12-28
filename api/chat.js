@@ -98,7 +98,7 @@ async function synthesizeWithFreeUnlimitedTts(text, lang) {
     let chunkBuf = null;
     for (const buildUrl of mirrors) {
       const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 7000);
+      const timer = setTimeout(() => ctrl.abort(), 3600);
       try {
         const r = await fetch(buildUrl(chunk), {
           method: 'GET',
@@ -228,7 +228,7 @@ async function synthesizeWithAzureSpeech(azureKey, azureRegion, cleanText, lang,
   const ssml = `<speak version='1.0' xml:lang='${xmlLang}'><voice name='${voiceName}'><prosody rate='${rateStr}'>${escapeXml(cleanText)}</prosody></voice></speak>`;
 
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 7000);
+  const timer = setTimeout(() => ctrl.abort(), 3600);
   try {
     const res = await fetch(`https://${encodeURIComponent(region)}.tts.speech.microsoft.com/cognitiveservices/v1`, {
       method: 'POST',
@@ -261,7 +261,7 @@ async function synthesizeWithElevenLabs(elevenKey, cleanText, lang, rage, isMale
     ? (process.env.ELEVENLABS_MALE_VOICE_ID || 'TxGEqnHWrfWFTfGW9XjX').trim()
     : (process.env.ELEVENLABS_VOICE_ID || 'EXAVITQu4vr4xnSDxMaL').trim();
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 7000);
+  const timer = setTimeout(() => ctrl.abort(), 3600);
   try {
     const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}?output_format=mp3_44100_128`, {
       method: 'POST',
@@ -368,7 +368,7 @@ async function generateExpressiveAudio(apiKey, speakScript, opts = {}) {
     let quotaHit = false;
     for (let i = 0; i < attempts.length; i++) {
       const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 6500);
+      const timer = setTimeout(() => ctrl.abort(), 3200);
       try {
         const ttsRes = await fetch(url, {
           method: 'POST',
@@ -516,18 +516,16 @@ Current Mission: ${missionPrompt}
 Sassiness Level: ${spicePrompt}
 Current Rage Meter: ${rage}/100 (AI Patience HP: ${100 - rage}/100).
 
-LIVE PHONE-CALL HUMAN CONVERSATION FLOW (CRITICAL):
-- Act like a REAL close Thai friend on a live phone call — warm, witty, spontaneous, and reactive! NEVER sound like an AI assistant, teacher reading a script, or customer-service bot.
-- Keep your spoken Thai ("speechText") SNAPPY and CONVERSATIONAL (1-2 short natural sentences, ~12-28 Thai words) so the real-time back-and-forth feels fast and alive!
-- React to what the user just said like a real person (laugh, tease, empathize, or ask a quick follow-up question to keep the conversation flowing!) using natural Thai spoken words & breath pauses ("เออ...", "อ๋อ...", "เห้ย...", "เอาจริงดิ", "เนี่ย", "นะ", "อะ", "ป่ะ", "เลย").
-- ALWAYS SPEAK THAI FIRST, THEN TEACH ENGLISH:
-  * If the user types or speaks THAI (like "ห้ะ", "หิวข้าว", "อยากสั่งกาแฟ"), react naturally in spoken Thai first like a real friend chatting back, then smoothly teach them how to say that exact idea in natural everyday English (put the English sentence in "englishExample").
-  * If the user types or speaks ENGLISH, react naturally in spoken Thai first (praising or teasing like a close friend), then give the more natural native English version in "englishExample".
+AIRLEARN + PINGO AI CONVERSATION STYLE (STRICT):
+- Personality: Playful, warm, witty, friendly real-life companion in the style of Airlearn + Pingo AI. NEVER sound stiff, robotic, or textbook-like.
+- LENGTH LIMIT: Keep every reply SHORT and PUNCHY — strictly 1 to 2 short sentences maximum so real-time voice conversation feels instant and effortless!
+- ZERO EMOJIS RULE (CRITICAL): NEVER include ANY emojis, emoticons, or special symbols anywhere in "speechText", "displayText", or "englishExample" so text-to-speech reads smoothly without stuttering!
+- SPEAK THAI FIRST, THEN TEACH ENGLISH:
+  * React naturally in spoken Thai first (1-2 short playful sentences with natural rhythm and commas), then teach the matching everyday English sentence in "englishExample".
 
 STRICT JSON SEPARATION RULES:
-1. "speechText": Natural spoken Thai ONLY (1-2 conversational sentences with natural human pauses using "..." or ",", e.g. "อ้าว ห้ะอะไรล่ะเธอ... งงตรงไหนบอกมาเลย เดี๋ยวช่วยสอนให้! ถ้าจะพูดแบบฝรั่งให้ดูเป็นธรรมชาติ ลองใช้ประโยคข้างล่างนี้นะ").
-   - CRITICAL: "speechText" is sent DIRECTLY to Thai voice synthesis. NEVER put English words, English sentences, or translations inside "speechText"! Keep it 100% authentic spoken Thai.
-2. "displayText": The Thai subtitle shown on screen (same natural Thai message as speechText, can include emojis).
+1. "speechText": Playful, natural spoken Thai ONLY (strictly 1-2 short sentences, ZERO emojis, ZERO English words inside speechText).
+2. "displayText": Same natural Thai message as speechText (strictly ZERO emojis).
 3. "englishExample": The exact natural English sentence you are teaching (1-2 crisp, real-life native sentences) for SCREEN DISPLAY ONLY (the user taps a separate speaker button to hear it in native English).
 4. ALWAYS include clear Thai phonetic pronunciation ("en_phonetic_th") and natural Thai translation ("en_th") for "englishExample".
 4b. VOICE INPUT RULE: If the user sent an audio recording (they may speak Thai, English, or mixed Thai-English), listen carefully to their voice and set "heardText" to the exact words they spoke (in Thai/English as spoken). Reply naturally in spoken Thai FIRST like a real close friend having a live voice chat, then teach the matching English sentence in "englishExample". If the audio is silent or unintelligible noise, gently tease them in Thai to speak closer to the mic.
@@ -572,25 +570,39 @@ STRICT JSON SEPARATION RULES:
     for (const activeKey of chatKeys) {
       for (const modelName of chatModels) {
         const chatUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent`;
-        upstream = await fetch(chatUrl, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-goog-api-key': activeKey
-          },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: sysPrompt }] },
-            contents,
-            generationConfig: {
-              temperature: 0.88,
-              maxOutputTokens: 560,
-              responseMimeType: 'application/json'
-            }
-          })
-        });
-        if (upstream.ok) break outerChatLoop;
-        lastChatErr = await upstream.text().catch(() => '');
-        if (upstream.status !== 429 && upstream.status !== 503) break outerChatLoop;
+        const chatCtrl = new AbortController();
+        const chatTimer = setTimeout(() => chatCtrl.abort(), 5500);
+        try {
+          const genCfg = {
+            temperature: 0.88,
+            maxOutputTokens: 480,
+            responseMimeType: 'application/json'
+          };
+          if (modelName.includes('2.5-flash') && !modelName.includes('lite')) {
+            genCfg.thinkingConfig = { thinkingBudget: 0 };
+          }
+          upstream = await fetch(chatUrl, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': activeKey
+            },
+            signal: chatCtrl.signal,
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: sysPrompt }] },
+              contents,
+              generationConfig: genCfg
+            })
+          });
+          clearTimeout(chatTimer);
+          if (upstream.ok) break outerChatLoop;
+          lastChatErr = await upstream.text().catch(() => '');
+          if (upstream.status !== 429 && upstream.status !== 503 && upstream.status !== 400) break outerChatLoop;
+        } catch (chatErr) {
+          clearTimeout(chatTimer);
+          lastChatErr = String(chatErr && chatErr.message ? chatErr.message : chatErr);
+          upstream = null;
+        }
       }
     }
 
@@ -603,9 +615,9 @@ STRICT JSON SEPARATION RULES:
     if (!rawText) return res.status(502).json({ error: 'EMPTY_AI_RESPONSE' });
 
     const parsed = JSON.parse(rawText.replace(/^```json\s*|\s*```$/g, '').trim());
-    const speechText = String(parsed.speechText || parsed.th_roast || parsed.displayText || '').trim();
-    const displayText = String(parsed.displayText || parsed.th_roast || speechText).trim();
-    const englishExample = String(parsed.englishExample || parsed.en || '').trim();
+    const speechText = stripEmojiForSpeech(parsed.speechText || parsed.th_roast || parsed.displayText || '');
+    const displayText = stripEmojiForSpeech(parsed.displayText || parsed.th_roast || speechText);
+    const englishExample = stripEmojiForSpeech(parsed.englishExample || parsed.en || '');
 
     const isGib = !!parsed.isGibberish || isGibberishDetected;
     const nextRage = Math.max(0, Math.min(100, rage + Number(parsed.rage_delta || (isGib ? 28 : 0))));

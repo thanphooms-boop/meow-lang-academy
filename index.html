@@ -9312,7 +9312,7 @@
       };
     }
 
-    async function callTooterGeminiReply(userText) {
+    async function callTooterGeminiReply(userText, voicePayload = null) {
       const p = AI_CALL_PERSONAS[aiCallState.charKey] || AI_CALL_PERSONAS.orb;
       const sp = SPICE_LEVELS[aiCallState.spice] || SPICE_LEVELS.sarcastic;
       const m = SURVIVAL_MISSIONS[aiCallState.missionId] || SURVIVAL_MISSIONS.free;
@@ -9328,6 +9328,8 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             userText,
+            userAudioBase64: voicePayload && voicePayload.audioBase64 ? voicePayload.audioBase64 : '',
+            userAudioMime: voicePayload && voicePayload.audioMime ? voicePayload.audioMime : '',
             personaStyle: p.style,
             missionPrompt: m.rolePrompt,
             spicePrompt: sp.prompt,
@@ -9350,6 +9352,8 @@
               isMistake: !!parsed.isMistake || !!parsed.isGibberish || (Array.isArray(parsed.wrong_words) && parsed.wrong_words.length > 0),
               isGibberish: !!parsed.isGibberish,
               recommendedRate: Number(parsed.recommendedRate || 1.0),
+              heardText: String(parsed.heardText || userText || '').trim(),
+              audioEngine: String(parsed.audioEngine || ''),
               speechText: sText,
               displayText: dText,
               englishExample: enEx,
@@ -9465,19 +9469,24 @@ Reply ONLY with valid JSON:
       return fb;
     }
 
-    async function handleAiCallSend(userText) {
+    async function handleAiCallSend(userText, voicePayload = null) {
       const clean = String(userText || '').trim();
-      if (!clean) return;
+      const hasVoice = !!(voicePayload && voicePayload.audioBase64);
+      if (!clean && !hasVoice) return;
       stopAiCallAudio();
       haptic('tap');
-      aiCallState.interimText = '';
+      aiCallState.interimText = hasVoice ? '🧠 กำลังฟังเสียงของคุณ...' : '';
       aiCallState.rescueOpen = false;
-      aiCallState.messages.push({ who: 'user', en: clean, th_roast: '' });
+      const userMsgEntry = { who: 'user', en: clean || '🎤 (ข้อความเสียง)', th_roast: '' };
+      aiCallState.messages.push(userMsgEntry);
       aiCallState.status = 'thinking';
       logStudyActivity();
       renderAiCallScreen(document.getElementById('app'), true);
 
-      const reply = await callTooterGeminiReply(clean);
+      const reply = await callTooterGeminiReply(clean, voicePayload);
+      if (hasVoice && reply && reply.heardText) {
+        userMsgEntry.en = reply.heardText;
+      }
       const isGibNow = !!reply.isGibberish || isClientGibberish(clean);
       aiCallState.gibberishStreak = isGibNow ? (Number(aiCallState.gibberishStreak || 0) + 1) : 0;
       const prevRage = aiCallState.rage;
@@ -9560,146 +9569,161 @@ Reply ONLY with valid JSON:
       return false;
     }
 
-    function toggleAiCallMic() {
-      // If already listening, tapping stop finalizes & sends whatever was heard (including iOS interim text)
-      if (aiCallState.status === 'listening') {
-        unlockMobileAudioOnce(true);
-        const activeRec = aiCallState.listeningRec;
-        if (activeRec && typeof activeRec._manualStopAndSend === 'function') {
-          activeRec._manualStopAndSend();
-          return;
-        }
-        stopAiCallAudio();
-        aiCallState.interimText = '';
-        updateAiCallStageVisuals();
-        return;
+    let _activeMediaRecorder = null;
+    let _activeMediaStream = null;
+    let _activeRecChunks = [];
+    let _activeRecTimer = null;
+    let _activeRecSeconds = 0;
+
+    function cleanupRealMicStream() {
+      if (_activeRecTimer) { clearInterval(_activeRecTimer); _activeRecTimer = null; }
+      clearMicWatchdog();
+      stopMicLevelMeter();
+      if (_activeMediaStream) {
+        try { _activeMediaStream.getTracks().forEach(t => t.stop()); } catch (e) {}
+        _activeMediaStream = null;
       }
+      _activeMediaRecorder = null;
+      _activeRecChunks = [];
+    }
 
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) {
-        if (IS_ANDROID) showWebViewHelperBanner('เปิดใน Chrome เพื่อใช้ไมค์พูดสด หรือพิมพ์ข้อความส่งด้านล่างได้ทันทีครับ');
-        toast('⚠️ เบราว์เซอร์นี้ไม่รองรับไมค์พูดสด สามารถพิมพ์คุยในช่องด้านล่างแทนได้ทันทีครับ');
-        return;
-      }
+    function blobToBase64Pure(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          const dataUrl = String(reader.result || '');
+          const idx = dataUrl.indexOf(',');
+          resolve(idx >= 0 ? dataUrl.slice(idx + 1) : dataUrl);
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
 
-      // Stop any playing bot audio WITHOUT firing silent WAV primer right before rec.start()
-      // (playing <audio> in the same tick on iOS Safari breaks webkitSpeechRecognition AudioSession!)
-      stopAiCallAudio();
-
-      const chosenLang = aiCallState.micLang || 'th-TH';
-      const rec = new SR();
-      rec.lang = chosenLang;
-      rec.interimResults = true;
-      rec.maxAlternatives = 1;
-      rec.continuous = false;
-
-      let finalSpoken = '';
-      let latestInterim = '';
-      let handled = false;
-
-      const getCapturedText = () => (finalSpoken.trim() || latestInterim.trim());
-
-      const finishMic = (doSend) => {
-        if (handled) return;
-        handled = true;
-        clearMicWatchdog();
-        stopMicLevelMeter();
-        aiCallState.listeningRec = null;
-        const captured = getCapturedText();
-        if (doSend && captured) {
-          handleAiCallSend(captured);
-        } else {
+    async function toggleAiCallMic() {
+      // If currently recording -> tap to STOP and SEND voice immediately!
+      if (aiCallState.status === 'listening' && _activeMediaRecorder) {
+        unlockMobileAudioOnce(true); // Safe to unlock audio NOW right as user taps Send!
+        haptic('tap');
+        try {
+          if (_activeMediaRecorder.state === 'recording') {
+            _activeMediaRecorder.stop();
+          }
+        } catch (e) {
+          cleanupRealMicStream();
           aiCallState.status = 'idle';
           aiCallState.interimText = '';
           renderAiCallScreen(document.getElementById('app'), true);
         }
-      };
-
-      rec._manualStopAndSend = () => {
-        const captured = getCapturedText();
-        try { rec.stop(); } catch (e) {}
-        if (captured) {
-          finishMic(true);
-        } else {
-          finishMic(false);
-        }
-      };
-
-      rec.onresult = (ev) => {
-        let interim = '';
-        let fullFinal = '';
-        for (let i = 0; i < ev.results.length; i++) {
-          const tr = (ev.results[i] && ev.results[i][0] && ev.results[i][0].transcript) ? ev.results[i][0].transcript : '';
-          if (ev.results[i].isFinal) fullFinal += tr + ' ';
-          else interim += tr;
-        }
-        if (fullFinal.trim()) finalSpoken = fullFinal.trim();
-        latestInterim = (fullFinal + interim).trim();
-        const liveTxt = latestInterim || finalSpoken;
-        aiCallState.interimText = liveTxt;
-        const subEl = document.getElementById('liveTranscriptText');
-        if (subEl) subEl.textContent = liveTxt || '🎤 กำลังฟัง...';
-        if (finalSpoken.trim()) {
-          try { rec.stop(); } catch (e) {}
-        }
-      };
-
-      rec.onerror = (ev) => {
-        const errCode = (ev && ev.error) ? String(ev.error) : '';
-        const captured = getCapturedText();
-        if (captured) {
-          finishMic(true);
-          return;
-        }
-        finishMic(false);
-        if (errCode === 'not-allowed' || errCode === 'service-not-allowed') {
-          toast('⚠️ iPhone ยังไม่ได้อนุญาตไมค์หรือ Dictation: ไปที่ การตั้งค่า > Safari > ไมโครโฟน (อนุญาต) และเปิด "การป้อนตามคำบอก" ในแป้นพิมพ์ครับ');
-        } else if (errCode === 'audio-capture') {
-          toast('⚠️ ไม่พบไมโครโฟน หรือมีแอปอื่นใช้งานไมค์อยู่ครับ');
-        } else if (errCode === 'network') {
-          toast('⚠️ เน็ตสะดุดชั่วคราวทำให้จับเสียงไม่ได้ ลองแตะไมค์ใหม่อีกครั้งครับ');
-        } else if (errCode !== 'aborted') {
-          toast(chosenLang === 'th-TH'
-            ? '🎤 ไม่ได้ยินเสียงภาษาไทย ลองพูดใกล้ไมค์แล้วแตะ ⏹ เมื่อพูดจบครับ'
-            : '🎤 ไม่ได้ยินเสียงภาษาอังกฤษ ลองพูดใกล้ไมค์ หรือกดสลับเป็น 🇹🇭 ไมค์: ไทย ครับ');
-        }
-      };
-
-      rec.onend = () => {
-        finishMic(!!getCapturedText());
-      };
-
-      // Start recognition IMMEDIATELY inside the synchronous user tap gesture BEFORE re-rendering DOM!
-      try {
-        rec.start();
-      } catch (e) {
-        finishMic(false);
-        toast('⚠️ เปิดไมค์ไม่สำเร็จ ลองแตะใหม่อีกครั้งหรือพิมพ์ส่งด้านล่างได้เลยครับ');
         return;
       }
 
-      aiCallState.listeningRec = rec;
-      aiCallState.status = 'listening';
-      aiCallState.interimText = chosenLang === 'th-TH'
-        ? '🎤 กำลังฟังภาษาไทย... พูดได้เลยครับ (พูดจบแตะ ⏹)'
-        : '🎤 กำลังฟังภาษาอังกฤษ... พูดได้เลยครับ (พูดจบแตะ ⏹)';
-      haptic('tap');
-      renderAiCallScreen(document.getElementById('app'), true);
-      const wrap = document.getElementById('micLevelWrap');
-      if (wrap) wrap.classList.add('active');
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+        toast('⚠️ เบราว์เซอร์นี้ไม่รองรับการอัดเสียง กรุณาเปิดใน Safari หรือ Chrome แล้วอนุญาตไมโครโฟนครับ');
+        return;
+      }
 
-      // 18-Second Auto-Reset Watchdog
-      clearMicWatchdog();
-      _micWatchdogTimer = setTimeout(() => {
-        if (handled) return;
-        try { rec.stop(); } catch (e) {}
-        if (getCapturedText()) {
-          finishMic(true);
-        } else {
-          finishMic(false);
-          toast('🔄 หมดเวลาฟัง (18 วิ) แตะไมค์พูดใหม่หรือพิมพ์ส่งได้เลยครับ');
+      stopAiCallAudio();
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        _activeMediaStream = stream;
+        _activeRecChunks = [];
+
+        // Pick best compatible audio MIME (iPhone Safari uses audio/mp4, Chrome/Android uses audio/webm)
+        const mimeCandidates = [
+          'audio/webm;codecs=opus',
+          'audio/webm',
+          'audio/mp4',
+          'audio/aac',
+          'audio/ogg;codecs=opus'
+        ];
+        let chosenMime = '';
+        if (typeof MediaRecorder.isTypeSupported === 'function') {
+          for (const m of mimeCandidates) {
+            if (MediaRecorder.isTypeSupported(m)) { chosenMime = m; break; }
+          }
         }
-      }, 18000);
+
+        const recorder = chosenMime ? new MediaRecorder(stream, { mimeType: chosenMime }) : new MediaRecorder(stream);
+        _activeMediaRecorder = recorder;
+
+        recorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) _activeRecChunks.push(ev.data);
+        };
+
+        recorder.onstop = async () => {
+          const chunks = _activeRecChunks.slice();
+          const finalMime = (recorder.mimeType || chosenMime || 'audio/webm').split(';')[0].trim() || 'audio/webm';
+          cleanupRealMicStream();
+
+          if (!chunks.length) {
+            aiCallState.status = 'idle';
+            aiCallState.interimText = '';
+            renderAiCallScreen(document.getElementById('app'), true);
+            toast('🎤 ไม่พบเสียงที่บันทึก ลองกดพูดใหม่อีกครั้งครับ');
+            return;
+          }
+
+          const blob = new Blob(chunks, { type: finalMime });
+          if (blob.size < 400) {
+            aiCallState.status = 'idle';
+            aiCallState.interimText = '';
+            renderAiCallScreen(document.getElementById('app'), true);
+            toast('🎤 เสียงสั้นเกินไป กดไมค์แล้วพูดให้จบประโยคค่อยแตะ ⏹ ส่งเสียง ครับ');
+            return;
+          }
+
+          try {
+            const b64 = await blobToBase64Pure(blob);
+            handleAiCallSend('', { audioBase64: b64, audioMime: finalMime });
+          } catch (err) {
+            aiCallState.status = 'idle';
+            aiCallState.interimText = '';
+            renderAiCallScreen(document.getElementById('app'), true);
+            toast('⚠️ แปลงไฟล์เสียงไม่สำเร็จ ลองใหม่อีกครั้งครับ');
+          }
+        };
+
+        recorder.start(250);
+        aiCallState.status = 'listening';
+        _activeRecSeconds = 0;
+        aiCallState.interimText = '🔴 กำลังฟัง (0 วิ)... พูดไทยหรืออังกฤษได้เลย พูดจบแตะ ⏹ ส่งเสียง';
+        haptic('tap');
+        renderAiCallScreen(document.getElementById('app'), true);
+        const wrap = document.getElementById('micLevelWrap');
+        if (wrap) wrap.classList.add('active');
+
+        _activeRecTimer = setInterval(() => {
+          _activeRecSeconds++;
+          const txt = `🔴 กำลังฟัง (${_activeRecSeconds} วิ)... พูดไทยหรืออังกฤษได้เลย พูดจบแตะ ⏹ ส่งเสียง`;
+          aiCallState.interimText = txt;
+          const subEl = document.getElementById('liveTranscriptText');
+          if (subEl) subEl.textContent = txt;
+        }, 1000);
+
+        // Max 20-second safety auto-send
+        clearMicWatchdog();
+        _micWatchdogTimer = setTimeout(() => {
+          if (_activeMediaRecorder && _activeMediaRecorder.state === 'recording') {
+            try { _activeMediaRecorder.stop(); } catch (e) {}
+          }
+        }, 20000);
+
+      } catch (e) {
+        cleanupRealMicStream();
+        aiCallState.status = 'idle';
+        aiCallState.interimText = '';
+        renderAiCallScreen(document.getElementById('app'), true);
+        const name = e && e.name ? e.name : '';
+        if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
+          toast('⚠️ ยังไม่ได้อนุญาตไมโครโฟน: กดรูปแม่กุญแจ/aA ข้างช่องเว็บ แล้วเลือก "อนุญาตไมโครโฟน" ครับ');
+        } else if (name === 'NotFoundError') {
+          toast('⚠️ ไม่พบไมโครโฟนในเครื่องนี้ครับ');
+        } else {
+          toast('⚠️ เปิดไมค์ไม่สำเร็จ (' + (name || 'unknown') + ') ลองรีเฟรชหน้าแล้วกดใหม่อีกครั้งครับ');
+        }
+      }
     }
 
     // Pillar 5: Mistake Deck Modal (สมุดจดคำโดนด่า)
@@ -10163,8 +10187,7 @@ Reply ONLY with valid JSON:
             <span class="mic-level-bar"></span><span class="mic-level-bar"></span><span class="mic-level-bar"></span><span class="mic-level-bar"></span><span class="mic-level-bar"></span><span class="mic-level-bar"></span><span class="mic-level-bar"></span>
           </div>
           <div class="pingo-mic-row">
-            <button type="button" class="pingo-mic-lang-btn ${aiCallState.micLang === 'th-TH' ? 'is-th' : 'is-en'}" id="aiCallMicLangBtn" title="สลับภาษาไมค์ระหว่างไทยกับอังกฤษ">${aiCallState.micLang === 'th-TH' ? '🇹🇭 ไมค์: ไทย' : '🇺🇸 ไมค์: อังกฤษ'}</button>
-            <button type="button" class="aicall-mic-btn pingo-mic-btn ${aiCallState.status === 'listening' ? 'live' : ''}" id="aiCallMicBtn" title="แตะเพื่อพูดโต้ตอบ">${aiCallState.status === 'listening' ? '⏹' : '🎤'}</button>
+            <button type="button" class="aicall-mic-btn pingo-mic-btn ${aiCallState.status === 'listening' ? 'live' : ''}" id="aiCallMicBtn" title="แตะเพื่อพูดไทยหรืออังกฤษได้เลย">${aiCallState.status === 'listening' ? '⏹ ส่งเสียง' : '🎤 กดพูด (ไทย/อังกฤษ)'}</button>
           </div>
           <div class="live-typing-preview" id="liveTypingPreview"></div>
           <div class="pingo-type-row">

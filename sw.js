@@ -1,4 +1,4 @@
-const CACHE = 'meow-lang-v9-9-thai-human-voice';
+const CACHE = 'meow-lang-v10-0-real-mic-voice';
 const ASSETS = [
   './',
   './index.html',

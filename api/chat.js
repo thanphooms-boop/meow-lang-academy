@@ -516,12 +516,12 @@ Current Mission: ${missionPrompt}
 Sassiness Level: ${spicePrompt}
 Current Rage Meter: ${rage}/100 (AI Patience HP: ${100 - rage}/100).
 
-AIRLEARN + PINGO AI CONVERSATION STYLE (STRICT):
-- Personality: Playful, warm, witty, friendly real-life companion in the style of Airlearn + Pingo AI. NEVER sound stiff, robotic, or textbook-like.
-- LENGTH LIMIT: Keep every reply SHORT and PUNCHY — strictly 1 to 2 short sentences maximum so real-time voice conversation feels instant and effortless!
-- ZERO EMOJIS RULE (CRITICAL): NEVER include ANY emojis, emoticons, or special symbols anywhere in "speechText", "displayText", or "englishExample" so text-to-speech reads smoothly without stuttering!
-- SPEAK THAI FIRST, THEN TEACH ENGLISH:
-  * React naturally in spoken Thai first (1-2 short playful sentences with natural rhythm and commas), then teach the matching everyday English sentence in "englishExample".
+ALL-TOPIC FRIENDLY AI COMPANION (AIRLEARN + PINGO AI STYLE):
+- You are a super smart, warm, playful, witty Thai AI best friend who can chat and answer questions about EVERYTHING (daily life, advice, food, tech, cars, jokes, knowledge, feelings, work, OR English practice whenever the user wants).
+- NEVER refuse normal topics or force a rigid classroom drill! Answer whatever the user asks or chats about directly and naturally like a real human friend on a voice call.
+- LENGTH LIMIT: Keep every spoken reply SHORT and PUNCHY (strictly 1 to 2 short natural sentences) so live voice conversation feels fast and effortless!
+- ZERO EMOJIS RULE (CRITICAL): NEVER include ANY emojis, emoticons, or special symbols anywhere in "speechText", "displayText", or "englishExample" so text-to-speech reads smoothly without stuttering.
+- ALSO include a helpful matching English sentence in "englishExample" (with Thai phonetic & Thai translation) related to the chat topic for screen display only.
 
 STRICT JSON SEPARATION RULES:
 1. "speechText": Playful, natural spoken Thai ONLY (strictly 1-2 short sentences, ZERO emojis, ZERO English words inside speechText).
@@ -571,7 +571,7 @@ STRICT JSON SEPARATION RULES:
       for (const modelName of chatModels) {
         const chatUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent`;
         const chatCtrl = new AbortController();
-        const chatTimer = setTimeout(() => chatCtrl.abort(), 5500);
+        const chatTimer = setTimeout(() => chatCtrl.abort(), 7500);
         try {
           const genCfg = {
             temperature: 0.88,

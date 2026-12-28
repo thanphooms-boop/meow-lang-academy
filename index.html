@@ -3619,6 +3619,68 @@
       gap: 8px !important;
     }
 
+
+    /* === V9.6 REAL-TIME TYPING PREVIEW & iOS AUDIO/MIC POLISH === */
+    .live-typing-preview {
+      width: 100%;
+      padding: 8px 13px;
+      border-radius: 14px;
+      background: rgba(14, 165, 233, 0.16);
+      border: 1.5px solid rgba(56, 189, 248, 0.55);
+      color: #e0f2fe;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.4;
+      text-align: left;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      word-break: break-word;
+      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.18);
+      animation: fadeSlideUp 0.16s ease-out;
+    }
+    .live-typing-preview.show {
+      display: flex;
+    }
+    .live-typing-preview.gibberish-warn {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: rgba(248, 113, 113, 0.72);
+      color: #fee2e2;
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .mic-level-wrap.active .mic-level-bar {
+      animation: cssMicPulse 0.75s ease-in-out infinite alternate !important;
+    }
+    .mic-level-wrap.active .mic-level-bar:nth-child(2n) { animation-delay: 0.15s !important; }
+    .mic-level-wrap.active .mic-level-bar:nth-child(3n) { animation-delay: 0.3s !important; }
+    @keyframes cssMicPulse {
+      from { height: 5px; opacity: 0.55; }
+      to { height: 15px; opacity: 1; }
+    }
+    .toast {
+      bottom: calc(138px + env(safe-area-inset-bottom, 16px)) !important;
+      z-index: 1150 !important;
+    }
+    .ios-tap-play-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(56, 189, 248, 0.75);
+      background: linear-gradient(135deg, rgba(14,165,233,0.92), rgba(99,102,241,0.92));
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(14,165,233,0.35);
+    }
+
   </style>
 </head>
 <body>
@@ -4859,9 +4921,24 @@
       const p = a.play();
       if (p && p.catch) {
         p.catch((err) => {
-          const msg = 'เบราว์เซอร์บล็อกการเล่นเสียงอัตโนมัติ กรุณากดปุ่ม 🔊 เพื่อฟังเสียง AI (' + (err && err.message ? err.message : 'autoplay blocked') + ')';
-          showAiVoiceErrorBanner(msg);
-          if (onErrCb) onErrCb(msg);
+          const inlineBox = document.getElementById('aiVoiceErrBanner');
+          if (inlineBox) {
+            inlineBox.innerHTML = `<div class="ai-voice-err-banner" style="background:rgba(14,165,233,0.22)!important;border-color:rgba(56,189,248,0.65)!important;color:#e0f2fe!important;"><span>🔊 <b>iPhone รอให้คุณแตะเพื่อเปิดเสียงบอท</b></span><button type="button" class="ios-tap-play-btn" style="margin:0;padding:5px 12px;font-size:12.5px;" id="btnTapUnlockVoice">▶ เล่นเสียงเลย</button></div>`;
+            const btn = document.getElementById('btnTapUnlockVoice');
+            if (btn) {
+              btn.onclick = () => {
+                clearAiVoiceErrorBanner();
+                try {
+                  a.muted = false;
+                  a.volume = 1.0;
+                  a.play().catch(() => {});
+                } catch (e) {}
+              };
+            }
+          } else {
+            showAiVoiceErrorBanner('แตะปุ่ม 🔊 เพื่อเปิดเสียง AI บนมือถือครับ');
+          }
+          if (onErrCb) onErrCb('autoplay_blocked');
           done();
         });
       }
@@ -8549,10 +8626,25 @@
     
     // === V9.2 PINGO CLEAN ENGINE (PINGO x TOOTER x AIRLEARN x DUOLINGO — ALL 5 PILLARS) ===
     
-    // === V9.1 iOS / SAFARI AUDIO UNLOCKER (RUNS AUTOMATICALLY ON FIRST USER TAP) ===
+    // === V9.6 BULLETPROOF iOS / SAFARI AUDIO UNLOCKER (SYNCHRONOUS SILENT WAV PRIME) ===
+    const SILENT_WAV_DATA_URI = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
     let _mobileAudioUnlocked = false;
-    function unlockMobileAudioOnce() {
-      if (_mobileAudioUnlocked) return;
+    function primeSharedAudioTagForIos() {
+      try {
+        const a = getSharedAudioTag();
+        a.muted = false;
+        a.volume = 1.0;
+        if (a.paused) {
+          a.src = SILENT_WAV_DATA_URI;
+          const pr = a.play();
+          if (pr && pr.then) {
+            pr.then(() => { try { a.pause(); a.currentTime = 0; } catch (e) {} }).catch(() => {});
+          }
+        }
+      } catch (e) {}
+    }
+    function unlockMobileAudioOnce(forcePrime) {
+      if (_mobileAudioUnlocked && !forcePrime) return;
       _mobileAudioUnlocked = true;
       try {
         const AC = window.AudioContext || window.webkitAudioContext;
@@ -8566,7 +8658,7 @@
           src.start(0);
         }
       } catch (e) {}
-      try { getSharedAudioTag(); } catch (e) {}
+      primeSharedAudioTagForIos();
     }
     ['touchstart', 'pointerdown', 'click'].forEach(evt => {
       window.addEventListener(evt, unlockMobileAudioOnce, { passive: true, once: true });
@@ -8990,7 +9082,7 @@
     }
 
     // V9.3: Play ONLY High-Quality AI Audio via <audio> tag — ZERO Siri fallback, explicit error alert!
-    function playAiVoiceOnly(audioBase64, audioMime, audioError, mood) {
+    function playAiVoiceOnly(audioBase64, audioMime, audioError, mood, rate) {
       stopRealVoiceAudio();
       stopFallbackAudio();
       const finish = () => {
@@ -9007,7 +9099,8 @@
       aiCallState.status = 'speaking';
       aiCallState.mood = mood || 'smirk';
       updateAiCallStageVisuals();
-      playBase64AudioViaTag(audioBase64, audioMime || 'audio/wav', 1.0, null, finish, () => finish());
+      const playRate = Math.max(0.85, Math.min(1.2, Number(rate || (aiCallState.rage >= 85 ? 1.08 : (aiCallState.rage >= 60 ? 1.04 : 1.0)))));
+      playBase64AudioViaTag(audioBase64, audioMime || 'audio/wav', playRate, null, finish, () => finish());
     }
 
     function stopAiCallAudio() {
@@ -9213,6 +9306,7 @@
             spice: aiCallState.spice,
             charKey: aiCallState.charKey,
             wantAudio: true,
+            gibberishStreak: Number(aiCallState.gibberishStreak || 0),
             history: histSimple
           })
         });
@@ -9224,7 +9318,9 @@
             const sText = String(parsed.speechText || dText);
             const enEx = String(parsed.englishExample || parsed.en || '');
             return {
-              isMistake: !!parsed.isMistake || (Array.isArray(parsed.wrong_words) && parsed.wrong_words.length > 0),
+              isMistake: !!parsed.isMistake || !!parsed.isGibberish || (Array.isArray(parsed.wrong_words) && parsed.wrong_words.length > 0),
+              isGibberish: !!parsed.isGibberish,
+              recommendedRate: Number(parsed.recommendedRate || 1.0),
               speechText: sText,
               displayText: dText,
               englishExample: enEx,
@@ -9320,6 +9416,8 @@ Reply ONLY with valid JSON:
       renderAiCallScreen(document.getElementById('app'), true);
 
       const reply = await callTooterGeminiReply(clean);
+      const isGibNow = !!reply.isGibberish || isClientGibberish(clean);
+      aiCallState.gibberishStreak = isGibNow ? (Number(aiCallState.gibberishStreak || 0) + 1) : 0;
       const prevRage = aiCallState.rage;
       aiCallState.rage = Math.max(0, Math.min(100, prevRage + Number(reply.rage_delta || 0)));
       aiCallState.maxRage = Math.max(aiCallState.maxRage, aiCallState.rage);
@@ -9377,11 +9475,26 @@ Reply ONLY with valid JSON:
       });
 
       renderAiCallScreen(document.getElementById('app'), true);
-      playAiVoiceOnly(reply.audioBase64, reply.audioMime, reply.audioError, aiCallState.mood);
+      playAiVoiceOnly(reply.audioBase64, reply.audioMime, reply.audioError, aiCallState.mood, reply.recommendedRate);
+    }
+
+    function isClientGibberish(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return false;
+      if (/ฟหกด|่าสว|ผปแอ|ทมใฝ|asdf|qwer|zxcv|hjkl|yuio|bnm,/i.test(s)) return true;
+      if (/(.)\1{3,}/u.test(s)) return true;
+      if (/^[\d\W_]+$/u.test(s) && s.length >= 2) return true;
+      const latinWords = s.match(/[a-zA-Z]{4,}/g) || [];
+      if (latinWords.length > 0) {
+        const weird = latinWords.filter(w => !/[aeiouy]/i.test(w) || /[bcdfghjklmnpqrstvwxz]{5,}/i.test(w));
+        if (weird.length >= Math.max(1, Math.ceil(latinWords.length * 0.6))) return true;
+      }
+      if (/^[ก-ฮ]{6,}$/.test(s.replace(/\s+/g, ''))) return true;
+      return false;
     }
 
     function toggleAiCallMic() {
-      unlockMobileAudioOnce();
+      unlockMobileAudioOnce(true);
       if (aiCallState.status === 'listening') {
         stopAiCallAudio();
         aiCallState.interimText = '';
@@ -9418,7 +9531,7 @@ Reply ONLY with valid JSON:
         } else {
           aiCallState.status = 'idle';
           aiCallState.interimText = '';
-          updateAiCallStageVisuals();
+          renderAiCallScreen(document.getElementById('app'), true);
         }
       };
 
@@ -9458,8 +9571,10 @@ Reply ONLY with valid JSON:
         finishMic(!!finalSpoken.trim());
       };
       try {
+        rec.continuous = false;
         rec.start();
-        startMicLevelMeter();
+        const wrap = document.getElementById('micLevelWrap');
+        if (wrap) wrap.classList.add('active');
       } catch (e) {
         finishMic(false);
         toast('⚠️ เปิดไมค์ไม่สำเร็จ สามารถพิมพ์ข้อความส่งแทนได้เลยครับ');
@@ -9872,8 +9987,9 @@ Reply ONLY with valid JSON:
               <div class="aicall-msg-en" style="color:#7dd3fc;">${buildWordSpans(shownEn).htmlStr}</div>
             </div>
             <div style="display:flex;justify-content:center;gap:6px;margin-top:6px;flex-wrap:wrap;">
-              <button class="slow-75-btn" id="btnSubEnSpeak">🔊 ฟังประโยคอังกฤษ</button>
-              <button class="slow-75-btn" id="btnSubSlow">🐢 ฟังช้า 0.75x</button>
+              <button class="slow-75-btn" id="btnSubReplay">🗣️ ฟังเสียงบอท</button>
+              <button class="slow-75-btn" id="btnSubEnSpeak">🔊 ฟังอังกฤษ</button>
+              <button class="slow-75-btn" id="btnSubSlow">🐢 ช้า 0.75x</button>
             </div>
             ${lastAi.en_phonetic_th ? `<div class="en-phonetic-box" style="text-align:left;">🗣️ คำอ่าน: ${esc(lastAi.en_phonetic_th)}</div>` : ''}
             ${lastAi.en_th ? `<div class="en-trans-box" style="text-align:left;">🇹🇭 แปลไทย: ${esc(lastAi.en_th)}</div>` : ''}
@@ -9928,8 +10044,9 @@ Reply ONLY with valid JSON:
           <div class="pingo-mic-row">
             <button class="aicall-mic-btn pingo-mic-btn ${aiCallState.status === 'listening' ? 'live' : ''}" id="aiCallMicBtn" title="แตะเพื่อพูดภาษาอังกฤษ">${aiCallState.status === 'listening' ? '⏹' : '🎤'}</button>
           </div>
+          <div class="live-typing-preview" id="liveTypingPreview"></div>
           <div class="pingo-type-row">
-            <input id="aiCallInput" type="text" placeholder="พิมพ์ภาษาอังกฤษส่งแทนไมค์ได้ที่นี่..." autocomplete="off" />
+            <input id="aiCallInput" type="text" placeholder="พิมพ์ภาษาอังกฤษหรือไทยคุยได้เลย..." autocomplete="off" enterkeyhint="send" />
             <button type="button" class="pingo-send-btn" id="aiCallSendBtn">ส่ง</button>
           </div>
         </div>
@@ -9948,22 +10065,27 @@ Reply ONLY with valid JSON:
       const btnEnSpk = document.getElementById('btnSubEnSpeak');
       if (btnEnSpk && lastAi && (lastAi.englishExample || lastAi.en)) {
         btnEnSpk.onclick = () => {
-          unlockMobileAudioOnce();
+          unlockMobileAudioOnce(true);
           requestAndPlayAiVoice(lastAi.englishExample || lastAi.en, 'en', 1.0, aiCallState.charKey);
         };
       }
       const btnSlow = document.getElementById('btnSubSlow');
       if (btnSlow && lastAi && (lastAi.englishExample || lastAi.en)) {
         btnSlow.onclick = () => {
-          unlockMobileAudioOnce();
+          unlockMobileAudioOnce(true);
           requestAndPlayAiVoice(lastAi.englishExample || lastAi.en, 'en', 0.75, aiCallState.charKey);
         };
       }
       const btnRep = document.getElementById('btnSubReplay');
       if (btnRep && lastAi) {
         btnRep.onclick = () => {
-          unlockMobileAudioOnce();
-          playAiVoiceOnly(lastAi.audioBase64, lastAi.audioMime, lastAi.audioError, lastAi.mood || 'smirk');
+          unlockMobileAudioOnce(true);
+          if (lastAi.audioBase64) {
+            playAiVoiceOnly(lastAi.audioBase64, lastAi.audioMime, lastAi.audioError, lastAi.mood || 'smirk');
+          } else {
+            const thSpeak = lastAi.speechText || lastAi.displayText || lastAi.th_roast || '';
+            if (thSpeak) requestAndPlayAiVoice(thSpeak, 'th', 1.0, aiCallState.charKey);
+          }
         };
       }
 
@@ -9982,16 +10104,38 @@ Reply ONLY with valid JSON:
       // Clean, reliable non-blocking Mic Tap (never freezes other buttons!)
       document.getElementById('aiCallMicBtn').onclick = () => toggleAiCallMic();
 
+      const inpEl = document.getElementById('aiCallInput');
+      const livePrev = document.getElementById('liveTypingPreview');
+      if (inpEl && livePrev) {
+        inpEl.oninput = () => {
+          const val = inpEl.value;
+          if (!val.trim()) {
+            livePrev.classList.remove('show', 'gibberish-warn');
+            livePrev.innerHTML = '';
+            return;
+          }
+          const isGib = isClientGibberish(val);
+          livePrev.classList.add('show');
+          livePrev.classList.toggle('gibberish-warn', isGib);
+          livePrev.innerHTML = isGib
+            ? `<span>🤨 <b>อ่านไม่ออกนะ:</b> "${esc(val)}"</span>`
+            : `<span>✍️ <b>กำลังพิมพ์:</b> "${esc(val)}"</span>`;
+          const orbEl = document.getElementById('tooterOrbEl');
+          if (orbEl) orbEl.setAttribute('data-expr', isGib ? 'eyeroll' : 'smirk');
+        };
+      }
       const sendNow = () => {
-        unlockMobileAudioOnce();
+        unlockMobileAudioOnce(true);
         const inp = document.getElementById('aiCallInput');
         if (!inp || !inp.value.trim()) return;
         const txt = inp.value.trim();
         inp.value = '';
+        if (livePrev) { livePrev.classList.remove('show', 'gibberish-warn'); livePrev.innerHTML = ''; }
+        try { inp.blur(); } catch (e) {}
         handleAiCallSend(txt);
       };
       document.getElementById('aiCallSendBtn').onclick = sendNow;
-      document.getElementById('aiCallInput').onkeydown = (e) => { if (e.key === 'Enter') sendNow(); };
+      if (inpEl) inpEl.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); sendNow(); } };
 
       // Tap any word in English subtitle for instant smart dictionary!
       app.querySelectorAll('#pingoSubCard .k-word').forEach(wEl => {

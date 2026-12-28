@@ -100,85 +100,96 @@ async function generateExpressiveAudio(apiKey, speakScript, opts = {}) {
     if (cloudRes.audioBase64) return cloudRes;
   }
 
-  // Primary: Gemini Native Expressive TTS using the same GEMINI_API_KEY
+  // Primary: Gemini Native Expressive TTS using the same GEMINI_API_KEY (via x-goog-api-key header for AQ. & AIza keys)
   const ttsModel = process.env.GEMINI_TTS_MODEL || 'gemini-2.5-flash-preview-tts';
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(ttsModel)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(ttsModel)}:generateContent`;
 
-  let promptText = '';
+  let primaryPrompt = '';
   if (lang === 'th') {
-    const toneGuide = rage >= 70
-      ? 'Speak fast, dramatically annoyed yet hilarious like a Thai best friend losing patience, with a dramatic sigh and lively pitch swings — never robotic or formal.'
+    const tonePrefix = rage >= 70
+      ? 'Say in a fast, dramatically annoyed yet funny Thai tone'
       : spice === 'mild'
-      ? 'Speak warmly, cheerfully, and encouragingly like a friendly Thai best friend chatting casually, with natural smiles and gentle pacing.'
-      : 'Speak like a witty, playful, slightly sarcastic Thai best friend teasing you with natural light chuckles, casual pauses, and lively intonation — never like a news anchor or robot.';
-    promptText = `[Acting direction: ${toneGuide} Read ONLY the Thai text below verbatim. Do NOT add any English words, translations, or extra commentary at the end.]\n${cleanText}`;
+      ? 'Say in a warm, cheerful, friendly Thai tone'
+      : 'Say in a playful, witty, slightly sarcastic Thai tone';
+    primaryPrompt = `${tonePrefix}: ${cleanText}`;
   } else {
-    const speedNote = rate < 0.85
-      ? 'Speak slowly, clearly, and warmly at 0.75x speed so a language learner can catch every syllable.'
-      : 'Speak naturally, clearly, and expressively like a friendly native speaker.';
-    promptText = `[Acting direction: ${speedNote} Read ONLY the text below verbatim without adding anything before or after.]\n${cleanText}`;
+    const speedPrefix = rate < 0.85
+      ? 'Say slowly and clearly'
+      : 'Say naturally and clearly';
+    primaryPrompt = `${speedPrefix}: ${cleanText}`;
   }
 
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 12000);
-  try {
-    const ttsRes = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      signal: ctrl.signal,
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: promptText }] }],
-        generationConfig: {
-          responseModalities: ['AUDIO'],
-          speechConfig: {
-            voiceConfig: {
-              prebuiltVoiceConfig: { voiceName }
+  // Fallback chain prevents HTTP 400 "Model tried to generate text, but it should only be used for TTS"
+  const attempts = [
+    primaryPrompt,
+    `TTS verbatim: ${cleanText}`,
+    cleanText
+  ];
+
+  let lastErr = '';
+  for (let i = 0; i < attempts.length; i++) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 11000);
+    try {
+      const ttsRes = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey
+        },
+        signal: ctrl.signal,
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts: [{ text: attempts[i] }] }],
+          generationConfig: {
+            responseModalities: ['AUDIO'],
+            speechConfig: {
+              voiceConfig: {
+                prebuiltVoiceConfig: { voiceName }
+              }
             }
           }
+        })
+      });
+      clearTimeout(timer);
+
+      if (!ttsRes.ok) {
+        const errText = await ttsRes.text().catch(() => '');
+        lastErr = `Gemini TTS HTTP ${ttsRes.status}: ${errText.slice(0, 180)}`;
+        // Retry with stricter verbatim prompt ONLY on HTTP 400 (e.g. "Model tried to generate text")
+        if (ttsRes.status === 400 && i < attempts.length - 1) {
+          continue;
         }
-      })
-    });
-    clearTimeout(timer);
+        return { audioBase64: '', audioMime: '', audioError: lastErr };
+      }
 
-    if (!ttsRes.ok) {
-      const errText = await ttsRes.text().catch(() => '');
+      const ttsData = await ttsRes.json();
+      const parts = ttsData?.candidates?.[0]?.content?.parts || [];
+      const inline = parts.find(p => p.inlineData && p.inlineData.data)?.inlineData;
+      if (!inline || !inline.data) {
+        lastErr = 'Gemini TTS ไม่ได้ส่งข้อมูลเสียงกลับมา (Empty inlineData)';
+        if (i < attempts.length - 1) continue;
+        return { audioBase64: '', audioMime: '', audioError: lastErr };
+      }
+
+      const mime = String(inline.mimeType || '').toLowerCase();
+      if (mime.includes('wav') || mime.includes('mp3') || mime.includes('mpeg') || mime.includes('ogg')) {
+        return { audioBase64: inline.data, audioMime: inline.mimeType, audioError: '' };
+      }
+      const rateMatch = mime.match(/rate=(\d+)/);
+      const sampleRate = rateMatch ? Number(rateMatch[1]) : 24000;
       return {
-        audioBase64: '',
-        audioMime: '',
-        audioError: `Gemini TTS HTTP ${ttsRes.status}: ${errText.slice(0, 180)}`
+        audioBase64: pcmBase64ToWavBase64(inline.data, sampleRate, 1, 16),
+        audioMime: 'audio/wav',
+        audioError: ''
       };
+    } catch (e) {
+      clearTimeout(timer);
+      lastErr = `Gemini TTS error: ${e && e.message ? e.message : String(e)}`;
+      if (i < attempts.length - 1) continue;
+      return { audioBase64: '', audioMime: '', audioError: lastErr };
     }
-
-    const ttsData = await ttsRes.json();
-    const parts = ttsData?.candidates?.[0]?.content?.parts || [];
-    const inline = parts.find(p => p.inlineData && p.inlineData.data)?.inlineData;
-    if (!inline || !inline.data) {
-      return {
-        audioBase64: '',
-        audioMime: '',
-        audioError: 'Gemini TTS ไม่ได้ส่งข้อมูลเสียงกลับมา (Empty inlineData)'
-      };
-    }
-
-    const mime = String(inline.mimeType || '').toLowerCase();
-    if (mime.includes('wav') || mime.includes('mp3') || mime.includes('mpeg') || mime.includes('ogg')) {
-      return { audioBase64: inline.data, audioMime: inline.mimeType, audioError: '' };
-    }
-    const rateMatch = mime.match(/rate=(\d+)/);
-    const sampleRate = rateMatch ? Number(rateMatch[1]) : 24000;
-    return {
-      audioBase64: pcmBase64ToWavBase64(inline.data, sampleRate, 1, 16),
-      audioMime: 'audio/wav',
-      audioError: ''
-    };
-  } catch (e) {
-    clearTimeout(timer);
-    return {
-      audioBase64: '',
-      audioMime: '',
-      audioError: `สร้างเสียง AI ไม่สำเร็จ: ${e && e.message ? e.message : String(e)}`
-    };
   }
+  return { audioBase64: '', audioMime: '', audioError: lastErr || 'Gemini TTS failed' };
 }
 
 module.exports = async function handler(req, res) {
@@ -277,11 +288,14 @@ STRICT JSON SEPARATION RULES:
     ];
 
     const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
 
     const upstream = await fetch(endpoint, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey
+      },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: sysPrompt }] },
         contents,

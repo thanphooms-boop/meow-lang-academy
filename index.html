@@ -9923,6 +9923,17 @@ Reply ONLY with valid JSON:
       return fb;
     }
 
+    function logStudyActivity() {
+      try {
+        if (typeof store !== 'object' || !store) return;
+        const today = new Date().toISOString().slice(0, 10);
+        if (!store.studyLog || typeof store.studyLog !== 'object') store.studyLog = {};
+        store.studyLog[today] = (Number(store.studyLog[today]) || 0) + 1;
+        store.lastStudyDate = today;
+        if (typeof saveStore === 'function') saveStore();
+      } catch (e) {}
+    }
+
     async function handleAiCallSend(userText, voicePayload = null) {
       const clean = String(userText || '').trim();
       const hasVoice = !!(voicePayload && voicePayload.audioBase64);
@@ -9935,7 +9946,7 @@ Reply ONLY with valid JSON:
       const userMsgEntry = { who: 'user', en: clean || '🎤 (ข้อความเสียง)', th_roast: '' };
       aiCallState.messages.push(userMsgEntry);
       aiCallState.status = 'thinking';
-      logStudyActivity();
+      try { logStudyActivity(); } catch (e) {}
       renderAiCallScreen(document.getElementById('app'), true);
 
       let reply = null;

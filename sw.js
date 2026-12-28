@@ -1,5 +1,5 @@
-// Meow Lang Academy Service Worker — V13.3 Network-First (never caches /api/ or stale HTML!)
-const CACHE = 'meow-lang-v13-3-3d-glass-orb-polish';
+// Meow Lang Academy Service Worker — V13.5 Network-First (never caches /api/ or stale HTML!)
+const CACHE = 'meow-lang-v13-5-faster-bilingual-vad-2s';
 const STATIC_ASSETS = ['./manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {

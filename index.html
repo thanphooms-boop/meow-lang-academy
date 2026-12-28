@@ -2851,6 +2851,31 @@
       opacity: 1;
       animation: orbSteamRise 1.1s ease-in-out infinite;
     }
+    .tooter-orb .t-zzz {
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .tooter-orb[data-expr="sleep"] {
+      --orb-c1: #6366f1;
+      --orb-c2: #312e81;
+      --orb-c3: #0f172a;
+      --orb-glow: rgba(129, 140, 248, 0.42);
+      --ring-c: rgba(165, 180, 252, 0.48);
+      animation: orbSleepBreath 3.6s ease-in-out infinite !important;
+    }
+    .tooter-orb[data-expr="sleep"] .t-zzz {
+      opacity: 1;
+      animation: orbZzzFloat 2.4s ease-in-out infinite;
+    }
+    @keyframes orbSleepBreath {
+      0%, 100% { transform: translateY(0) scale(0.98, 1.01); }
+      50% { transform: translateY(-4px) scale(1.03, 0.97); }
+    }
+    @keyframes orbZzzFloat {
+      0% { transform: translate(0, 4px) scale(0.88); opacity: 0.45; }
+      50% { transform: translate(4px, -5px) scale(1.06); opacity: 1; }
+      100% { transform: translate(7px, -11px) scale(0.92); opacity: 0.25; }
+    }
 
     @keyframes orbFloat {
       0%, 100% { transform: translateY(0) scale(1); }
@@ -5523,7 +5548,11 @@
           }
           if (engineHeader === 'free-mp3' && debugHeader && debugHeader.includes('el:') && !window._elWarnedOnce) {
             window._elWarnedOnce = true;
-            toast('⚠️ ElevenLabs ใช้ไม่ได้ชั่วคราว (' + debugHeader.split('|')[0].trim() + ') กำลังใช้เสียงสำรองแทนครับ');
+            if (debugHeader.includes('quota_exceeded')) {
+              toast('😴 โควต้าเสียงคนจริง ElevenLabs เดือนนี้หมดแล้วครับ ระบบสลับเป็นเสียงสำรองฟรีให้คุยต่อได้เลย (รีเซ็ตใหม่รอบบิลเดือนหน้า)');
+            } else {
+              toast('⚠️ ElevenLabs ใช้ไม่ได้ชั่วคราว (' + debugHeader.split('|')[0].trim() + ') กำลังใช้เสียงสำรองแทนครับ');
+            }
           }
         }
         const blob = await res.blob();
@@ -9523,11 +9552,12 @@
     function renderTooterOrbSvg(expr, speaking, rageVal) {
       const ex = expr || 'normal';
       const rLvl = getRageLevel(rageVal);
-      const isRage = (ex === 'rage' || rLvl === 2);
-      const isAnnoyed = (ex === 'annoyed' || rLvl === 1);
-      const isRoll = (ex === 'eyeroll');
-      const isSmirk = (ex === 'smirk');
-      const isProud = (ex === 'proud' || ex === 'cheer');
+      const isSleep = (ex === 'sleep' || ex === 'nap');
+      const isRage = !isSleep && (ex === 'rage' || rLvl === 2);
+      const isAnnoyed = !isSleep && (ex === 'annoyed' || rLvl === 1);
+      const isRoll = !isSleep && (ex === 'eyeroll');
+      const isSmirk = !isSleep && (ex === 'smirk');
+      const isProud = !isSleep && (ex === 'proud' || ex === 'cheer');
 
       let brows = '';
       if (isRage) {
@@ -9551,7 +9581,10 @@
       }
 
       let eyes = '';
-      if (isProud) {
+      if (isSleep) {
+        eyes = `<path d="M25 48 Q35 55 45 48" fill="none" stroke="#e0e7ff" stroke-width="4.2" stroke-linecap="round"/>
+                <path d="M55 48 Q65 55 75 48" fill="none" stroke="#e0e7ff" stroke-width="4.2" stroke-linecap="round"/>`;
+      } else if (isProud) {
         eyes = `<path d="M26 48 Q35 38 44 48" fill="none" stroke="#0f172a" stroke-width="4.6" stroke-linecap="round"/>
                 <path d="M56 48 Q65 38 74 48" fill="none" stroke="#0f172a" stroke-width="4.6" stroke-linecap="round"/>`;
       } else {
@@ -9574,7 +9607,9 @@
       }
 
       let mouthIdle = '';
-      if (isRage) {
+      if (isSleep) {
+        mouthIdle = `<ellipse cx="50" cy="70" rx="5.5" ry="4.5" fill="#1e1b4b" stroke="#c7d2fe" stroke-width="1.6"/>`;
+      } else if (isRage) {
         mouthIdle = `<path d="M35 74 Q50 64 65 74 Q62 82 50 80 Q38 82 35 74 Z" fill="#450a0a"/>
                      <path d="M40 72 L45 75 L50 72 L55 75 L60 72" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>`;
       } else if (isAnnoyed || isRoll) {
@@ -9593,6 +9628,11 @@
           <g class="t-steam" fill="#ffffff" opacity="0.85">
             <text x="8" y="22" font-size="15">💢</text>
             <text x="76" y="22" font-size="14">💨</text>
+          </g>
+          <g class="t-zzz" fill="#e0e7ff" font-weight="900">
+            <text x="68" y="25" font-size="11">z</text>
+            <text x="76" y="17" font-size="14">Z</text>
+            <text x="86" y="10" font-size="16">Z</text>
           </g>
           ${eyes}
           ${brows}
@@ -9957,6 +9997,13 @@
           }
         } else {
           const errData = await srvRes.json().catch(() => ({}));
+          if (srvRes.status === 429 || (errData && errData.error === 'QUOTA_EXCEEDED')) {
+            const qType = (errData && errData.quotaType) || 'daily';
+            const rAt = Number((errData && errData.resumeAtMs) || (Date.now() + (qType === 'minute' ? 65000 : 3600000)));
+            const rTimeTh = (errData && errData.resumeTimeTh) || formatNapClockTh(rAt);
+            saveQuotaNapState(rAt, qType, rTimeTh);
+            return buildQuotaNapReply(rAt, qType, rTimeTh);
+          }
           window._lastChatApiErr = errData.audioError || errData.detail || errData.message || errData.error || ('API HTTP ' + srvRes.status);
           toast('⚠️ ระบบตอบกลับ /api/chat มีปัญหา: ' + String(window._lastChatApiErr).slice(0, 90));
         }
@@ -10139,11 +10186,130 @@ Reply ONLY with valid JSON:
       } catch (e) {}
     }
 
+
+    function formatNapClockTh(ms) {
+      try {
+        return new Intl.DateTimeFormat('th-TH', {
+          timeZone: 'Asia/Bangkok', hour: '2-digit', minute: '2-digit', hour12: false
+        }).format(new Date(ms)) + ' น.';
+      } catch (e) {
+        return '15:00 น.';
+      }
+    }
+
+    function formatNapRemainingTh(untilMs) {
+      const diffSec = Math.max(0, Math.ceil((Number(untilMs || 0) - Date.now()) / 1000));
+      if (diffSec <= 60) return Math.max(1, diffSec) + ' วินาที';
+      const totalMin = Math.ceil(diffSec / 60);
+      if (totalMin < 60) return totalMin + ' นาที';
+      const hrs = Math.floor(totalMin / 60);
+      const mins = totalMin % 60;
+      return mins > 0 ? (hrs + ' ชม. ' + mins + ' นาที') : (hrs + ' ชั่วโมง');
+    }
+
+    function getActiveQuotaNap() {
+      try {
+        if (!store || !store.quotaNap || !store.quotaNap.untilMs) return null;
+        if (Date.now() >= Number(store.quotaNap.untilMs)) {
+          store.quotaNap = null;
+          if (typeof saveStore === 'function') saveStore();
+          return null;
+        }
+        return store.quotaNap;
+      } catch (e) { return null; }
+    }
+
+    function saveQuotaNapState(untilMs, quotaType, resumeTimeTh) {
+      try {
+        if (typeof store !== 'object' || !store) return;
+        store.quotaNap = {
+          untilMs: Number(untilMs || 0),
+          quotaType: String(quotaType || 'daily'),
+          resumeTimeTh: String(resumeTimeTh || formatNapClockTh(untilMs))
+        };
+        if (typeof saveStore === 'function') saveStore();
+      } catch (e) {}
+    }
+
+    function clearQuotaNapState() {
+      try {
+        if (typeof store === 'object' && store && store.quotaNap) {
+          store.quotaNap = null;
+          if (typeof saveStore === 'function') saveStore();
+        }
+      } catch (e) {}
+    }
+
+    function buildQuotaNapReply(resumeAtMs, quotaType, resumeTimeTh) {
+      const wakeClock = resumeTimeTh || formatNapClockTh(resumeAtMs);
+      const remainTh = formatNapRemainingTh(resumeAtMs);
+      const isMinute = quotaType === 'minute';
+      const speechTh = isMinute
+        ? `ฮ้าววว คุยกันรัวจัดเลย โควต้าต่อนาทีเต็มแล้วครับ ผมขอพักหายใจงีบแป๊บหนึ่งนะ เดี๋ยวอีกประมาณ ${remainTh} ตอน ${wakeClock} ผมตื่นมาคุยต่อเลย`
+        : `ฮ้าววว วันนี้คุยกันจัดเต็มจนโควต้าเต็มแล้วครับ ผมของีบพักผ่อนชาร์จพลังก่อนนะ เดี๋ยวตื่นกลับมาคุยต่อตอน ${wakeClock} อีกประมาณ ${remainTh} ระหว่างนี้กดฝึกบทเรียนหลักรอได้เลยครับ`;
+      const enLine = isMinute
+        ? "Whoa, we talked so fast! I'm taking a quick power nap and I'll be right back in a minute."
+        : "I'm out of energy for today! I'm going to take a nap and recharge. See you when I wake up!";
+      return {
+        isQuotaNap: true,
+        quotaType,
+        resumeAtMs,
+        resumeTimeTh: wakeClock,
+        isMistake: false,
+        isGibberish: false,
+        isOffTopic: false,
+        speechText: speechTh,
+        displayText: '😴 ' + speechTh,
+        englishExample: enLine,
+        th_roast: '😴 ' + speechTh,
+        en: enLine,
+        en_phonetic_th: isMinute
+          ? 'โวว วี ทอล์คท์ โซ แฟสท์! ไอม์ เทค-กิ้ง อะ ควิค เพา-เวอร์ แนป แอนด์ ไอล์ บี ไรท์ แบค อิน อะ มิ-นิท'
+          : 'ไอม์ เอาท์ ออฟ เอน-เนอร์-จี้ ฟอร์ ทู-เดย์! ไอม์ โก-อิ่ง ทู เทค อะ แนป แอนด์ รี-ชาร์จ ซี ยู เวน ไอ เวค อัพ',
+        en_th: isMinute
+          ? 'โห เราคุยกันรัวมาก! ผมของีบสั้นๆ ชาร์จพลังแป๊บ เดี๋ยวกลับมาในอีกไม่กี่นาทีนะ'
+          : 'วันนี้พลังหมดแล้ว! ผมของีบพักผ่อนชาร์จพลังก่อนนะ เดี๋ยวตื่นมาเจอกันใหม่',
+        grammar_th: 'Take a nap = งีบหลับพักผ่อน · Recharge = ชาร์จพลัง (บทเรียนหลักในเว็บยังเรียนต่อได้ตามปกติครับ)',
+        wrong_words: [],
+        good_words: [],
+        rage_delta: 0,
+        orb_expr: 'sleep',
+        suggestions: ["See you later!", "Have a good nap!"],
+        audioBase64: '',
+        audioMime: '',
+        audioError: ''
+      };
+    }
+
     async function handleAiCallSend(userText, voicePayload = null) {
       const clean = String(userText || '').trim();
       const hasVoice = !!(voicePayload && voicePayload.audioBase64);
       if (!clean && !hasVoice) return;
       syncPersistentRage();
+      const activeNap = getActiveQuotaNap();
+      if (activeNap) {
+        aiCallState.liveCallMode = false;
+        cleanupRealMicStream();
+        stopAiCallAudio();
+        const napObj = buildQuotaNapReply(activeNap.untilMs, activeNap.quotaType, activeNap.resumeTimeTh);
+        aiCallState.mood = 'sleep';
+        aiCallState.messages.push({
+          who: 'ai',
+          speechText: napObj.speechText,
+          displayText: napObj.displayText,
+          englishExample: napObj.englishExample,
+          th_roast: napObj.displayText,
+          en: napObj.englishExample,
+          en_phonetic_th: napObj.en_phonetic_th,
+          en_th: napObj.en_th,
+          grammar_th: napObj.grammar_th,
+          mood: 'sleep'
+        });
+        aiCallState.status = 'speaking';
+        renderAiCallScreen(document.getElementById('app'), true);
+        playAiVoiceOnly('', '', '', 'sleep', 0.94, '', napObj.speechText, napObj.englishExample);
+        return;
+      }
       const _isApologyTry = /\b(sorry|practice|english|study|learn|lesson)\b/i.test(clean);
       if (aiCallState.rageLocked && !_isApologyTry) {
         const waitMin = Math.max(1, aiCallState.rage - 79);
@@ -10181,6 +10347,28 @@ Reply ONLY with valid JSON:
         aiCallState.status = 'idle';
         aiCallState.interimText = '';
         renderAiCallScreen(document.getElementById('app'), true);
+        return;
+      }
+      if (reply.isQuotaNap) {
+        aiCallState.liveCallMode = false;
+        cleanupRealMicStream();
+        aiCallState.mood = 'sleep';
+        aiCallState.lastDiff = null;
+        aiCallState.messages.push({
+          who: 'ai',
+          speechText: reply.speechText,
+          displayText: reply.displayText,
+          englishExample: reply.englishExample,
+          th_roast: reply.displayText,
+          en: reply.englishExample,
+          en_phonetic_th: reply.en_phonetic_th,
+          en_th: reply.en_th,
+          grammar_th: reply.grammar_th,
+          mood: 'sleep'
+        });
+        aiCallState.status = 'speaking';
+        renderAiCallScreen(document.getElementById('app'), true);
+        playAiVoiceOnly('', '', '', 'sleep', 0.94, '', reply.speechText, reply.englishExample);
         return;
       }
       if (hasVoice && reply.heardText) {
@@ -11290,6 +11478,7 @@ Reply ONLY with valid JSON:
         </div>
         <div id="aiVoiceErrBanner">${aiCallState.lastAudioError ? `<div class="ai-voice-err-banner"><span>⚠️ <b>เสียง AI ยังไม่พร้อม:</b> ${esc(aiCallState.lastAudioError)}</span><button type="button" class="icon-pill" style="min-width:30px;min-height:30px;padding:2px 8px;flex-shrink:0;color:#fff;border-color:rgba(255,255,255,0.35);background:rgba(0,0,0,0.22);" onclick="if(typeof aiCallState!=='undefined')aiCallState.lastAudioError='';this.parentElement.remove()">✕</button></div>` : ''}</div>
         ${aiCallState.rageLocked ? `<div class="ai-voice-err-banner" style="background:rgba(239,68,68,0.20);border-color:rgba(239,68,68,0.65);color:#fecaca;align-items:center;flex-wrap:wrap;"><span>🌋 <b>บอทงอนอยู่ (${aiCallState.rage}%)!</b> คุยต่อได้เมื่อต่ำกว่า <b>80%</b> (อีก ~${Math.max(1, aiCallState.rage - 79)} นาที)</span><button type="button" class="sd-btn on" id="btnApologizeEn" style="padding:6px 12px;font-size:12px;">🙏 ง้อเป็นภาษาอังกฤษ</button></div>` : ''}
+        ${(() => { const nap = getActiveQuotaNap(); if (!nap) return ''; return `<div class="ai-voice-err-banner" style="background:rgba(79,70,229,0.22);border-color:rgba(129,140,248,0.65);color:#e0e7ff;align-items:center;flex-wrap:wrap;"><span>😴 <b>โควต้าเต็ม · บอทของีบพักผ่อนก่อนนะ</b> ตื่นกลับมาตอน <b>${esc(nap.resumeTimeTh)}</b> (อีก ${esc(formatNapRemainingTh(nap.untilMs))})</span><button type="button" class="sd-btn" id="btnWakeAiNap" style="padding:6px 12px;font-size:12px;border-color:rgba(165,180,252,0.65);color:#e0e7ff;">⏰ ลองปลุกดู</button></div>`; })()}
 
         <div class="pingo-center-wrap">
           <div class="aicall-stage pingo-stage-clean state-${aiCallState.status} rage-lvl-${rLvl} ${aiCallState.rageExploding ? 'rage-explode' : ''}" id="aiCallStage" style="--call-col:${rageCol};">
@@ -11360,6 +11549,14 @@ Reply ONLY with valid JSON:
 
       const apBtn = document.getElementById('btnApologizeEn');
       if (apBtn) apBtn.onclick = () => { unlockMobileAudioOnce(true); handleAiCallSend("Sorry! Let's practice English together!"); };
+      const wakeBtn = document.getElementById('btnWakeAiNap');
+      if (wakeBtn) wakeBtn.onclick = () => {
+        clearQuotaNapState();
+        aiCallState.mood = 'warm';
+        haptic('tap');
+        toast('☀️ ปลุกบอทแล้ว! ลองพูดหรือพิมพ์ทักทายได้เลยครับ');
+        renderAiCallScreen(document.getElementById('app'), true);
+      };
       const cr = document.getElementById('btnCloseRescue');
       if (cr) cr.onclick = () => { aiCallState.rescueOpen = false; renderAiCallScreen(app, true); };
       app.querySelectorAll('[data-rh-hear]').forEach(b => b.onclick = () => {

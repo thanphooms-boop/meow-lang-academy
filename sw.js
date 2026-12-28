@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meow-lang-v13-6-mobile-voice-fix';
+const CACHE_NAME = 'meow-lang-v13-7-nap-quota-countdown';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {

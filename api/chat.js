@@ -228,7 +228,7 @@ async function synthesizeWithElevenLabs(elevenKey, cleanText, lang, rage) {
     }
     const buf = Buffer.from(await res.arrayBuffer());
     if (buf.length < 256) return { audioBase64: '', audioMime: '', audioError: 'Empty ElevenLabs audio' };
-    return { audioBase64: buf.toString('base64'), audioMime: 'audio/mpeg', audioError: '' };
+    return { audioBase64: buf.toString('base64'), audioMime: 'audio/mpeg', audioError: '', audioEngine: 'elevenlabs' };
   } catch (e) {
     clearTimeout(timer);
     return { audioBase64: '', audioMime: '', audioError: `ElevenLabs error: ${e && e.message ? e.message : String(e)}` };
@@ -340,14 +340,15 @@ async function generateExpressiveAudio(apiKey, speakScript, opts = {}) {
 
         const mime = String(inline.mimeType || '').toLowerCase();
         if (mime.includes('wav') || mime.includes('mp3') || mime.includes('mpeg') || mime.includes('ogg')) {
-          return { audioBase64: inline.data, audioMime: inline.mimeType, audioError: '' };
+          return { audioBase64: inline.data, audioMime: inline.mimeType, audioError: '', audioEngine: 'gemini' };
         }
         const rateMatch = mime.match(/rate=(\d+)/);
         const sampleRate = rateMatch ? Number(rateMatch[1]) : 24000;
         return {
           audioBase64: pcmBase64ToWavBase64(inline.data, sampleRate, 1, 16),
           audioMime: 'audio/wav',
-          audioError: ''
+          audioError: '',
+          audioEngine: 'gemini'
         };
       } catch (e) {
         clearTimeout(timer);
@@ -360,7 +361,7 @@ async function generateExpressiveAudio(apiKey, speakScript, opts = {}) {
 
   // Seamless 100% FREE Unlimited Server-Side TTS Fallback (ZERO 429, ZERO Siri, ZERO Billing needed!)
   const freeRes = await synthesizeWithFreeUnlimitedTts(cleanText, lang);
-  if (freeRes.audioBase64) return freeRes;
+  if (freeRes.audioBase64) return { ...freeRes, audioEngine: 'free-mp3' };
   return { audioBase64: '', audioMime: '', audioError: lastErr || freeRes.audioError || 'TTS unavailable' };
 }
 
@@ -423,7 +424,11 @@ module.exports = async function handler(req, res) {
       });
     }
     const userText = String(body.userText || '').trim().slice(0, 800);
-    if (!userText) return res.status(400).json({ error: 'Missing userText' });
+    const userAudioBase64 = String(body.userAudioBase64 || '').trim();
+    const userAudioMime = String(body.userAudioMime || 'audio/webm').split(';')[0].trim() || 'audio/webm';
+    if (!userText && !userAudioBase64) {
+      return res.status(400).json({ error: 'Missing userText or userAudioBase64' });
+    }
 
     const personaStyle = String(body.personaStyle || 'witty Thai best-friend English tutor').slice(0, 400);
     const missionPrompt = String(body.missionPrompt || 'Free-talk English coaching on any topic.').slice(0, 400);
@@ -453,6 +458,7 @@ STRICT JSON SEPARATION RULES:
 2. "displayText": The Thai subtitle shown on screen (same natural Thai message as speechText, can include emojis).
 3. "englishExample": The exact natural English sentence you are teaching (1-2 crisp, real-life native sentences) for SCREEN DISPLAY ONLY (the user taps a separate speaker button to hear it in native English).
 4. ALWAYS include clear Thai phonetic pronunciation ("en_phonetic_th") and natural Thai translation ("en_th") for "englishExample".
+4b. VOICE INPUT RULE: If the user sent an audio recording (they may speak Thai, English, or mixed Thai-English), listen carefully to their voice and set "heardText" to the exact words they spoke (in Thai/English as spoken). Reply naturally in spoken Thai FIRST like a real close friend having a live voice chat, then teach the matching English sentence in "englishExample". If the audio is silent or unintelligible noise, gently tease them in Thai to speak closer to the mic.
 5. GIBBERISH / UNREADABLE INPUT RULE (CRITICAL — detected=${isGibberishDetected}, consecutiveGibberishStreak=${gibberishStreak}):
    If the user typed unreadable gibberish, keyboard smash (e.g. "asdfgh", "ฟหกด่าสว", random letters/symbols), or nonsense that cannot be read as normal Thai or English:
    - Set isMistake=true and isGibberish=true.
@@ -475,33 +481,45 @@ STRICT JSON SEPARATION RULES:
         role: m.role === 'user' ? 'user' : 'model',
         parts: [{ text: String(m.text || '').slice(0, 600) }]
       })),
-      { role: 'user', parts: [{ text: userText }] }
+      {
+        role: 'user',
+        parts: userAudioBase64
+          ? [
+              { inlineData: { mimeType: userAudioMime, data: userAudioBase64 } },
+              { text: 'Listen to the user voice audio above (Thai, English, or mixed Thai-English). Transcribe what they said into "heardText", then reply naturally in spoken Thai first like a real human friend and teach the matching English sentence in "englishExample".' }
+            ]
+          : [{ text: userText }]
+      }
     ];
 
-    const chatModels = [process.env.GEMINI_MODEL || 'gemini-2.5-flash', 'gemini-2.5-flash-lite'];
+    const chatModels = [process.env.GEMINI_CHAT_MODEL || 'gemini-2.5-flash', 'gemini-2.5-flash-lite'];
+    const chatKeys = collectGeminiApiKeys(apiKey);
     let upstream = null;
     let lastChatErr = '';
-    for (let mi = 0; mi < chatModels.length; mi++) {
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(chatModels[mi])}:generateContent`;
-      upstream = await fetch(endpoint, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-goog-api-key': apiKey
-        },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: sysPrompt }] },
-          contents,
-          generationConfig: {
-            temperature: 0.85,
-            maxOutputTokens: 520,
-            responseMimeType: 'application/json'
-          }
-        })
-      });
-      if (upstream.ok) break;
-      lastChatErr = await upstream.text().catch(() => '');
-      if (upstream.status !== 429 && upstream.status !== 503) break;
+    outerChatLoop:
+    for (const activeKey of chatKeys) {
+      for (const modelName of chatModels) {
+        const chatUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent`;
+        upstream = await fetch(chatUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': activeKey
+          },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: sysPrompt }] },
+            contents,
+            generationConfig: {
+              temperature: 0.88,
+              maxOutputTokens: 560,
+              responseMimeType: 'application/json'
+            }
+          })
+        });
+        if (upstream.ok) break outerChatLoop;
+        lastChatErr = await upstream.text().catch(() => '');
+        if (upstream.status !== 429 && upstream.status !== 503) break outerChatLoop;
+      }
     }
 
     if (!upstream || !upstream.ok) {
@@ -523,6 +541,7 @@ STRICT JSON SEPARATION RULES:
     const result = {
       isMistake: !!parsed.isMistake || isGib || (Array.isArray(parsed.wrong_words) && parsed.wrong_words.length > 0),
       isGibberish: isGib,
+      heardText: String(parsed.heardText || userText || '').trim(),
       speechText,
       displayText,
       englishExample,
@@ -557,6 +576,7 @@ STRICT JSON SEPARATION RULES:
       result.audioBase64 = audioObj.audioBase64 || '';
       result.audioMime = audioObj.audioMime || '';
       result.audioError = audioObj.audioError || '';
+      result.audioEngine = audioObj.audioEngine || '';
     }
 
     return res.status(200).json(result);

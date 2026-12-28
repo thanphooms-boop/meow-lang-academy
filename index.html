@@ -5339,7 +5339,9 @@
       const p = a.play();
       if (p && p.catch) {
         p.catch(() => {
-          showAiVoiceErrorBanner('แตะปุ่ม "Start Talking" หรือปุ่มลำโพง 1 ครั้งเพื่อเปิดเสียงบนมือถือครับ');
+          const msg = 'เบราว์เซอร์บล็อกเสียงอัตโนมัติ แตะปุ่ม "ฟังเสียงบอท" 1 ครั้งเพื่อเปิดเสียงครับ';
+          showAiVoiceErrorBanner(msg);
+          toast('🔊 ' + msg);
           done();
         });
       }
@@ -5378,7 +5380,9 @@
         clearTimeout(ttsTimer);
         if (tok !== _speechToken) return;
         if (!res.ok) {
-          showAiVoiceErrorBanner('เชื่อมต่อ /api/tts ไม่สำเร็จ (HTTP ' + res.status + ')');
+          const msg = 'เชื่อมต่อ /api/tts ไม่สำเร็จ (HTTP ' + res.status + ')';
+          showAiVoiceErrorBanner(msg);
+          toast('⚠️ ' + msg);
           if (onEndCb) onEndCb();
           return;
         }
@@ -9986,6 +9990,8 @@ Reply ONLY with valid JSON:
         mood: aiCallState.mood
       });
 
+      // CRITICAL FIX: switch status out of 'thinking' BEFORE rendering so the new AI reply text displays immediately!
+      aiCallState.status = 'speaking';
       renderAiCallScreen(document.getElementById('app'), true);
       playAiVoiceOnly(reply.audioBase64, reply.audioMime, reply.audioError, reply.orb_expr || 'smirk', reply.recommendedRate, reply.audioEngine, reply.speechText || reply.displayText || reply.th_roast);
     }

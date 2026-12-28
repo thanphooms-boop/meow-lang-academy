@@ -4943,7 +4943,7 @@
       return URL.createObjectURL(blob);
     }
 
-    function playBase64AudioViaTag(audioBase64, audioMime, rate, onStartCb, onEndCb, onErrCb) {
+    function playBase64AudioViaTag(audioBase64, audioMime, rate, onStartCb, onEndCb, onErrCb, voiceMeta = null) {
       stopFallbackAudio();
       if (!audioBase64) {
         const msg = 'เซิร์ฟเวอร์ไม่ได้ส่งข้อมูลไฟล์เสียง AI กลับมา';
@@ -4966,7 +4966,16 @@
       } catch (e) {
         a.src = 'data:' + (audioMime || 'audio/wav') + ';base64,' + audioBase64;
       }
-      a.playbackRate = Math.max(0.65, Math.min(1.45, Number(rate || 1.0)));
+      const isFallbackMale = !!(voiceMeta && voiceMeta.audioEngine === 'free-mp3' && (voiceMeta.charKey === 'm1' || voiceMeta.charKey === 'm2' || voiceMeta.charKey === 'orb'));
+      const baseRate = Math.max(0.65, Math.min(1.45, Number(rate || 1.0)));
+      if (isFallbackMale) {
+        // Free MP3 fallback only has a female voice -> lower pitch naturally into a warm male baritone so Liam/Leo/Milo NEVER sound female!
+        try { a.preservesPitch = false; a.mozPreservesPitch = false; a.webkitPreservesPitch = false; } catch (e) {}
+        a.playbackRate = Math.max(0.72, Math.min(1.15, baseRate * 0.88));
+      } else {
+        try { a.preservesPitch = true; a.mozPreservesPitch = true; a.webkitPreservesPitch = true; } catch (e) {}
+        a.playbackRate = baseRate;
+      }
       a.onplay = () => { if (onStartCb) onStartCb(); };
       a.onended = done;
       a.onerror = () => {
@@ -5013,7 +5022,7 @@
       if (_aiTtsCache.has(cacheKey)) {
         const cached = _aiTtsCache.get(cacheKey);
         if (tok !== _speechToken) return;
-        playBase64AudioViaTag(cached.audioBase64, cached.audioMime, normRate, onStartCb, onEndCb);
+        playBase64AudioViaTag(cached.audioBase64, cached.audioMime, normRate, onStartCb, onEndCb, null, { charKey: ck, audioEngine: cached.audioEngine || '' });
         return;
       }
 
@@ -5041,8 +5050,8 @@
           const firstKey = _aiTtsCache.keys().next().value;
           _aiTtsCache.delete(firstKey);
         }
-        _aiTtsCache.set(cacheKey, { audioBase64: data.audioBase64, audioMime: data.audioMime || 'audio/wav' });
-        playBase64AudioViaTag(data.audioBase64, data.audioMime || 'audio/wav', normRate, onStartCb, onEndCb);
+        _aiTtsCache.set(cacheKey, { audioBase64: data.audioBase64, audioMime: data.audioMime || 'audio/wav', audioEngine: data.audioEngine || '' });
+        playBase64AudioViaTag(data.audioBase64, data.audioMime || 'audio/wav', normRate, onStartCb, onEndCb, null, { charKey: ck, audioEngine: data.audioEngine || '' });
       } catch (e) {
         if (tok !== _speechToken) return;
         showAiVoiceErrorBanner('เชื่อมต่อ /api/chat สำหรับสร้างเสียง AI ไม่สำเร็จ: ' + (e && e.message ? e.message : String(e)));
@@ -9141,7 +9150,7 @@
     }
 
     // V9.3: Play ONLY High-Quality AI Audio via <audio> tag — ZERO Siri fallback, explicit error alert!
-    function playAiVoiceOnly(audioBase64, audioMime, audioError, mood, rate) {
+    function playAiVoiceOnly(audioBase64, audioMime, audioError, mood, rate, audioEngine) {
       stopRealVoiceAudio();
       stopFallbackAudio();
       const finish = () => {
@@ -9166,7 +9175,7 @@
       aiCallState.mood = mood || 'smirk';
       updateAiCallStageVisuals();
       const playRate = Math.max(0.85, Math.min(1.2, Number(rate || (aiCallState.rage >= 85 ? 1.08 : (aiCallState.rage >= 60 ? 1.04 : 1.0)))));
-      playBase64AudioViaTag(audioBase64, audioMime || 'audio/wav', playRate, null, finish, () => finish());
+      playBase64AudioViaTag(audioBase64, audioMime || 'audio/wav', playRate, null, finish, () => finish(), { charKey: aiCallState.charKey, audioEngine: audioEngine || '' });
     }
 
     function stopAiCallAudio() {

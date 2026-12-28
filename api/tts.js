@@ -1,8 +1,8 @@
-// Vercel Serverless Function: /api/tts (V12.3 Bulletproof 5-Tier Human Voice Engine)
-// Tier 1: ElevenLabs (ELEVENLABS_API_KEY)
+// Vercel Serverless Function: /api/tts (V12.5 ElevenLabs v3 Thai Native + 5-Tier Human Voice Engine)
+// Tier 1: ElevenLabs (eleven_v3 for Thai 70+ langs, eleven_flash_v2_5 for English ultra-fast)
 // Tier 2: Microsoft Azure Speech F0 (AZURE_SPEECH_KEY + AZURE_SPEECH_REGION)
 // Tier 3: Gemini Native Human TTS (GEMINI_API_KEY, GEMINI_API_KEY_2, GEMINI_API_KEY_3)
-// Tier 4: Microsoft Edge TTS (msedge-tts, safely loaded)
+// Tier 4: Microsoft Edge TTS (msedge-tts, safely lazy-loaded)
 // Tier 5: Free Unlimited MP3 Fallback (translate.googleapis.com -> translate.google.com)
 
 function stripEmojis(str) {
@@ -77,38 +77,62 @@ function splitChunks(text, maxLen = 170) {
   return chunks.filter(Boolean);
 }
 
-// Tier 1: ElevenLabs Studio Human Voice (Male: Josh / Female: Sarah)
-async function tryElevenLabs(cleanText, isMale) {
+// Tier 1: ElevenLabs Studio Human Voice
+// CRITICAL: eleven_multilingual_v2 does NOT support Thai! Only eleven_v3 supports Thai (70+ languages).
+// Active premade voices on Free Tier: Male = George (JBFqnCBsd6RMkjVDRZzb), Female = Sarah (EXAVITQu4vr4xnSDxMaL)
+async function tryElevenLabs(cleanText, lang, isMale, debugLog) {
   const key = String(process.env.ELEVENLABS_API_KEY || '').trim();
-  if (!key) return null;
+  if (!key) { debugLog.push('el:no_key'); return null; }
+
   const voiceId = isMale
-    ? String(process.env.ELEVENLABS_MALE_VOICE_ID || 'TxGEqnHWrfWFTfGW9XjX').trim()
+    ? String(process.env.ELEVENLABS_MALE_VOICE_ID || 'JBFqnCBsd6RMkjVDRZzb').trim()
     : String(process.env.ELEVENLABS_VOICE_ID || 'EXAVITQu4vr4xnSDxMaL').trim();
-  const ctrl = new AbortController();
-  const t = setTimeout(() => ctrl.abort(), 4500);
-  try {
-    const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}?output_format=mp3_44100_128`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'xi-api-key': key },
-      signal: ctrl.signal,
-      body: JSON.stringify({
-        text: cleanText,
-        model_id: 'eleven_multilingual_v2',
-        voice_settings: { stability: 0.45, similarity_boost: 0.78, style: 0.45, use_speaker_boost: true }
-      })
-    });
-    clearTimeout(t);
-    if (!r.ok) return null;
-    const buf = Buffer.from(await r.arrayBuffer());
-    return buf.length > 256 ? { buf, mime: 'audio/mpeg', engine: 'elevenlabs', voice: voiceId } : null;
-  } catch (e) {
-    clearTimeout(t);
-    return null;
+
+  // For Thai: MUST use eleven_v3 (with stability only; language_code: 'th').
+  // For English/other: try ultra-fast eleven_flash_v2_5 first (2x free quota & ~100ms), fallback to eleven_v3.
+  const attempts = lang === 'th'
+    ? [
+        { model_id: 'eleven_v3', payload: { text: cleanText, model_id: 'eleven_v3', language_code: 'th', voice_settings: { stability: 0.5 } } },
+        { model_id: 'eleven_v3', payload: { text: cleanText, model_id: 'eleven_v3' } }
+      ]
+    : [
+        { model_id: 'eleven_flash_v2_5', payload: { text: cleanText, model_id: 'eleven_flash_v2_5', voice_settings: { stability: 0.5, similarity_boost: 0.75 } } },
+        { model_id: 'eleven_v3', payload: { text: cleanText, model_id: 'eleven_v3', voice_settings: { stability: 0.5 } } }
+      ];
+
+  for (const att of attempts) {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 6500);
+    try {
+      const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}?output_format=mp3_44100_128`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'xi-api-key': key },
+        signal: ctrl.signal,
+        body: JSON.stringify(att.payload)
+      });
+      clearTimeout(t);
+      if (r.ok) {
+        const buf = Buffer.from(await r.arrayBuffer());
+        if (buf.length > 256) {
+          debugLog.push(`el:${att.model_id}:ok`);
+          return { buf, mime: 'audio/mpeg', engine: `elevenlabs-${att.model_id}`, voice: voiceId };
+        }
+        debugLog.push(`el:${att.model_id}:empty`);
+      } else {
+        const errTxt = (await r.text().catch(() => '')).replace(/[\r\n]+/g, ' ').slice(0, 90);
+        debugLog.push(`el:${att.model_id}:http${r.status}:${errTxt}`);
+        if (r.status === 401 || r.status === 403 || r.status === 429) break; // Auth/quota/block — no point retrying another model
+      }
+    } catch (e) {
+      clearTimeout(t);
+      debugLog.push(`el:${att.model_id}:err:${String(e && e.name ? e.name : 'fail')}`);
+    }
   }
+  return null;
 }
 
 // Tier 2: Microsoft Azure Speech F0 (500,000 chars/mo FREE)
-async function tryAzureSpeech(cleanText, lang, rateStr, isMale) {
+async function tryAzureSpeech(cleanText, lang, rateStr, isMale, debugLog) {
   const key = String(process.env.AZURE_SPEECH_KEY || '').trim();
   if (!key) return null;
   const region = String(process.env.AZURE_SPEECH_REGION || 'southeastasia').trim();
@@ -123,7 +147,7 @@ async function tryAzureSpeech(cleanText, lang, rateStr, isMale) {
   const ssml = `<speak version='1.0' xml:lang='${xmlLang}'><voice name='${voiceName}'><prosody rate='${rateStr}'>${escapeXml(cleanText)}</prosody></voice></speak>`;
 
   const ctrl = new AbortController();
-  const t = setTimeout(() => ctrl.abort(), 4500);
+  const t = setTimeout(() => ctrl.abort(), 4800);
   try {
     const r = await fetch(`https://${encodeURIComponent(region)}.tts.speech.microsoft.com/cognitiveservices/v1`, {
       method: 'POST',
@@ -131,25 +155,26 @@ async function tryAzureSpeech(cleanText, lang, rateStr, isMale) {
         'Ocp-Apim-Subscription-Key': key,
         'Content-Type': 'application/ssml+xml',
         'X-Microsoft-OutputFormat': 'audio-24khz-48kbitrate-mono-mp3',
-        'User-Agent': 'MeowLangAcademy/12.3'
+        'User-Agent': 'MeowLangAcademy/12.5'
       },
       signal: ctrl.signal,
       body: ssml
     });
     clearTimeout(t);
-    if (!r.ok) return null;
+    if (!r.ok) { debugLog.push(`az:http${r.status}`); return null; }
     const buf = Buffer.from(await r.arrayBuffer());
     return buf.length > 256 ? { buf, mime: 'audio/mpeg', engine: 'azure', voice: voiceName } : null;
   } catch (e) {
     clearTimeout(t);
+    debugLog.push('az:err');
     return null;
   }
 }
 
 // Tier 3: Gemini Native Human TTS (Multi-key free rotation: GEMINI_API_KEY, _2, _3)
-async function tryGeminiTts(cleanText, lang, isMale) {
+async function tryGeminiTts(cleanText, lang, isMale, debugLog) {
   const keys = collectGeminiKeys();
-  if (!keys.length) return null;
+  if (!keys.length) { debugLog.push('gem:no_key'); return null; }
   const model = process.env.GEMINI_TTS_MODEL || 'gemini-2.5-flash-preview-tts';
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
   const voiceName = isMale ? 'Charon' : 'Aoede';
@@ -159,7 +184,7 @@ async function tryGeminiTts(cleanText, lang, isMale) {
 
   for (const k of keys) {
     const ctrl = new AbortController();
-    const t = setTimeout(() => ctrl.abort(), 3600);
+    const t = setTimeout(() => ctrl.abort(), 5500);
     try {
       const r = await fetch(url, {
         method: 'POST',
@@ -175,13 +200,14 @@ async function tryGeminiTts(cleanText, lang, isMale) {
       });
       clearTimeout(t);
       if (!r.ok) {
-        if (r.status === 429 || r.status === 403) continue; // Rotate to next free key!
+        debugLog.push(`gem:http${r.status}`);
+        if (r.status === 429 || r.status === 403) continue;
         break;
       }
       const data = await r.json();
       const parts = data?.candidates?.[0]?.content?.parts || [];
       const inline = parts.find(p => p.inlineData && p.inlineData.data)?.inlineData;
-      if (!inline || !inline.data) continue;
+      if (!inline || !inline.data) { debugLog.push('gem:empty'); continue; }
       const mime = String(inline.mimeType || '').toLowerCase();
       const rawBuf = Buffer.from(inline.data, 'base64');
       if (mime.includes('wav') || mime.includes('mp3') || mime.includes('mpeg')) {
@@ -192,13 +218,14 @@ async function tryGeminiTts(cleanText, lang, isMale) {
       return { buf: pcmToWavBuffer(rawBuf, sr, 1, 16), mime: 'audio/wav', engine: 'gemini', voice: voiceName };
     } catch (e) {
       clearTimeout(t);
+      debugLog.push(`gem:${String(e && e.name ? e.name : 'err')}`);
     }
   }
   return null;
 }
 
 // Tier 4: Microsoft Edge TTS (safely lazy-loaded so missing/ESM never crashes endpoint!)
-async function tryEdgeTts(cleanText, voice, rateStr) {
+async function tryEdgeTts(cleanText, voice, rateStr, debugLog) {
   let MsEdgeTTS, OUTPUT_FORMAT;
   try {
     const mod = require('msedge-tts');
@@ -213,7 +240,7 @@ async function tryEdgeTts(cleanText, voice, rateStr) {
     const tts = new MsEdgeTTS();
     await Promise.race([
       tts.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3),
-      new Promise((_, rej) => setTimeout(() => rej(new Error('Edge metadata timeout')), 2000))
+      new Promise((_, rej) => setTimeout(() => rej(new Error('Edge metadata timeout')), 1800))
     ]);
 
     const buf = await new Promise((resolve, reject) => {
@@ -224,7 +251,7 @@ async function tryEdgeTts(cleanText, voice, rateStr) {
         clearTimeout(timer);
         if (err) reject(err); else resolve(outBuf);
       };
-      const timer = setTimeout(() => done(new Error('Edge timeout')), 2500);
+      const timer = setTimeout(() => done(new Error('Edge timeout')), 2200);
       try {
         const result = tts.toStream(cleanText, { rate: rateStr });
         const stream = (result && result.audioStream) ? result.audioStream : result;
@@ -244,6 +271,7 @@ async function tryEdgeTts(cleanText, voice, rateStr) {
     });
     return buf ? { buf, mime: 'audio/mpeg', engine: 'edge-tts', voice } : null;
   } catch (e) {
+    debugLog.push('edge:err');
     return null;
   }
 }
@@ -286,10 +314,12 @@ module.exports = async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Expose-Headers', 'X-TTS-Engine, X-TTS-Voice, X-TTS-Debug');
 
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method !== 'POST' && req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
 
+  const debugLog = [];
   try {
     const body = req.method === 'GET'
       ? (req.query || {})
@@ -300,8 +330,8 @@ module.exports = async function handler(req, res) {
 
     const hasThaiChars = /[\u0E00-\u0E7F]/.test(cleanText);
     const lang = String(body.lang || (hasThaiChars ? 'th' : 'en')).toLowerCase();
-    const charKey = String(body.charKey || 'f1').toLowerCase();
-    const isMale = (charKey === 'm1' || charKey === 'm2' || charKey === 'male');
+    const charKey = String(body.charKey || 'orb').toLowerCase();
+    const isMale = (charKey === 'm1' || charKey === 'm2' || charKey === 'orb' || charKey === 'male');
 
     let edgeVoice = String(body.voice || '').trim();
     if (!edgeVoice) {
@@ -322,20 +352,22 @@ module.exports = async function handler(req, res) {
     }
 
     const out =
-      (await tryElevenLabs(cleanText, isMale)) ||
-      (await tryAzureSpeech(cleanText, lang, rateStr, isMale)) ||
-      (await tryGeminiTts(cleanText, lang, isMale)) ||
-      (await tryEdgeTts(cleanText, edgeVoice, rateStr)) ||
+      (await tryElevenLabs(cleanText, lang, isMale, debugLog)) ||
+      (await tryAzureSpeech(cleanText, lang, rateStr, isMale, debugLog)) ||
+      (await tryGeminiTts(cleanText, lang, isMale, debugLog)) ||
+      (await tryEdgeTts(cleanText, edgeVoice, rateStr, debugLog)) ||
       (await tryFreeMp3(cleanText, lang));
 
     if (!out || !out.buf || out.buf.length < 128) {
-      return res.status(502).json({ error: 'All TTS engines failed' });
+      res.setHeader('X-TTS-Debug', debugLog.join(' | ').slice(0, 300));
+      return res.status(502).json({ error: 'All TTS engines failed', debug: debugLog });
     }
 
     res.setHeader('Content-Type', out.mime || 'audio/mpeg');
     res.setHeader('Cache-Control', 'public, max-age=3600');
     res.setHeader('X-TTS-Engine', out.engine);
     res.setHeader('X-TTS-Voice', out.voice);
+    res.setHeader('X-TTS-Debug', debugLog.join(' | ').replace(/[^\x20-\x7E]/g, '').slice(0, 300));
     return res.status(200).send(out.buf);
   } catch (err) {
     return res.status(500).json({ error: 'TTS_SERVER_ERROR', message: String(err && err.message ? err.message : err) });

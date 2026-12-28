@@ -256,12 +256,17 @@ async function synthesizeWithAzureSpeech(azureKey, azureRegion, cleanText, lang,
 }
 
 async function synthesizeWithElevenLabs(elevenKey, cleanText, lang, rage, isMale = false) {
-  // Distinct studio human voices: Male (Josh) vs Female (Sarah)
+  // Distinct studio human voices: Male (George) vs Female (Sarah) — eleven_v3 supports Thai natively!
   const voiceId = isMale
-    ? (process.env.ELEVENLABS_MALE_VOICE_ID || 'TxGEqnHWrfWFTfGW9XjX').trim()
+    ? (process.env.ELEVENLABS_MALE_VOICE_ID || 'JBFqnCBsd6RMkjVDRZzb').trim()
     : (process.env.ELEVENLABS_VOICE_ID || 'EXAVITQu4vr4xnSDxMaL').trim();
+  const isThai = lang === 'th' || /[\u0E00-\u0E7F]/.test(cleanText);
+  const modelId = isThai ? 'eleven_v3' : 'eleven_flash_v2_5';
+  const payload = isThai
+    ? { text: cleanText, model_id: modelId, language_code: 'th', voice_settings: { stability: 0.5 } }
+    : { text: cleanText, model_id: modelId, voice_settings: { stability: 0.5, similarity_boost: 0.75 } };
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 3600);
+  const timer = setTimeout(() => ctrl.abort(), 6000);
   try {
     const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}?output_format=mp3_44100_128`, {
       method: 'POST',
@@ -270,16 +275,7 @@ async function synthesizeWithElevenLabs(elevenKey, cleanText, lang, rage, isMale
         'xi-api-key': elevenKey
       },
       signal: ctrl.signal,
-      body: JSON.stringify({
-        text: cleanText,
-        model_id: 'eleven_multilingual_v2',
-        voice_settings: {
-          stability: rage >= 60 ? 0.35 : 0.48,
-          similarity_boost: 0.78,
-          style: rage >= 60 ? 0.65 : 0.42,
-          use_speaker_boost: true
-        }
-      })
+      body: JSON.stringify(payload)
     });
     clearTimeout(timer);
     if (!res.ok) {
@@ -571,11 +567,11 @@ STRICT JSON SEPARATION RULES:
       for (const modelName of chatModels) {
         const chatUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent`;
         const chatCtrl = new AbortController();
-        const chatTimer = setTimeout(() => chatCtrl.abort(), 7500);
+        const chatTimer = setTimeout(() => chatCtrl.abort(), 12000);
         try {
           const genCfg = {
             temperature: 0.88,
-            maxOutputTokens: 480,
+            maxOutputTokens: 768,
             responseMimeType: 'application/json'
           };
           if (modelName.includes('2.5-flash') && !modelName.includes('lite')) {
@@ -614,7 +610,14 @@ STRICT JSON SEPARATION RULES:
     const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
     if (!rawText) return res.status(502).json({ error: 'EMPTY_AI_RESPONSE' });
 
-    const parsed = JSON.parse(rawText.replace(/^```json\s*|\s*```$/g, '').trim());
+    const strippedJson = rawText.replace(/^```json\s*|\s*```$/g, '').trim();
+    const jsonMatch = strippedJson.match(/\{[\s\S]*\}/);
+    let parsed;
+    try {
+      parsed = JSON.parse(jsonMatch ? jsonMatch[0] : strippedJson);
+    } catch (parseErr) {
+      parsed = { isMistake: false, speechText: strippedJson.slice(0, 220), displayText: strippedJson.slice(0, 220), englishExample: 'Tell me more about that!', en_phonetic_th: 'เทล มี มอร์ อะ-เบาท์ แดท', en_th: 'เล่าเพิ่มให้ฟังหน่อยสิ!', orb_expr: 'warm' };
+    }
     const speechText = stripEmojiForSpeech(parsed.speechText || parsed.th_roast || parsed.displayText || '');
     const displayText = stripEmojiForSpeech(parsed.displayText || parsed.th_roast || speechText);
     const englishExample = stripEmojiForSpeech(parsed.englishExample || parsed.en || '');

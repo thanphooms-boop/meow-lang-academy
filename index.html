@@ -3405,8 +3405,8 @@
       flex: 1 1 auto !important;
       min-width: 0 !important;
       height: 48px !important;
-      padding: 0 14px !important;
-      border-radius: 16px;
+      padding: 0 18px !important;
+      border-radius: 999px;
       border: 1.5px solid var(--border);
       background: var(--surface);
       color: var(--text);
@@ -3420,12 +3420,15 @@
     .pingo-type-row button,
     #aiCallSendBtn {
       flex-shrink: 0 !important;
-      width: auto !important;
+      width: 48px !important;
       height: 48px !important;
-      padding: 0 20px !important;
+      padding: 0 !important;
       border: none;
-      border-radius: 16px;
-      font-size: 15px !important;
+      border-radius: 999px;
+      font-size: 18px !important;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       font-weight: 900;
       white-space: nowrap;
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
@@ -10496,12 +10499,12 @@ Reply ONLY with valid JSON:
 
         _activeRecTimer = setInterval(() => {
           _activeRecSeconds++;
-          if (!autoVad) {
-            const txt = `🔴 กำลังฟัง (${_activeRecSeconds} วิ)... พูดไทยหรืออังกฤษได้เลย พูดจบแตะ ⏹ ส่งเสียง`;
-            aiCallState.interimText = txt;
-            const subEl = document.getElementById('liveTranscriptText');
-            if (subEl) subEl.textContent = txt;
-          }
+          const txt = speechHeardInTurn
+            ? `🗣️ ได้ยินเสียงแล้ว (${_activeRecSeconds} วิ)... เงียบ 1 วิจะส่งทันที (หรือแตะ ⏹ ส่งเลย)`
+            : `📞 กำลังฟัง (${_activeRecSeconds} วิ)... พูดไทยหรืออังกฤษได้เลย หยุดพูดจะส่งอัตโนมัติ (หรือแตะ ⏹ ส่งเลย)`;
+          aiCallState.interimText = txt;
+          const subEl = document.getElementById('liveTranscriptText');
+          if (subEl) subEl.textContent = txt;
         }, 1000);
 
         // Max 20-second safety auto-send
@@ -10558,7 +10561,7 @@ Reply ONLY with valid JSON:
       if (aiCallState.status === 'speaking') {
         stopAiCallAudio();
       }
-      await startRealMicRecording(false);
+      await startRealMicRecording(true);
     }
 
     // Pillar 5: Mistake Deck Modal (สมุดจดคำโดนด่า)
@@ -11022,14 +11025,14 @@ Reply ONLY with valid JSON:
           <div class="mic-level-wrap ${aiCallState.status === 'listening' ? 'active' : ''}" id="micLevelWrap">
             <span class="mic-level-bar"></span><span class="mic-level-bar"></span><span class="mic-level-bar"></span><span class="mic-level-bar"></span><span class="mic-level-bar"></span><span class="mic-level-bar"></span><span class="mic-level-bar"></span>
           </div>
-          <div class="pingo-mic-row">
-            <button type="button" class="pingo-live-call-btn ${aiCallState.liveCallMode ? 'on-call' : ''}" id="aiCallLiveBtn" title="โทรคุยสดแบบ Real-time พูดจบส่งอัตโนมัติและฟังต่อทันที">${aiCallState.liveCallMode ? '⏹ Stop Talking' : '🎙️ Start Talking'}</button>
-            <button type="button" class="aicall-mic-btn pingo-mic-btn ${aiCallState.status === 'listening' ? 'live' : ''}" id="aiCallMicBtn" title="แตะเพื่อพูดไทยหรืออังกฤษได้เลย">${aiCallState.status === 'listening' ? '⏹ ส่งเสียง' : '🎤 กดพูด'}</button>
+          <div class="pingo-mic-row" style="justify-content:center;">
+            <button type="button" class="pingo-live-call-btn ${aiCallState.liveCallMode ? 'on-call' : ''}" id="aiCallLiveBtn" style="${aiCallState.liveCallMode ? 'min-width:210px;padding:0 28px;font-size:17px;' : ''}" title="โทรคุยสดแบบ Real-time พูดจบส่งอัตโนมัติและฟังต่อทันที">${aiCallState.liveCallMode ? '⏹ Stop Talking' : '🎙️ Start Talking'}</button>
+            ${aiCallState.liveCallMode ? '' : `<button type="button" class="aicall-mic-btn pingo-mic-btn ${aiCallState.status === 'listening' ? 'live' : ''}" id="aiCallMicBtn" title="แตะเพื่อพูดทีละประโยค">${aiCallState.status === 'listening' ? '⏹' : '🎤'}</button>`}
           </div>
           <div class="live-typing-preview" id="liveTypingPreview"></div>
           <div class="pingo-type-row">
             <input id="aiCallInput" type="text" placeholder="พิมพ์ภาษาอังกฤษหรือไทยคุยได้เลย..." autocomplete="off" enterkeyhint="send" />
-            <button type="button" class="pingo-send-btn" id="aiCallSendBtn">ส่ง</button>
+            <button type="button" class="pingo-send-btn" id="aiCallSendBtn" aria-label="ส่งข้อความ" title="ส่งข้อความ">➤</button>
           </div>
         </div>
       </div>`;
@@ -11086,7 +11089,7 @@ Reply ONLY with valid JSON:
       });
 
       // Clean, reliable non-blocking Mic Tap (never freezes other buttons!)
-      document.getElementById('aiCallMicBtn').onclick = () => toggleAiCallMic();
+      const _micBtnEl = document.getElementById('aiCallMicBtn'); if (_micBtnEl) _micBtnEl.onclick = () => toggleAiCallMic();
       const liveCallBtn = document.getElementById('aiCallLiveBtn');
       if (liveCallBtn) liveCallBtn.onclick = () => toggleLiveRealTimeCall();
       const orbTapEl = document.getElementById('tooterOrbEl');
@@ -11145,7 +11148,7 @@ Reply ONLY with valid JSON:
         try { inp.blur(); } catch (e) {}
         handleAiCallSend(txt);
       };
-      document.getElementById('aiCallSendBtn').onclick = sendNow;
+      const _sendBtnEl = document.getElementById('aiCallSendBtn'); if (_sendBtnEl) _sendBtnEl.onclick = sendNow;
       if (inpEl) inpEl.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); sendNow(); } };
 
       // Tap any word in English subtitle for instant smart dictionary!

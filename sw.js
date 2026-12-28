@@ -1,5 +1,5 @@
-// Meow Lang Academy Service Worker — V12.7 Network-First (never caches /api/ or stale HTML!)
-const CACHE = 'meow-lang-v12-7-expressive-emotion-final';
+// Meow Lang Academy Service Worker — V12.9 Network-First (never caches /api/ or stale HTML!)
+const CACHE = 'meow-lang-v12-9-pingo-single-btn-polish';
 const STATIC_ASSETS = ['./manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {

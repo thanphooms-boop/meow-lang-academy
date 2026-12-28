@@ -504,6 +504,8 @@ module.exports = async function handler(req, res) {
     const spicePrompt = String(body.spicePrompt || 'Sassy, playful, witty Thai friend with zero harsh profanity.').slice(0, 400);
     const rage = Math.max(0, Math.min(100, Number(body.rage || 0)));
     const gibberishStreak = Math.max(0, Math.min(20, Number(body.gibberishStreak || 0)));
+    const offTopicStreak = Math.max(0, Math.min(20, Number(body.offTopicStreak || 0)));
+    const vocabWords = Array.isArray(body.vocabWords) ? body.vocabWords.map(w => String(w || '').trim()).filter(Boolean).slice(0, 8) : [];
     const isGibberishDetected = detectGibberishInput(userText);
     const history = Array.isArray(body.history) ? body.history.slice(-8) : [];
     const wantAudio = body.wantAudio !== false;
@@ -519,6 +521,14 @@ ALL-TOPIC FRIENDLY AI COMPANION (AIRLEARN + PINGO AI STYLE):
 - LENGTH LIMIT: Keep every spoken reply SHORT and PUNCHY (strictly 1 to 2 short natural sentences) so live voice conversation feels fast and effortless!
 - ZERO EMOJIS RULE (CRITICAL): NEVER include ANY emojis, emoticons, or special symbols anywhere in "speechText", "displayText", or "englishExample" so text-to-speech reads smoothly without stuttering.
 - ALSO include a helpful matching English sentence in "englishExample" (with Thai phonetic & Thai translation) related to the chat topic for screen display only.
+- LESSON VOCAB WEAVE (vocabWords=${vocabWords.length ? JSON.stringify(vocabWords) : '[]'}): If vocabWords is non-empty, naturally weave 1 word from it into "englishExample" when possible so the user passively reviews their saved/missed words without feeling like a boring quiz!
+- ESCALATING OFF-TOPIC FUN RULE (offTopicStreak=${offTopicStreak}, currentRage=${rage}/100):
+  Decide if the user message is unrelated to learning English or apologizing to study (e.g. random daily life questions like being sleepy, food, gossip, cars, jokes, etc.).
+  * If OFF-TOPIC: set "isOffTopic": true.
+    - Round 1 (offTopicStreak === 0): Answer nicely and warmly like a helpful friend, playfully mention English practice, rage_delta: +12, orb_expr: "warm".
+    - Round 2 (offTopicStreak === 1): Start getting visibly annoyed and sarcastic, still give a brief helpful reply while teasing them to stop going off-topic, rage_delta: +25, orb_expr: "annoyed".
+    - Round 3+ (offTopicStreak >= 2) OR if currentRage >= 60: GO FULL HILARIOUS RAGE immediately (you are still holding a grudge from before!) — dramatic, fast, super expressive Thai best-friend scolding them for going off-topic again (zero harsh profanity, natural spoken Thai like a real annoyed friend), rage_delta: +35, orb_expr: "rage".
+  * If ON-TOPIC (practicing English, asking how to say something in English, using lesson vocab, or apologizing in English like "sorry"): set "isOffTopic": false, react warmly and proudly, rage_delta: -25, orb_expr: "proud".
 
 STRICT JSON SEPARATION RULES:
 1. "speechText": Playful, natural spoken Thai ONLY (strictly 1-2 short sentences, ZERO emojis, ZERO English words inside speechText).
@@ -629,6 +639,7 @@ STRICT JSON SEPARATION RULES:
     const result = {
       isMistake: !!parsed.isMistake || isGib || (Array.isArray(parsed.wrong_words) && parsed.wrong_words.length > 0),
       isGibberish: isGib,
+      isOffTopic: !!parsed.isOffTopic,
       heardText: String(parsed.heardText || userText || '').trim(),
       speechText,
       displayText,

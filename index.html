@@ -9874,7 +9874,8 @@ Reply ONLY with valid JSON:
       fb.audioBase64 = '';
       fb.audioMime = '';
       fb.audioError = '';
-      try {
+      // Let playAiVoiceOnly stream speech directly from /api/tts for zero-delay fallback voice
+      if (false) try {
         const ttsR = await fetch('/api/chat', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },

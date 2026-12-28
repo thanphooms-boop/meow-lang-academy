@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="robots" content="noindex, nofollow" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0ea5e9" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="shortcut icon" href="./favicon.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <title>Meow Lang Academy V9.1 FAMILY PRO — คอร์ส 3 ภาษา + คุยโต้ตอบยาว</title>
+  <title>Meow Lang Academy V9.2 PINGO CLEAN — คอร์ส 3 ภาษา + คุยโต้ตอบยาว</title>
   <style>
     :root {
       --bg: #060d1b;
@@ -1793,7 +1793,7 @@
     }
 
   
-    /* ===== V9.1 FAMILY PRO UI: PRONUNCIATION SCORER, WORD POPOVER, ROLEPLAY, SYNC ===== */
+    /* ===== V9.2 PINGO CLEAN UI: PRONUNCIATION SCORER, WORD POPOVER, ROLEPLAY, SYNC ===== */
     .pron-box {
       margin-top: 12px; padding: 12px 14px; border-radius: 16px;
       background: rgba(15, 23, 42, 0.72); border: 1.5px solid rgba(56, 189, 248, 0.34);
@@ -2277,7 +2277,7 @@
     }
 
   
-    /* === V9.1 FAMILY PRO CHARACTERS (SPEAK / REPLIKA STYLE) === */
+    /* === V9.2 PINGO CLEAN CHARACTERS (SPEAK / REPLIKA STYLE) === */
     .mc-avatar.mc-3d {
       border-width: 2.5px;
       box-shadow: 0 8px 20px rgba(2,6,23,0.42), inset 0 1px 2px rgba(255,255,255,0.28);
@@ -2931,7 +2931,7 @@
     }
 
   
-    /* === V9.1 FAMILY PRO: 5 PILLARS MOBILE-FIRST 100dvh === */
+    /* === V9.2 PINGO CLEAN: 5 PILLARS MOBILE-FIRST 100dvh === */
     .aicall-shell {
       height: 100dvh;
       max-height: 100dvh;
@@ -3156,7 +3156,7 @@
     }
 
   
-    /* === V9.1 FAMILY PRO: SENIOR-FRIENDLY UI, THAI PHONETICS & HYBRID PTT MIC === */
+    /* === V9.2 PINGO CLEAN: SENIOR-FRIENDLY UI, THAI PHONETICS & HYBRID PTT MIC === */
     body {
       font-size: 15.5px;
     }
@@ -3233,6 +3233,148 @@
       touch-action: none;
       -webkit-user-select: none;
       user-select: none;
+    }
+
+  
+    /* === V9.2 PINGO CLEAN: ZERO-ZOOM MOBILE LOCK, SAFE-AREA & MINIMALIST CALL UI === */
+    html, body {
+      touch-action: manipulation;
+      overscroll-behavior: none;
+      -webkit-text-size-adjust: 100%;
+    }
+    input, textarea, select {
+      font-size: 16px !important;
+    }
+    .topbar, .story-topbar {
+      padding-top: max(10px, env(safe-area-inset-top, 0px)) !important;
+    }
+    .aicall-shell {
+      height: 100dvh !important;
+      max-height: 100dvh !important;
+      padding-top: calc(10px + env(safe-area-inset-top, 0px)) !important;
+      padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important;
+      padding-left: 14px !important;
+      padding-right: 14px !important;
+      justify-content: space-between;
+      gap: 10px !important;
+    }
+    .pingo-center-wrap {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      min-height: 0;
+      width: 100%;
+    }
+    .pingo-stage-clean {
+      width: 100%;
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 14px !important;
+      border-radius: 28px;
+      position: relative;
+      overflow-y: auto;
+    }
+    .pingo-stage-clean .tooter-orb {
+      width: 172px !important;
+      height: 172px !important;
+    }
+    .pingo-sub-card {
+      width: 100%;
+      max-width: 480px;
+      margin-top: 8px;
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: rgba(15,23,42,0.72);
+      border: 1px solid rgba(148,163,184,0.22);
+      text-align: center;
+      max-height: 30dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    body.light .pingo-sub-card {
+      background: rgba(255,255,255,0.92);
+    }
+    .pingo-bottom-dock {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+      padding-top: 4px;
+    }
+    .pingo-mic-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
+    }
+    .pingo-mic-btn {
+      width: 74px !important;
+      height: 74px !important;
+      font-size: 30px !important;
+      flex-shrink: 0;
+    }
+    .pingo-type-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      width: 100%;
+    }
+    .pingo-type-row input {
+      flex: 1;
+      min-width: 0;
+      padding: 10px 13px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 16px !important;
+      font-weight: 600;
+    }
+
+    /* Slide-over Hamburger Menu Drawer (☰) */
+    .call-menu-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 950;
+      background: rgba(2,6,23,0.68);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      justify-content: flex-end;
+    }
+    .call-menu-drawer {
+      width: min(88vw, 350px);
+      height: 100dvh;
+      background: var(--surface-solid, #0f1b2e);
+      border-left: 1px solid var(--border);
+      padding: calc(14px + env(safe-area-inset-top, 0px)) 16px calc(20px + env(safe-area-inset-bottom, 0px));
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      animation: drawerSlideIn 0.22s ease-out;
+    }
+    @keyframes drawerSlideIn {
+      from { transform: translateX(100%); }
+      to { transform: translateX(0); }
+    }
+    .drawer-sec-title {
+      font-size: 11.5px;
+      font-weight: 900;
+      color: var(--muted);
+      letter-spacing: 0.3px;
+      margin-bottom: 6px;
     }
 
   </style>
@@ -3788,7 +3930,7 @@
     function getRead(obj, code) { return code === 'zh' ? (obj.zhPy || '') : (code === 'ja' ? (obj.jaRo || '') : ''); }
 
     
-    // ===== V9.1 FAMILY PRO: HAPTIC, STUDIO UI SFX, PRONUNCIATION SCORER, TAP-TO-TRANSLATE & SYNC CODE =====
+    // ===== V9.2 PINGO CLEAN: HAPTIC, STUDIO UI SFX, PRONUNCIATION SCORER, TAP-TO-TRANSLATE & SYNC CODE =====
     function haptic(type) {
       try {
         if (!navigator.vibrate) return;
@@ -5163,7 +5305,7 @@
       if (!store.track) {
         app.innerHTML = `<div class="welcome anim-in">
           <div class="brand-logo"><img src="./icon-192.png" alt="Meow Lang Academy" /></div>
-          <h1>Meow Lang Academy<span class="v-badge">V9.1 FAMILY PRO</span></h1>
+          <h1>Meow Lang Academy<span class="v-badge">V9.2 PINGO CLEAN</span></h1>
           <div class="sub">รวม 4 สายการเรียน • 125 บท • 1,875 คำหลัก • 24 ฉากคุยโต้ตอบยาว (B1–B2) แยกหน้าเรียน ดาว และ SRS ขาดกัน 100% ครับ</div>
           <div class="profile-grid">
             <button class="profile-card ev" id="pickEv">
@@ -8265,7 +8407,7 @@
     }
 
     
-    // === V9.1 FAMILY PRO ENGINE (PINGO x TOOTER x AIRLEARN x DUOLINGO — ALL 5 PILLARS) ===
+    // === V9.2 PINGO CLEAN ENGINE (PINGO x TOOTER x AIRLEARN x DUOLINGO — ALL 5 PILLARS) ===
     
     // === V9.1 iOS / SAFARI AUDIO UNLOCKER (RUNS AUTOMATICALLY ON FIRST USER TAP) ===
     let _mobileAudioUnlocked = false;
@@ -8696,7 +8838,93 @@
       }).filter(Boolean);
       return out.length >= 2 ? out.join(' · ') : 'กดปุ่ม 🐢 0.75x เพื่อฟังออกเสียงช้าๆ ชัดๆ แล้วพูดตามครับ';
     }
+    
+    // === V9.2 REAL-HUMAN BASE64 AUDIO PLAYER (GEMINI NATIVE TTS) + 10s MIC WATCHDOG ===
+    let _realAudioEl = null;
+    let _realAudioBufSrc = null;
+    let _micWatchdogTimer = null;
+
+    function clearMicWatchdog() {
+      if (_micWatchdogTimer) { clearTimeout(_micWatchdogTimer); _micWatchdogTimer = null; }
+    }
+    function stopRealVoiceAudio() {
+      try {
+        if (_realAudioBufSrc) { _realAudioBufSrc.onended = null; _realAudioBufSrc.stop(); _realAudioBufSrc = null; }
+      } catch (e) {}
+      try {
+        if (_realAudioEl) { _realAudioEl.onended = null; _realAudioEl.onerror = null; _realAudioEl.pause(); _realAudioEl.src = ''; _realAudioEl = null; }
+      } catch (e) {}
+    }
+
+    function playRealVoiceOrFallback(audioBase64, audioMime, thText, enText, charKey, mood) {
+      stopRealVoiceAudio();
+      if (!audioBase64) {
+        speakAiCallBilingual(thText, enText, charKey, mood);
+        return;
+      }
+      aiCallState.status = 'speaking';
+      aiCallState.mood = mood || 'smirk';
+      updateAiCallStageVisuals();
+
+      const finish = () => {
+        if (aiCallState.status === 'speaking') {
+          aiCallState.status = 'idle';
+          updateAiCallStageVisuals();
+        }
+      };
+
+      // Try Web Audio API decodeAudioData first (most reliable on iOS Safari once unlocked)
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) {
+          if (!window._viralAudioCtx) window._viralAudioCtx = new AC();
+          const ctx = window._viralAudioCtx;
+          if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+          const bin = atob(audioBase64);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          ctx.decodeAudioData(bytes.buffer.slice(0), (decoded) => {
+            try {
+              const src = ctx.createBufferSource();
+              src.buffer = decoded;
+              src.connect(ctx.destination);
+              _realAudioBufSrc = src;
+              src.onended = () => { _realAudioBufSrc = null; finish(); };
+              src.start(0);
+            } catch (e) {
+              speakAiCallBilingual(thText, enText, charKey, mood);
+            }
+          }, () => {
+            // Fallback to HTML5 <audio> data URI
+            try {
+              const a = new Audio('data:' + (audioMime || 'audio/wav') + ';base64,' + audioBase64);
+              _realAudioEl = a;
+              a.onended = finish;
+              a.onerror = () => speakAiCallBilingual(thText, enText, charKey, mood);
+              a.play().catch(() => speakAiCallBilingual(thText, enText, charKey, mood));
+            } catch (e) {
+              speakAiCallBilingual(thText, enText, charKey, mood);
+            }
+          });
+          return;
+        }
+      } catch (e) {}
+
+      // Fallback HTML5 Audio
+      try {
+        const a = new Audio('data:' + (audioMime || 'audio/wav') + ';base64,' + audioBase64);
+        _realAudioEl = a;
+        a.onended = finish;
+        a.onerror = () => speakAiCallBilingual(thText, enText, charKey, mood);
+        a.play().catch(() => speakAiCallBilingual(thText, enText, charKey, mood));
+      } catch (e) {
+        speakAiCallBilingual(thText, enText, charKey, mood);
+      }
+    }
+
     function stopAiCallAudio() {
+      clearMicWatchdog();
+      stopRealVoiceAudio();
       stopMicLevelMeter();
       try { if (aiCallState.listeningRec) { aiCallState.listeningRec.stop(); aiCallState.listeningRec = null; } } catch (e) {}
       stopFallbackAudio();
@@ -8949,6 +9177,9 @@
             missionPrompt: m.rolePrompt,
             spicePrompt: sp.prompt,
             rage: aiCallState.rage,
+            spice: aiCallState.spice,
+            charKey: aiCallState.charKey,
+            wantAudio: true,
             history: histSimple
           })
         });
@@ -8967,6 +9198,8 @@
               good_words: Array.isArray(parsed.good_words) ? parsed.good_words : [],
               rage_delta: Number(parsed.rage_delta || 0),
               orb_expr: String(parsed.orb_expr || 'smirk'),
+              audioBase64: String(parsed.audioBase64 || ''),
+              audioMime: String(parsed.audioMime || 'audio/wav'),
               suggestions: Array.isArray(parsed.suggestions) && parsed.suggestions.length ? parsed.suggestions.slice(0, 2) : [String(parsed.en || "Let's try again!"), 'Tell me more!']
             };
           }
@@ -9081,25 +9314,29 @@ Reply ONLY with valid JSON:
         en_phonetic_th: reply.en_phonetic_th || '',
         en_th: reply.en_th || '',
         grammar_th: reply.grammar_th,
+        audioBase64: reply.audioBase64 || '',
+        audioMime: reply.audioMime || 'audio/wav',
         wrong_words: reply.wrong_words || [],
         good_words: reply.good_words || [],
         mood: aiCallState.mood
       });
 
       renderAiCallScreen(document.getElementById('app'), true);
-      speakAiCallBilingual(reply.th_roast, reply.en, aiCallState.charKey, aiCallState.mood);
+      playRealVoiceOrFallback(reply.audioBase64, reply.audioMime, reply.th_roast, reply.en, aiCallState.charKey, aiCallState.mood);
     }
 
     function toggleAiCallMic() {
+      unlockMobileAudioOnce();
       if (aiCallState.status === 'listening') {
         stopAiCallAudio();
+        aiCallState.interimText = '';
         updateAiCallStageVisuals();
         return;
       }
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) {
-        if (IS_ANDROID) showWebViewHelperBanner('เปิดใน Chrome เพื่อใช้ไมค์คุยสดกับตัวกลมหัวร้อนได้เลยครับ');
-        toast('⚠️ เบราว์เซอร์นี้ไม่รองรับไมค์พูดสด สามารถพิมพ์คุยด้านล่างแทนได้ครับ');
+        if (IS_ANDROID) showWebViewHelperBanner('เปิดใน Chrome เพื่อใช้ไมค์พูดสด หรือพิมพ์ข้อความส่งด้านล่างได้ทันทีครับ');
+        toast('⚠️ เบราว์เซอร์นี้บล็อกไมค์ สามารถพิมพ์คุยในช่องด้านล่างแทนได้ทันทีครับ');
         return;
       }
       stopAiCallAudio();
@@ -9109,11 +9346,40 @@ Reply ONLY with valid JSON:
       rec.maxAlternatives = 1;
       aiCallState.listeningRec = rec;
       aiCallState.status = 'listening';
-      aiCallState.interimText = 'กำลังฟัง...';
+      aiCallState.interimText = '🎤 กำลังฟังอยู่... พูดได้เลยครับ';
       haptic('tap');
       renderAiCallScreen(document.getElementById('app'), true);
 
       let finalSpoken = '';
+      let handled = false;
+      const finishMic = (doSend) => {
+        if (handled) return;
+        handled = true;
+        clearMicWatchdog();
+        stopMicLevelMeter();
+        aiCallState.listeningRec = null;
+        if (doSend && finalSpoken.trim()) {
+          handleAiCallSend(finalSpoken.trim());
+        } else {
+          aiCallState.status = 'idle';
+          aiCallState.interimText = '';
+          updateAiCallStageVisuals();
+        }
+      };
+
+      // 10-Second Auto-Reset Watchdog: NEVER lets mobile mic freeze or lock buttons!
+      clearMicWatchdog();
+      _micWatchdogTimer = setTimeout(() => {
+        if (handled) return;
+        try { rec.abort(); } catch (e) {}
+        if (finalSpoken.trim()) {
+          finishMic(true);
+        } else {
+          finishMic(false);
+          toast('🔄 รีเซ็ตไมค์อัตโนมัติ (เกิน 10 วิ) แตะพูดใหม่หรือพิมพ์ส่งได้เลยครับ');
+        }
+      }, 10000);
+
       rec.onresult = (ev) => {
         let interim = '';
         for (let i = ev.resultIndex; i < ev.results.length; i++) {
@@ -9124,27 +9390,25 @@ Reply ONLY with valid JSON:
         const liveTxt = (finalSpoken + interim).trim();
         aiCallState.interimText = liveTxt;
         const subEl = document.getElementById('liveTranscriptText');
-        if (subEl) subEl.textContent = liveTxt || 'กำลังฟัง...';
-        if (finalSpoken.trim()) { try { rec.stop(); } catch (e) {} }
-      };
-      rec.onerror = () => {
-        aiCallState.listeningRec = null;
-        aiCallState.status = 'idle';
-        aiCallState.interimText = '';
-        updateAiCallStageVisuals();
-        toast('🎤 ไม่ได้ยินเสียงพูด ลองกดไมค์พูดใหม่อีกครั้งนะครับ');
-      };
-      rec.onend = () => {
-        aiCallState.listeningRec = null;
-        stopMicLevelMeter();
-        if (finalSpoken.trim()) handleAiCallSend(finalSpoken.trim());
-        else if (aiCallState.status === 'listening') {
-          aiCallState.status = 'idle';
-          aiCallState.interimText = '';
-          updateAiCallStageVisuals();
+        if (subEl) subEl.textContent = liveTxt || '🎤 กำลังฟัง...';
+        if (finalSpoken.trim()) {
+          try { rec.stop(); } catch (e) {}
         }
       };
-      try { rec.start(); startMicLevelMeter(); } catch (e) { aiCallState.status = 'idle'; stopMicLevelMeter(); updateAiCallStageVisuals(); }
+      rec.onerror = () => {
+        finishMic(false);
+        toast('🎤 ไม่ได้ยินเสียงพูด แตะไมค์ลองใหม่หรือพิมพ์ส่งได้เลยครับ');
+      };
+      rec.onend = () => {
+        finishMic(!!finalSpoken.trim());
+      };
+      try {
+        rec.start();
+        startMicLevelMeter();
+      } catch (e) {
+        finishMic(false);
+        toast('⚠️ เปิดไมค์ไม่สำเร็จ สามารถพิมพ์ข้อความส่งแทนได้เลยครับ');
+      }
     }
 
     // Pillar 5: Mistake Deck Modal (สมุดจดคำโดนด่า)
@@ -9412,159 +9676,204 @@ Reply ONLY with valid JSON:
       };
     }
 
+    function openCallHamburgerMenu() {
+      const m = SURVIVAL_MISSIONS[aiCallState.missionId] || SURVIVAL_MISSIONS.free;
+      const hasKey = !!getSavedGeminiKey();
+      const mistakeCount = Array.isArray(store.mistakeDeck) ? store.mistakeDeck.length : 0;
+      const rLvl = getRageLevel(aiCallState.rage);
+      const rageCol = rLvl === 2 ? '#ef4444' : (rLvl === 1 ? '#f59e0b' : '#38bdf8');
+      const hpLeft = Math.max(0, 100 - aiCallState.rage);
+
+      const bg = document.createElement('div');
+      bg.className = 'call-menu-bg';
+      bg.innerHTML = `<div class="call-menu-drawer">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:16px;">☰ เมนูโหมดสนทนา</strong>
+          <button class="icon-pill" id="cmClose">✕</button>
+        </div>
+
+        <div class="rage-wrap" style="margin-top:0;max-width:none;">
+          <div class="rage-head">
+            <span style="color:${rageCol};">🔥 เกจหัวร้อน ${aiCallState.rage}%</span>
+            <span style="color:#fda4af;">❤️ HP AI: ${hpLeft}/100</span>
+          </div>
+          <div class="rage-track"><div class="rage-fill" style="width:${aiCallState.rage}%;background:linear-gradient(90deg,#38bdf8,#f59e0b,${rageCol});"></div></div>
+        </div>
+
+        <div>
+          <div class="drawer-sec-title">🎭 เลือกตัวละครคู่ซ้อม</div>
+          <div class="aicall-cast-bar" style="justify-content:flex-start;">
+            ${Object.keys(AI_CALL_PERSONAS).map(k => {
+              const pr = AI_CALL_PERSONAS[k];
+              const ico = pr.isOrb
+                ? `<span style="display:inline-flex;width:22px;height:22px;border-radius:50%;align-items:center;justify-content:center;background:linear-gradient(135deg,#f59e0b,#ef4444);font-size:12px;">🔥</span>`
+                : renderCartoonAvatar(pr.slot, { size: 22, mood: 'warm' });
+              return `<button class="aicall-cast-pill ${aiCallState.charKey === k ? 'on' : ''}" data-dr-char="${k}">${ico}<span>${esc(pr.name)}</span></button>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <div>
+          <div class="drawer-sec-title">🌶️ ระดับความปากแซ่บ</div>
+          <div class="spice-bar" style="justify-content:flex-start;">
+            ${Object.values(SPICE_LEVELS).map(s => `<button class="spice-pill ${aiCallState.spice === s.id ? 'on' : ''}" data-dr-spice="${s.id}" style="--sp-c:${s.col};--sp-bg:${s.bg};">${s.label}</button>`).join('')}
+          </div>
+        </div>
+
+        <div>
+          <div class="drawer-sec-title">🎯 ด่านเอาตัวรอด 60 วินาที</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            ${Object.values(SURVIVAL_MISSIONS).map(ms => `<button class="mission-chip ${aiCallState.missionId === ms.id ? 'on' : ''}" data-dr-mission="${ms.id}">
+              <img src="${ms.img}" alt="${esc(ms.label)}"/><span>${esc(ms.label)}</span>
+            </button>`).join('')}
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--border);padding-top:12px;">
+          <button class="btn-secondary" id="drRescue" style="justify-content:flex-start;border-color:rgba(251,191,36,0.5);color:#fde68a;">🆘 โพยช่วยชีวิต (คำอ่านไทย 2 ประโยค)</button>
+          <button class="btn-secondary" id="drMistakes" style="justify-content:flex-start;">📕 สมุดจดคำโดนด่า (${mistakeCount} ประโยค)</button>
+          <button class="btn-secondary" id="drShareCard" style="justify-content:flex-start;border-color:rgba(168,85,247,0.5);">📸 สร้างการ์ดสรุปผล 9:16 (แชร์ LINE/TikTok)</button>
+          <button class="btn-secondary" id="drKey" style="justify-content:flex-start;">🔑 ตั้งค่า Gemini API Key สำรอง ${hasKey ? '(บันทึกแล้ว)' : ''}</button>
+          <button class="btn-secondary" id="drReset" style="justify-content:flex-start;">🔄 รีเซ็ตอารมณ์ & เริ่มคุยใหม่</button>
+        </div>
+      </div>`;
+
+      document.body.appendChild(bg);
+      bg.onclick = (e) => { if (e.target === bg) bg.remove(); };
+      bg.querySelector('#cmClose').onclick = () => bg.remove();
+      bg.querySelectorAll('[data-dr-char]').forEach(b => b.onclick = () => {
+        stopAiCallAudio();
+        aiCallState.charKey = b.dataset.drChar;
+        bg.remove();
+        renderAiCallScreen(document.getElementById('app'), true);
+      });
+      bg.querySelectorAll('[data-dr-spice]').forEach(b => b.onclick = () => {
+        aiCallState.spice = b.dataset.drSpice;
+        bg.remove();
+        toast('ปรับเป็น ' + ((SPICE_LEVELS[aiCallState.spice] || {}).label || '') + ' แล้วครับ');
+        renderAiCallScreen(document.getElementById('app'), true);
+      });
+      bg.querySelectorAll('[data-dr-mission]').forEach(b => b.onclick = () => {
+        stopAiCallAudio();
+        aiCallState.missionId = b.dataset.drMission;
+        initAiCallGreeting(true);
+        bg.remove();
+        renderAiCallScreen(document.getElementById('app'));
+        const first = aiCallState.messages[0];
+        if (first) speakAiCallBilingual(first.th_roast, first.en, aiCallState.charKey, first.mood);
+      });
+      bg.querySelector('#drRescue').onclick = () => {
+        bg.remove();
+        aiCallState.rescueOpen = !aiCallState.rescueOpen;
+        renderAiCallScreen(document.getElementById('app'), true);
+      };
+      bg.querySelector('#drMistakes').onclick = () => { bg.remove(); openMistakeDeckModal(); };
+      bg.querySelector('#drShareCard').onclick = () => { bg.remove(); openViralShareCardModal(); };
+      bg.querySelector('#drKey').onclick = () => { bg.remove(); openGeminiKeyModal(); };
+      bg.querySelector('#drReset').onclick = () => {
+        bg.remove();
+        stopAiCallAudio();
+        initAiCallGreeting(true);
+        renderAiCallScreen(document.getElementById('app'));
+        const first = aiCallState.messages[0];
+        if (first) speakAiCallBilingual(first.th_roast, first.en, aiCallState.charKey, first.mood);
+      };
+    }
+
     function renderAiCallScreen(app, keepScroll) {
       initAiCallGreeting(false);
       const p = AI_CALL_PERSONAS[aiCallState.charKey] || AI_CALL_PERSONAS.orb;
       const c = CARTOON_CAST[p.slot] || CARTOON_CAST.m2;
       const m = SURVIVAL_MISSIONS[aiCallState.missionId] || SURVIVAL_MISSIONS.free;
-      const hasKey = !!getSavedGeminiKey();
       const rLvl = getRageLevel(aiCallState.rage);
-      const hpLeft = Math.max(0, 100 - aiCallState.rage);
       const rageCol = rLvl === 2 ? '#ef4444' : (rLvl === 1 ? '#f59e0b' : '#38bdf8');
-      const rageLbl = aiCallState.rage >= 100 ? '🌋 ระเบิดลงแล้ว!' : (rLvl === 2 ? '🤬 เส้นเลือดปูด!' : (rLvl === 1 ? '😮‍💨 เริ่มถอนหายใจ' : '😌 ใจเย็นอยู่'));
-      const mistakeCount = Array.isArray(store.mistakeDeck) ? store.mistakeDeck.length : 0;
+      const lastAi = [...aiCallState.messages].reverse().find(x => x.who === 'ai') || aiCallState.messages[0];
 
       const centerVisual = p.isOrb
         ? renderTooterOrbSvg(aiCallState.mood, aiCallState.status === 'speaking', aiCallState.rage)
-        : `<div class="aicall-ring-wrap"><div class="aicall-aura"></div>${renderCartoonAvatar(p.slot, { size: 124, mood: aiCallState.mood, speaking: aiCallState.status === 'speaking', color: c.col })}</div>`;
+        : `<div class="aicall-ring-wrap"><div class="aicall-aura"></div>${renderCartoonAvatar(p.slot, { size: 158, mood: aiCallState.mood, speaking: aiCallState.status === 'speaking', color: c.col })}</div>`;
 
-      // Live Highlighted Transcript + Slow Listen Button
-      let liveSubHtml = '';
-      if (aiCallState.status === 'listening' && aiCallState.interimText) {
-        liveSubHtml = `<div class="live-sub-box">
-          <div style="font-size:10.5px;font-weight:900;color:#22c55e;">🎤 ซับไตเติลสด (Live Transcript)</div>
-          <div id="liveTranscriptText" style="font-size:14px;font-weight:900;margin-top:2px;">${esc(aiCallState.interimText)}</div>
-        </div>`;
-      } else if (aiCallState.lastDiff && (aiCallState.lastDiff.wrongWords.length || aiCallState.lastDiff.goodWords.length)) {
-        const d = aiCallState.lastDiff;
-        liveSubHtml = `<div class="live-sub-box" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-          <div style="min-width:0;">
-            <div style="font-size:10px;font-weight:900;color:var(--muted);">📝 ซับไตเติลอัจฉริยะ (ผิดแดง / ถูกเขียว)</div>
-            <div style="margin-top:3px;display:flex;flex-wrap:wrap;align-items:center;gap:3px;">
-              ${d.wrongWords.map(w => `<span class="diff-bad">${esc(w)}</span>`).join('')}
-              ${d.wrongWords.length && d.goodWords.length ? '<span style="font-weight:900;color:var(--muted);">→</span>' : ''}
-              ${d.goodWords.map(w => `<span class="diff-good">${esc(w)}</span>`).join('')}
+      // Clean Minimal Subtitle Card right below the Orb
+      let subContent = '';
+      if (aiCallState.status === 'listening') {
+        subContent = `<div style="font-size:11.5px;font-weight:900;color:#22c55e;">🎤 กำลังฟัง...</div>
+          <div id="liveTranscriptText" style="font-size:16px;font-weight:900;margin-top:4px;color:var(--text);">${esc(aiCallState.interimText || 'พูดภาษาอังกฤษได้เลยครับ')}</div>`;
+      } else if (aiCallState.status === 'thinking') {
+        subContent = `<div style="font-size:14.5px;font-weight:800;color:#7dd3fc;">✨ ${esc(p.name)} กำลังคิดคำตอบและสร้างเสียงพูด...</div>`;
+      } else if (lastAi) {
+        const diffBar = (aiCallState.lastDiff && (aiCallState.lastDiff.wrongWords.length || aiCallState.lastDiff.goodWords.length))
+          ? `<div style="margin-bottom:7px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;">
+               ${aiCallState.lastDiff.wrongWords.map(w => `<span class="diff-bad">${esc(w)}</span>`).join('')}
+               ${aiCallState.lastDiff.wrongWords.length && aiCallState.lastDiff.goodWords.length ? '<span style="color:var(--muted);font-weight:900;">→</span>' : ''}
+               ${aiCallState.lastDiff.goodWords.map(w => `<span class="diff-good">${esc(w)}</span>`).join('')}
+             </div>` : '';
+        subContent = `${diffBar}
+          ${lastAi.th_roast ? `<div style="font-size:14.5px;font-weight:800;color:var(--text);line-height:1.48;">${esc(lastAi.th_roast)}</div>` : ''}
+          ${lastAi.en ? `<div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);">
+            <div class="aicall-msg-en" style="color:#7dd3fc;">${buildWordSpans(lastAi.en).htmlStr}</div>
+            <div style="display:flex;justify-content:center;gap:6px;margin-top:6px;">
+              <button class="slow-75-btn" id="btnSubSlow">🐢 ฟังช้า 0.75x</button>
+              <button class="slow-75-btn" id="btnSubReplay">🔊 ฟังอีกครั้ง</button>
             </div>
-          </div>
-          ${d.correctEn ? `<button class="sd-btn" id="btnDiffSlow" style="padding:5px 8px;font-size:11px;flex-shrink:0;">🐢 ฟังช้าๆ</button>` : ''}
-        </div>`;
+            ${lastAi.en_phonetic_th ? `<div class="en-phonetic-box" style="text-align:left;">🗣️ คำอ่าน: ${esc(lastAi.en_phonetic_th)}</div>` : ''}
+            ${lastAi.en_th ? `<div class="en-trans-box" style="text-align:left;">🇹🇭 แปลไทย: ${esc(lastAi.en_th)}</div>` : ''}
+          </div>` : ''}
+          ${lastAi.grammar_th ? `<div class="aicall-tip" style="text-align:left;">📚 ${esc(lastAi.grammar_th)}</div>` : ''}`;
       }
 
       const rescueHtml = aiCallState.rescueOpen ? `<div class="rescue-drawer">
         <div style="display:flex;justify-content:space-between;align-items:center;">
-          <span style="font-size:11.5px;font-weight:900;color:#fde68a;">🆘 โพยช่วยชีวิต (แตะเพื่อฟังหรือใช้พูดทันที)</span>
-          <button class="icon-pill" id="btnCloseRescue" style="padding:2px 7px;font-size:11px;">✕</button>
+          <span style="font-size:12px;font-weight:900;color:#fde68a;">🆘 โพยช่วยชีวิต (แตะเพื่อใช้พูดทันที)</span>
+          <button class="icon-pill" id="btnCloseRescue" style="padding:2px 8px;">✕</button>
         </div>
         ${(m.hints || []).map((h, i) => `<div class="rescue-opt">
-          <div style="min-width:0;">
+          <div style="min-width:0;text-align:left;">
             <div class="rescue-en">${esc(h.en)}</div>
             <div class="rescue-th-read">🗣️ ${esc(h.read)}</div>
           </div>
           <div style="display:flex;gap:5px;flex-shrink:0;">
-            <button class="sd-btn" data-rh-hear="${i}" style="padding:5px 8px;font-size:11px;">🐢</button>
-            <button class="sd-btn on" data-rh-use="${i}" style="padding:5px 9px;font-size:11px;">ใช้เลย</button>
+            <button class="sd-btn" data-rh-hear="${i}" style="padding:5px 8px;font-size:12px;">🐢</button>
+            <button class="sd-btn on" data-rh-use="${i}" style="padding:5px 10px;font-size:12px;">ส่ง</button>
           </div>
         </div>`).join('')}
       </div>` : '';
 
       app.innerHTML = `<div class="aicall-shell anim-in">
         <div class="aicall-top">
-          <button class="sd-btn" id="aiCallBack" style="padding:5px 9px;font-size:12px;">← กลับ</button>
-          <div style="display:flex;gap:5px;align-items:center;">
-            <button class="sd-btn" id="aiCallMistakeBtn" style="padding:5px 9px;font-size:11.5px;">📕 คำโดนด่า (${mistakeCount})</button>
-            <button class="sd-btn ${hasKey ? 'on' : ''}" id="aiCallKeyBtn" style="padding:5px 9px;font-size:11.5px;">🔑 AI</button>
-            <button class="sd-btn" id="aiCallResetBtn" style="padding:5px 8px;font-size:11.5px;" title="เริ่มใหม่">🔄</button>
+          <button class="sd-btn" id="aiCallBack" style="padding:7px 12px;font-size:13px;">← กลับ</button>
+          <div style="display:flex;align-items:center;gap:6px;">
+            ${m.timed ? `<span class="hud-timer ${aiCallState.timerSec <= 15 ? 'urgent' : ''}" id="hudTimerVal">⏱️ ${aiCallState.timerSec}s</span>` : ''}
+            <span class="aicall-status" style="border-color:${rageCol}66;color:${rageCol};">🔥 ${aiCallState.rage}%</span>
           </div>
+          <button class="sd-btn" id="aiCallHamburger" style="padding:7px 13px;font-size:16px;font-weight:900;" aria-label="เมนูเพิ่มเติม">☰</button>
         </div>
 
-        <div class="mission-strip">
-          ${Object.values(SURVIVAL_MISSIONS).map(ms => `<button class="mission-chip ${aiCallState.missionId === ms.id ? 'on' : ''}" data-mission="${ms.id}">
-            <img src="${ms.img}" alt="${esc(ms.label)}"/>
-            <span>${esc(ms.label)}</span>
-          </button>`).join('')}
-        </div>
-
-        <div class="aicall-cast-bar">
-          ${Object.keys(AI_CALL_PERSONAS).map(k => {
-            const pr = AI_CALL_PERSONAS[k];
-            const ico = pr.isOrb
-              ? `<span style="display:inline-flex;width:22px;height:22px;border-radius:50%;align-items:center;justify-content:center;background:linear-gradient(135deg,#f59e0b,#ef4444);font-size:12px;">🔥</span>`
-              : renderCartoonAvatar(pr.slot, { size: 22, mood: 'warm' });
-            return `<button class="aicall-cast-pill ${aiCallState.charKey === k ? 'on' : ''}" data-call-char="${k}">${ico}<span>${esc(pr.name)}</span></button>`;
-          }).join('')}
-        </div>
-
-        <div class="spice-bar">
-          ${Object.values(SPICE_LEVELS).map(s => `<button class="spice-pill ${aiCallState.spice === s.id ? 'on' : ''}" data-spice="${s.id}" style="--sp-c:${s.col};--sp-bg:${s.bg};">${s.label}</button>`).join('')}
-        </div>
-
-        <div class="aicall-stage state-${aiCallState.status} rage-lvl-${rLvl} ${aiCallState.rageExploding ? 'rage-explode' : ''}" id="aiCallStage" style="--call-col:${rageCol};">
-          ${centerVisual}
-          <div class="orb-viz"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-          <div class="viral-hud">
-            ${m.timed ? `<span class="hud-timer ${aiCallState.timerSec <= 15 ? 'urgent' : ''}" id="hudTimerVal">⏱️ ${aiCallState.timerSec}s</span>` : `<span class="hud-timer">🔥 Streak ${syncDailyState(curLang()).streak || 1}</span>`}
-            <span class="hud-hp">❤️ ความอดทน AI: ${hpLeft}/100</span>
+        <div class="pingo-center-wrap">
+          <div class="aicall-stage pingo-stage-clean state-${aiCallState.status} rage-lvl-${rLvl} ${aiCallState.rageExploding ? 'rage-explode' : ''}" id="aiCallStage" style="--call-col:${rageCol};">
+            ${centerVisual}
+            <div class="orb-viz"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div style="font-size:14px;font-weight:900;margin-top:4px;color:${p.isOrb ? rageCol : c.col};">${esc(p.name)}</div>
+            <div class="pingo-sub-card" id="pingoSubCard">${subContent}</div>
           </div>
-          <div class="rage-wrap" style="margin-top:6px;">
-            <div class="rage-head">
-              <span style="color:${rageCol};">🔥 ${rageLbl}</span>
-              <span style="color:${rageCol};">${aiCallState.rage}%</span>
-            </div>
-            <div class="rage-track"><div class="rage-fill" style="width:${aiCallState.rage}%;background:linear-gradient(90deg,#38bdf8,#f59e0b,${rageCol});"></div></div>
-          </div>
-          <div class="aicall-state-badge" id="aiCallBadge" style="margin-top:6px;">🎤 แตะไมค์พูดเลย</div>
-        </div>
-
-        ${liveSubHtml}
-
-        <div class="aicall-feed" id="aiCallFeed">
-          ${aiCallState.messages.map((msg, idx) => `<div class="aicall-msg ${msg.who}" data-cm="${idx}">
-            ${msg.who === 'user'
-              ? `<div class="aicall-msg-en">🗣️ ${esc(msg.en)}</div>`
-              : `${msg.th_roast ? `<div style="font-size:13.5px;font-weight:800;color:var(--text);line-height:1.45;">${esc(msg.th_roast)}</div>` : ''}
-                 ${msg.en ? `<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;margin-top:6px;padding-top:6px;border-top:1px dashed var(--border);">
-                   <div class="aicall-msg-en" style="color:#7dd3fc;">${buildWordSpans(msg.en).htmlStr}</div>
-                   <div style="display:flex;gap:4px;flex-shrink:0;">
-                     <button class="slow-75-btn" data-cm-slow="${idx}" title="ฟังช้าๆ 0.75x">🐢 0.75x</button>
-                     <button class="icon-pill" data-cm-say="${idx}" style="padding:4px 8px;font-size:12px;">🔊</button>
-                   </div>
-                 </div>
-                 ${msg.en_phonetic_th ? `<div class="en-phonetic-box">🗣️ คำอ่าน: ${esc(msg.en_phonetic_th)}</div>` : ''}
-                 ${msg.en_th ? `<div class="en-trans-box">🇹🇭 แปลไทย: ${esc(msg.en_th)}</div>` : ''}` : ''}
-                 ${msg.grammar_th ? `<div class="aicall-tip">📚 ${esc(msg.grammar_th)}</div>` : ''}
-                 ${(msg.wrong_words && msg.wrong_words.length && msg.en) ? `<button class="retry-en-pill" data-retry-say="${idx}">🎤 ฟังแล้วพูดใหม่: "${esc(msg.en)}"</button>` : ''}`
-            }
-          </div>`).join('')}
         </div>
 
         ${rescueHtml}
 
-        <div class="aicall-controls">
-          <div class="thumb-action-row">
-            <button class="rescue-btn" id="btnToggleRescue">
-              <span style="font-size:18px;">🆘</span>
-              <span>ช่วยด้วย!</span>
-            </button>
-            <button class="aicall-mic-btn ${aiCallState.status === 'listening' ? 'live' : ''}" id="aiCallMicBtn" title="แตะเพื่อพูดภาษาอังกฤษ">${aiCallState.status === 'listening' ? '⏹' : '🎤'}</button>
-            <button class="share-finish-btn" id="btnOpenViralCard">
-              <span style="font-size:18px;">📸</span>
-              <span>การ์ด 9:16</span>
-            </button>
-          </div>
+        <div class="pingo-bottom-dock">
           <div class="mic-level-wrap ${aiCallState.status === 'listening' ? 'active' : ''}" id="micLevelWrap">
             <span class="mic-level-bar"></span><span class="mic-level-bar"></span><span class="mic-level-bar"></span><span class="mic-level-bar"></span><span class="mic-level-bar"></span><span class="mic-level-bar"></span><span class="mic-level-bar"></span>
           </div>
-          <div class="ptt-hint">แตะเพื่อพูด หรือ <strong>กดค้างเพื่อพูดแล้วปล่อยส่ง</strong> (กันเสียงทีวีแทรก)</div>
-          <div class="aicall-input-row">
-            <input id="aiCallInput" type="text" placeholder="พูดใส่ไมค์ หรือพิมพ์ภาษาอังกฤษที่นี่..." />
-            <button class="btn-primary" id="aiCallSendBtn" style="padding:9px 14px;font-size:13px;">ส่ง ➤</button>
+          <div class="pingo-mic-row">
+            <button class="aicall-mic-btn pingo-mic-btn ${aiCallState.status === 'listening' ? 'live' : ''}" id="aiCallMicBtn" title="แตะเพื่อพูดภาษาอังกฤษ">${aiCallState.status === 'listening' ? '⏹' : '🎤'}</button>
+          </div>
+          <div class="pingo-type-row">
+            <input id="aiCallInput" type="text" placeholder="พิมพ์ภาษาอังกฤษส่งแทนไมค์ได้ที่นี่..." autocomplete="off" />
+            <button class="btn-primary" id="aiCallSendBtn" style="padding:10px 16px;font-size:14px;border-radius:16px;">ส่ง</button>
           </div>
         </div>
       </div>`;
 
       updateAiCallStageVisuals();
-      const feed = document.getElementById('aiCallFeed');
-      if (feed) feed.scrollTop = feed.scrollHeight;
 
       document.getElementById('aiCallBack').onclick = () => {
         stopMissionTimer();
@@ -9572,89 +9881,33 @@ Reply ONLY with valid JSON:
         ui.screen = 'home';
         render();
       };
-      document.getElementById('aiCallMistakeBtn').onclick = () => openMistakeDeckModal();
-      document.getElementById('aiCallKeyBtn').onclick = () => openGeminiKeyModal();
-      document.getElementById('aiCallResetBtn').onclick = () => {
-        stopAiCallAudio();
-        initAiCallGreeting(true);
-        renderAiCallScreen(app);
-        const first = aiCallState.messages[0];
-        if (first) speakAiCallBilingual(first.th_roast, first.en, aiCallState.charKey, first.mood);
+      document.getElementById('aiCallHamburger').onclick = () => openCallHamburgerMenu();
+
+      const btnSlow = document.getElementById('btnSubSlow');
+      if (btnSlow && lastAi && lastAi.en) btnSlow.onclick = () => { unlockMobileAudioOnce(); speak(lastAi.en, 'en', 0.75, false); };
+      const btnRep = document.getElementById('btnSubReplay');
+      if (btnRep && lastAi) btnRep.onclick = () => {
+        unlockMobileAudioOnce();
+        playRealVoiceOrFallback(lastAi.audioBase64, lastAi.audioMime, lastAi.th_roast, lastAi.en, aiCallState.charKey, lastAi.mood || 'smirk');
       };
-      app.querySelectorAll('[data-mission]').forEach(b => b.onclick = () => {
-        stopAiCallAudio();
-        aiCallState.missionId = b.dataset.mission;
-        initAiCallGreeting(true);
-        renderAiCallScreen(app);
-        const first = aiCallState.messages[0];
-        if (first) speakAiCallBilingual(first.th_roast, first.en, aiCallState.charKey, first.mood);
-      });
-      app.querySelectorAll('[data-call-char]').forEach(b => b.onclick = () => {
-        stopAiCallAudio();
-        aiCallState.charKey = b.dataset.callChar;
-        renderAiCallScreen(app, true);
-      });
-      app.querySelectorAll('[data-spice]').forEach(b => b.onclick = () => {
-        aiCallState.spice = b.dataset.spice;
-        haptic('tap');
-        toast('ปรับระดับความปากแซ่บเป็น ' + ((SPICE_LEVELS[aiCallState.spice] || {}).label || '') + ' แล้วครับ');
-        renderAiCallScreen(app, true);
-      });
-      document.getElementById('btnToggleRescue').onclick = () => {
-        haptic('tap');
-        aiCallState.rescueOpen = !aiCallState.rescueOpen;
-        renderAiCallScreen(app, true);
-      };
+
       const cr = document.getElementById('btnCloseRescue');
       if (cr) cr.onclick = () => { aiCallState.rescueOpen = false; renderAiCallScreen(app, true); };
       app.querySelectorAll('[data-rh-hear]').forEach(b => b.onclick = () => {
+        unlockMobileAudioOnce();
         const h = (m.hints || [])[Number(b.dataset.rhHear)];
-        if (h) speak(h.en, 'en', 0.68, false);
+        if (h) speak(h.en, 'en', 0.75, false);
       });
       app.querySelectorAll('[data-rh-use]').forEach(b => b.onclick = () => {
         const h = (m.hints || [])[Number(b.dataset.rhUse)];
         if (h) handleAiCallSend(h.en);
       });
-      document.getElementById('btnOpenViralCard').onclick = () => openViralShareCardModal();
-      const ds = document.getElementById('btnDiffSlow');
-      if (ds && aiCallState.lastDiff && aiCallState.lastDiff.correctEn) {
-        ds.onclick = () => speak(aiCallState.lastDiff.correctEn, 'en', 0.65, false);
-      }
-      const micEl = document.getElementById('aiCallMicBtn');
-      if (micEl) {
-        let pttDownAt = 0, pttStarted = false;
-        micEl.onpointerdown = (ev) => {
-          ev.preventDefault();
-          unlockMobileAudioOnce();
-          pttDownAt = Date.now();
-          if (aiCallState.status !== 'listening') {
-            pttStarted = true;
-            toggleAiCallMic();
-          } else {
-            pttStarted = false;
-          }
-        };
-        const pttRelease = () => {
-          if (!pttDownAt) return;
-          const heldMs = Date.now() - pttDownAt;
-          pttDownAt = 0;
-          if (heldMs >= 320 && aiCallState.status === 'listening') {
-            // Released after press-and-hold -> stop & auto-send!
-            try { if (aiCallState.listeningRec) aiCallState.listeningRec.stop(); } catch (e) {}
-          } else if (!pttStarted && aiCallState.status === 'listening') {
-            // Quick tap while already listening -> toggle off
-            toggleAiCallMic();
-          }
-        };
-        micEl.onpointerup = pttRelease;
-        micEl.onpointercancel = pttRelease;
-      }
-      app.querySelectorAll('[data-cm-slow]').forEach(b => b.onclick = () => {
-        unlockMobileAudioOnce();
-        const msg = aiCallState.messages[Number(b.dataset.cmSlow)];
-        if (msg && msg.en) speak(msg.en, 'en', 0.75, false);
-      });
+
+      // Clean, reliable non-blocking Mic Tap (never freezes other buttons!)
+      document.getElementById('aiCallMicBtn').onclick = () => toggleAiCallMic();
+
       const sendNow = () => {
+        unlockMobileAudioOnce();
         const inp = document.getElementById('aiCallInput');
         if (!inp || !inp.value.trim()) return;
         const txt = inp.value.trim();
@@ -9663,23 +9916,12 @@ Reply ONLY with valid JSON:
       };
       document.getElementById('aiCallSendBtn').onclick = sendNow;
       document.getElementById('aiCallInput').onkeydown = (e) => { if (e.key === 'Enter') sendNow(); };
-      app.querySelectorAll('[data-cm-say]').forEach(b => b.onclick = () => {
-        const msg = aiCallState.messages[Number(b.dataset.cmSay)];
-        if (msg) speakAiCallBilingual(msg.th_roast, msg.en, aiCallState.charKey, msg.mood || 'smirk');
-      });
-      app.querySelectorAll('[data-retry-say]').forEach(b => b.onclick = () => {
-        const msg = aiCallState.messages[Number(b.dataset.retrySay)];
-        if (msg && msg.en) {
-          speak(msg.en, 'en', 0.78, false);
-          toast('🔊 ฟังตัวอย่างช้าๆ แล้วกดไมค์ 🎤 พูดตามได้เลยครับ!');
-        }
-      });
-      app.querySelectorAll('.aicall-msg.ai .k-word').forEach(wEl => {
+
+      // Tap any word in English subtitle for instant smart dictionary!
+      app.querySelectorAll('#pingoSubCard .k-word').forEach(wEl => {
         wEl.onclick = (ev) => {
           ev.stopPropagation();
-          const msgEl = wEl.closest('.aicall-msg');
-          const msg = msgEl ? aiCallState.messages[Number(msgEl.dataset.cm)] : null;
-          openWordLookupPopover(wEl.textContent, msg && (msg.grammar_th || msg.th_roast), msg && msg.en);
+          openWordLookupPopover(wEl.textContent, lastAi && (lastAi.en_th || lastAi.th_roast), lastAi && lastAi.en);
         };
       });
     }
@@ -10980,7 +11222,7 @@ Reply ONLY with valid JSON:
       const rows = words.map((w, i) => `<tr><td>${i + 1}</td><td><b>${esc(getText(w, lang))}</b><br><small style="color:#475569;">${esc(getRead(w, lang))}</small></td><td>${esc(w.th)}</td><td style="color:#64748b;font-size:11px;">${esc(w.scene || '')}</td></tr>`).join('');
       const win = window.open('', '_blank');
       if (!win) return toast('กรุณาอนุญาตหน้าต่างป๊อปอัปเพื่อพิมพ์ PDF ครับ');
-      win.document.write(`<!doctype html><html lang="th"><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font-family:-apple-system,BlinkMacSystemFont,'Noto Sans Thai',sans-serif;padding:24px;color:#0f172a}h1{font-size:18px;margin:0 0 6px}p{font-size:12px;color:#475569;margin:0 0 14px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #cbd5e1;padding:7px 9px;text-align:left;vertical-align:top}th{background:#f1f5f9}@media print{.no-p{display:none}}</style></head><body><div class="no-p" style="margin-bottom:12px;"><button onclick="window.print()" style="padding:8px 16px;background:#0ea5e9;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;">🖨️ พิมพ์ / บันทึกเป็น PDF</button></div><h1>${esc(title)}</h1><p>จำนวน ${words.length} คำ • สร้างจาก Meow Lang Academy V9.1 FAMILY PRO</p><table><thead><tr><th>#</th><th>คำศัพท์ (${esc(langMeta(lang).name)})</th><th>ความหมายภาษาไทย</th><th>สถานการณ์</th></tr></thead><tbody>${rows}</tbody></table></body></html>`);
+      win.document.write(`<!doctype html><html lang="th"><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font-family:-apple-system,BlinkMacSystemFont,'Noto Sans Thai',sans-serif;padding:24px;color:#0f172a}h1{font-size:18px;margin:0 0 6px}p{font-size:12px;color:#475569;margin:0 0 14px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #cbd5e1;padding:7px 9px;text-align:left;vertical-align:top}th{background:#f1f5f9}@media print{.no-p{display:none}}</style></head><body><div class="no-p" style="margin-bottom:12px;"><button onclick="window.print()" style="padding:8px 16px;background:#0ea5e9;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;">🖨️ พิมพ์ / บันทึกเป็น PDF</button></div><h1>${esc(title)}</h1><p>จำนวน ${words.length} คำ • สร้างจาก Meow Lang Academy V9.2 PINGO CLEAN</p><table><thead><tr><th>#</th><th>คำศัพท์ (${esc(langMeta(lang).name)})</th><th>ความหมายภาษาไทย</th><th>สถานการณ์</th></tr></thead><tbody>${rows}</tbody></table></body></html>`);
       win.document.close();
       setTimeout(() => { try { win.print(); } catch (e) {} }, 250);
     }

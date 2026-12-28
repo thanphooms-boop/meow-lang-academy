@@ -432,6 +432,47 @@ async function generateExpressiveAudio(apiKey, speakScript, opts = {}) {
   return { audioBase64: '', audioMime: '', audioError: lastErr || freeRes.audioError || 'TTS unavailable' };
 }
 
+
+function computeNextPacificMidnightMs(nowMs = Date.now()) {
+  try {
+    // Find current date/time components in America/Los_Angeles (handles PST UTC-8 & PDT UTC-7 automatically)
+    const fmt = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/Los_Angeles',
+      year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+    });
+    const parts = {};
+    for (const p of fmt.formatToParts(new Date(nowMs))) {
+      if (p.type !== 'literal') parts[p.type] = Number(p.value);
+    }
+    const h = parts.hour === 24 ? 0 : (parts.hour || 0);
+    const m = parts.minute || 0;
+    const s = parts.second || 0;
+    const secsSinceMidnightPT = h * 3600 + m * 60 + s;
+    const secsRemaining = Math.max(60, 86400 - secsSinceMidnightPT + 60);
+    return nowMs + secsRemaining * 1000;
+  } catch (e) {
+    // Fallback: 15:00 Bangkok (UTC+7) = 08:00 UTC
+    const d = new Date(nowMs);
+    const next = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 8, 1, 0);
+    return next > nowMs ? next : next + 86400000;
+  }
+}
+
+function formatThaiClock(ms) {
+  try {
+    const t = new Intl.DateTimeFormat('th-TH', {
+      timeZone: 'Asia/Bangkok',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false
+    }).format(new Date(ms));
+    return t + ' น.';
+  } catch (e) {
+    return '15:00 น.';
+  }
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
@@ -573,6 +614,9 @@ STRICT JSON SEPARATION RULES:
     const chatKeys = collectGeminiApiKeys(apiKey);
     let upstream = null;
     let lastChatErr = '';
+    let lastStatus = 0;
+    let lastRetryAfterSec = 0;
+    let sawQuota429 = false;
     outerChatLoop:
     for (const activeKey of chatKeys) {
       for (const modelName of chatModels) {
@@ -602,7 +646,17 @@ STRICT JSON SEPARATION RULES:
           });
           clearTimeout(chatTimer);
           if (upstream.ok) break outerChatLoop;
+          lastStatus = upstream.status;
           lastChatErr = await upstream.text().catch(() => '');
+          if (upstream.status === 429 || /RESOURCE_EXHAUSTED|quota/i.test(lastChatErr)) {
+            sawQuota429 = true;
+            const raHeader = Number(upstream.headers.get('retry-after') || 0);
+            if (raHeader > 0) lastRetryAfterSec = raHeader;
+            else {
+              const mRetry = lastChatErr.match(/retry\s+in\s+([0-9.]+)s/i);
+              if (mRetry) lastRetryAfterSec = Math.ceil(Number(mRetry[1]) || 0);
+            }
+          }
           if (upstream.status !== 404 && upstream.status !== 429 && upstream.status !== 503 && upstream.status !== 400) break outerChatLoop;
         } catch (chatErr) {
           clearTimeout(chatTimer);
@@ -613,6 +667,21 @@ STRICT JSON SEPARATION RULES:
     }
 
     if (!upstream || !upstream.ok) {
+      if (sawQuota429 || lastStatus === 429) {
+        const isDaily = /per\s*day|daily|PerDay|GenerateRequestsPerDay/i.test(lastChatErr) || (!lastRetryAfterSec && !/per\s*minute|PerMinute|RPM|TPM/i.test(lastChatErr));
+        const nowMs = Date.now();
+        const resumeAtMs = isDaily
+          ? computeNextPacificMidnightMs(nowMs)
+          : (nowMs + Math.max(45, Math.min(300, lastRetryAfterSec || 65)) * 1000);
+        return res.status(429).json({
+          error: 'QUOTA_EXCEEDED',
+          quotaType: isDaily ? 'daily' : 'minute',
+          resumeAtMs,
+          resumeTimeTh: formatThaiClock(resumeAtMs),
+          retryAfterSec: isDaily ? Math.round((resumeAtMs - nowMs) / 1000) : Math.max(45, lastRetryAfterSec || 65),
+          detail: lastChatErr.slice(0, 220)
+        });
+      }
       return res.status(upstream ? upstream.status : 502).json({ error: 'UPSTREAM_GEMINI_ERROR', detail: lastChatErr.slice(0, 300) });
     }
 

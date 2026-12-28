@@ -29,6 +29,7 @@ function getElevenEmotionTag(mood, rage) {
   if (m === 'eyeroll') return '[sighs] ';
   if (m === 'excited' || m === 'proud') return '[excited] ';
   if (m === 'playful' || m === 'smirk') return '[happily] ';
+  if (m === 'sleep' || m === 'nap') return '[sighs] ';
   if (m === 'warm' || m === 'gentle') return '[happily] ';
   return '';
 }
@@ -140,7 +141,8 @@ async function tryElevenLabs(cleanText, lang, isMale, mood, rage, debugLog) {
         debugLog.push(`el:${att.model_id}:empty`);
       } else {
         const errTxt = (await r.text().catch(() => '')).replace(/[\r\n]+/g, ' ').slice(0, 90);
-        debugLog.push(`el:${att.model_id}:http${r.status}:${errTxt}`);
+        const isQuota = /quota_exceeded|exceeds your quota|character limit/i.test(errTxt) || r.status === 429;
+        debugLog.push(`el:${att.model_id}:${isQuota ? 'quota_exceeded' : 'http' + r.status}:${errTxt}`);
         if (r.status === 401 || r.status === 403 || r.status === 429) break;
       }
     } catch (e) {

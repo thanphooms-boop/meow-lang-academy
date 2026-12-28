@@ -31,6 +31,27 @@ function pcmBase64ToWavBase64(pcmBase64, sampleRate = 24000, channels = 1, bitsP
   return Buffer.concat([header, pcmBuf]).toString('base64');
 }
 
+
+function detectGibberishInput(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return false;
+  // Keyboard smash patterns (Thai & English)
+  if (/ฟหกด|่าสว|ผปแอ|ทมใฝ|asdf|qwer|zxcv|hjkl|yuio|bnm,/i.test(s)) return true;
+  // Repeated same character 4+ times (e.g., aaaaa, กกกกก)
+  if (/(.)\1{3,}/u.test(s)) return true;
+  // Only symbols or digits
+  if (/^[\d\W_]+$/u.test(s) && s.length >= 2) return true;
+  // Pure Latin gibberish: long consonant clusters or zero vowels in 4+ letter word
+  const latinWords = s.match(/[a-zA-Z]{4,}/g) || [];
+  if (latinWords.length > 0) {
+    const weirdLatin = latinWords.filter(w => !/[aeiouy]/i.test(w) || /[bcdfghjklmnpqrstvwxz]{5,}/i.test(w));
+    if (weirdLatin.length >= Math.max(1, Math.ceil(latinWords.length * 0.6))) return true;
+  }
+  // Pure Thai gibberish: 6+ Thai chars with zero vowels/tone marks and no spaces
+  if (/^[ก-ฮ]{6,}$/.test(s.replace(/\s+/g, ''))) return true;
+  return false;
+}
+
 function stripEmojiForSpeech(str) {
   return String(str || '')
     .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '')
@@ -106,11 +127,15 @@ async function generateExpressiveAudio(apiKey, speakScript, opts = {}) {
 
   let primaryPrompt = '';
   if (lang === 'th') {
-    const tonePrefix = rage >= 70
-      ? 'Say in a fast, dramatically annoyed yet funny Thai tone'
+    const tonePrefix = rage >= 85
+      ? 'Say very fast, heated, exasperated, loud and hilariously furious like a Thai friend losing their mind'
+      : rage >= 60
+      ? 'Say fast, annoyed, sassy, and dramatically frustrated like a Thai friend scolding you'
+      : rage >= 35
+      ? 'Say in a teasing, witty, slightly impatient Thai friend tone'
       : spice === 'mild'
       ? 'Say in a warm, cheerful, friendly Thai tone'
-      : 'Say in a playful, witty, slightly sarcastic Thai tone';
+      : 'Say in a playful, lively, natural Thai friend tone';
     primaryPrompt = `${tonePrefix}: ${cleanText}`;
   } else {
     const speedPrefix = rate < 0.85
@@ -258,6 +283,8 @@ module.exports = async function handler(req, res) {
     const spice = String(body.spice || 'sarcastic');
     const spicePrompt = String(body.spicePrompt || 'Sassy, playful, witty Thai friend with zero harsh profanity.').slice(0, 400);
     const rage = Math.max(0, Math.min(100, Number(body.rage || 0)));
+    const gibberishStreak = Math.max(0, Math.min(20, Number(body.gibberishStreak || 0)));
+    const isGibberishDetected = detectGibberishInput(userText);
     const history = Array.isArray(body.history) ? body.history.slice(-8) : [];
     const wantAudio = body.wantAudio !== false;
 
@@ -272,12 +299,22 @@ STRICT JSON SEPARATION RULES:
 2. "displayText": The Thai subtitle shown on screen (same natural Thai message as speechText, can include emojis).
 3. "englishExample": The corrected English sentence or natural English reply (1-2 crisp sentences) for SCREEN DISPLAY ONLY (the user taps a separate speaker button to hear it).
 4. ALWAYS include Thai phonetic pronunciation ("en_phonetic_th") and natural Thai translation ("en_th") for "englishExample".
-5. If the user made ANY English grammar, tense, vocabulary, or unnatural phrasing mistake:
-   set isMistake=true, tease humorously in Thai ("speechText" & "displayText"), explain briefly in "grammar_th", list "wrong_words" & "good_words", set rage_delta (+16 to +32), set orb_expr ("eyeroll"|"annoyed"|"rage"), and put the exact corrected English sentence in "englishExample".
-6. If the user spoke good natural English:
-   set isMistake=false, react warmly/playfully in Thai ("speechText" & "displayText"), lower rage_delta (-20), set orb_expr ("proud"|"smirk"), and put the natural English follow-up in "englishExample".
-7. Reply ONLY with valid JSON:
-{"isMistake":true,"speechText":"คำพูดภาษาไทยล้วนสั้นๆ กวนๆ สำหรับอ่านออกเสียงเท่านั้น ห้ามมีประโยคอังกฤษต่อท้าย","displayText":"คำซับไตเติลภาษาไทยสำหรับแสดงบนหน้าจอ","englishExample":"Exact corrected or conversational English sentence for screen display only","en_phonetic_th":"คำอ่านภาษาไทยของ englishExample","en_th":"คำแปลภาษาไทยของ englishExample","grammar_th":"สรุปหลักไวยากรณ์สั้นๆ ภาษาไทย","wrong_words":["คำผิด"],"good_words":["คำถูก"],"rage_delta":20,"orb_expr":"normal|smirk|eyeroll|annoyed|rage|proud","suggestions":["ประโยคแนะนำ 1","ประโยคแนะนำ 2"]}`;
+5. GIBBERISH / UNREADABLE INPUT RULE (CRITICAL — detected=${isGibberishDetected}, consecutiveGibberishStreak=${gibberishStreak}):
+   If the user typed unreadable gibberish, keyboard smash (e.g. "asdfgh", "ฟหกด่าสว", random letters/symbols), or nonsense that cannot be read as normal Thai or English:
+   - Set isMistake=true and isGibberish=true.
+   - Speak like a REAL expressive Thai friend reacting naturally (NEVER robotic, NEVER repeat the same line twice — invent fresh colorful Thai dialogue every turn!).
+   - Explicitly tell them to type like a human ("พิมพ์ภาษาคนหน่อย!").
+   - Escalate emotion by consecutiveGibberishStreak and current rage (${rage}/100):
+     * Streak 0–1 (mild tease): playful disbelief (e.g. แมวเดินเหยียบคีย์บอร์ดเหรอ? พิมพ์ภาษาคนหน่อยสิ!), rage_delta: +25, orb_expr: "eyeroll".
+     * Streak 2 (getting heated): annoyed, longer expressive rant asking what alien language this is and challenging them to type a real English phrase, rage_delta: +30, orb_expr: "annoyed".
+     * Streak 3+ or rage >= 70 (FULL RAGE): hilarious fiery Thai rant (e.g. โอ๊ยยย พอแล้ววว! พิมพ์ภาษาคนหน่อยโว้ย ความดันจะขึ้นแล้วนะ นี่นิ้วพันกันหรือตั้งใจปั่นกันเนี่ย!), rage_delta: +35, orb_expr: "rage".
+   - Put a super easy starter English sentence in "englishExample" so they can recover.
+6. If the user typed readable English with a mistake (or readable Thai/Tinglish):
+   set isMistake=true, isGibberish=false, react naturally like a witty Thai conversation partner in "speechText" & "displayText", explain briefly in "grammar_th", list "wrong_words" & "good_words", set rage_delta (+14 to +28), set orb_expr ("eyeroll"|"annoyed"|"rage"), and put the exact corrected English sentence in "englishExample".
+7. If the user spoke good natural English:
+   set isMistake=false, isGibberish=false, react warmly and conversationally in Thai ("speechText" & "displayText") like a real friend chatting, lower rage_delta (-20), set orb_expr ("proud"|"smirk"), and put the natural English follow-up in "englishExample".
+8. Reply ONLY with valid JSON:
+{"isMistake":true,"isGibberish":false,"speechText":"คำพูดภาษาไทยล้วนที่เป็นธรรมชาติ มีอารมณ์เหมือนคนคุยกันจริง สำหรับอ่านออกเสียงเท่านั้น ห้ามมีประโยคอังกฤษต่อท้าย","displayText":"คำซับไตเติลภาษาไทยสำหรับแสดงบนหน้าจอ","englishExample":"Exact corrected or conversational English sentence for screen display only","en_phonetic_th":"คำอ่านภาษาไทยของ englishExample","en_th":"คำแปลภาษาไทยของ englishExample","grammar_th":"สรุปหลักไวยากรณ์สั้นๆ ภาษาไทย","wrong_words":["คำผิด"],"good_words":["คำถูก"],"rage_delta":20,"orb_expr":"normal|smirk|eyeroll|annoyed|rage|proud","suggestions":["ประโยคแนะนำ 1","ประโยคแนะนำ 2"]}`;
 
     const contents = [
       ...history.map((m) => ({
@@ -321,11 +358,16 @@ STRICT JSON SEPARATION RULES:
     const displayText = String(parsed.displayText || parsed.th_roast || speechText).trim();
     const englishExample = String(parsed.englishExample || parsed.en || '').trim();
 
+    const isGib = !!parsed.isGibberish || isGibberishDetected;
+    const nextRage = Math.max(0, Math.min(100, rage + Number(parsed.rage_delta || (isGib ? 28 : 0))));
+    const recommendedRate = nextRage >= 85 ? 1.08 : (nextRage >= 60 ? 1.04 : 1.0);
     const result = {
-      isMistake: !!parsed.isMistake || (Array.isArray(parsed.wrong_words) && parsed.wrong_words.length > 0),
+      isMistake: !!parsed.isMistake || isGib || (Array.isArray(parsed.wrong_words) && parsed.wrong_words.length > 0),
+      isGibberish: isGib,
       speechText,
       displayText,
       englishExample,
+      recommendedRate,
       // Keep aliases for backward compatibility in UI state/Mistake Deck
       th_roast: displayText,
       en: englishExample,
@@ -349,9 +391,9 @@ STRICT JSON SEPARATION RULES:
       const audioObj = await generateExpressiveAudio(apiKey, result.speechText, {
         lang: 'th',
         voiceName,
-        rage: Math.max(0, Math.min(100, rage + result.rage_delta)),
+        rage: nextRage,
         spice,
-        rate: 1.0
+        rate: recommendedRate
       });
       result.audioBase64 = audioObj.audioBase64 || '';
       result.audioMime = audioObj.audioMime || '';

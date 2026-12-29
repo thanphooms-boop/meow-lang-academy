@@ -5981,10 +5981,27 @@
               };
             }
           } else {
-            const msg = 'เบราว์เซอร์บล็อกเสียงอัตโนมัติ แตะปุ่ม "ฟังเสียงบอท" 1 ครั้งเพื่อเปิดเสียงครับ';
-            showAiVoiceErrorBanner(msg);
-            toast('🔊 ' + msg);
-            done();
+            let pill = document.getElementById('iosSoftAudioPill');
+            if (!pill) {
+              pill = document.createElement('button');
+              pill.type = 'button';
+              pill.id = 'iosSoftAudioPill';
+              pill.style.cssText = 'position:fixed;top:calc(54px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:990;padding:7px 14px;border-radius:999px;border:1px solid rgba(125,211,252,0.45);background:rgba(10,18,36,0.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#e0f2fe;font-size:12px;font-weight:800;box-shadow:0 8px 22px rgba(2,6,23,0.45);cursor:pointer;white-space:nowrap;';
+              document.body.appendChild(pill);
+            }
+            pill.textContent = '🔊 แตะเพื่อเปิดเสียง AI';
+            pill.style.display = 'inline-flex';
+            pill.onclick = () => {
+              pill.style.display = 'none';
+              unlockMobileAudioOnce(true);
+              try {
+                a.muted = false;
+                a.volume = 1.0;
+                const retry = a.play();
+                if (retry && retry.catch) retry.catch(() => done());
+              } catch (e) { done(); }
+            };
+            setTimeout(() => { if (pill) pill.style.display = 'none'; }, 5500);
           }
         });
       }
@@ -6151,8 +6168,8 @@
     function speak(text, code, rateOverride, silentIfQuiet, onEndCb) {
       if (silentIfQuiet && store.quiet) { if (onEndCb) onEndCb(); return; }
       const rate = Math.max(0.65, Math.min(1.4, Number(rateOverride || store.speed || 1.0)));
-      const ck = code === 'story' ? 'f2' : 'f1';
-      requestAndPlayAiVoice(text, code === 'story' ? 'en' : code, rate, ck, null, onEndCb);
+      const ck = 'orb';
+      requestAndPlayAiVoice(text, code === 'story' ? 'en' : code, rate, ck, null, onEndCb, { mood: 'warm', rage: 0 });
     }
 
     function openVoiceStudioModal() {
@@ -7149,8 +7166,17 @@
         if (ui.shadowing) { stopShadowing(); render(); }
         else { ui.shadowing = true; render(); runShadowStep(); }
       };
-      document.getElementById('fSay').onclick = () => speak(main, lang);
-      document.getElementById('fSlow').onclick = () => speak(main, lang, 0.55);
+      // V15.2 Pre-fetch current & next vocab audio in background for 0ms instant Orb-voice playback!
+      try {
+        const _curRate = Math.max(0.65, Math.min(1.4, Number(store.speed || 1.0)));
+        if (main) prefetchAiVoiceBlob(main, lang, _curRate, 'orb', { mood: 'warm', rage: 0 });
+        if (lesson.words[ui.wordIdx + 1]) {
+          const _nxtTxt = getText(lesson.words[ui.wordIdx + 1], lang);
+          if (_nxtTxt) prefetchAiVoiceBlob(_nxtTxt, lang, _curRate, 'orb', { mood: 'warm', rage: 0 });
+        }
+      } catch (e) {}
+      document.getElementById('fSay').onclick = () => { unlockMobileAudioOnce(true); speak(main, lang); };
+      document.getElementById('fSlow').onclick = () => { unlockMobileAudioOnce(true); speak(main, lang, 0.72); };
       const fd = document.getElementById('fDraw');
       if (fd) fd.onclick = () => openDrawModal(main, w.th, lang);
       const fs = document.getElementById('fShow');
@@ -7178,14 +7204,16 @@
       const pr = document.getElementById('fPrev');
       if (pr) pr.onclick = () => {
         haptic('tap'); stopShadowing(); clearVoiceRec(); ui.pronRes = null;
+        unlockMobileAudioOnce(true);
         ui.wordIdx--; render();
-        if (store.autoSpeak) setTimeout(() => speak(getText(lesson.words[ui.wordIdx], lang), lang, null, true), 60);
+        if (store.autoSpeak) speak(getText(lesson.words[ui.wordIdx], lang), lang, null, true);
       };
       document.getElementById('fNext').onclick = () => {
         haptic('tap'); sfx('step'); stopShadowing(); clearVoiceRec(); ui.pronRes = null;
+        unlockMobileAudioOnce(true);
         if (ui.wordIdx + 1 < total) {
           ui.wordIdx++; render();
-          if (store.autoSpeak) setTimeout(() => speak(getText(lesson.words[ui.wordIdx], lang), lang, null, true), 60);
+          if (store.autoSpeak) speak(getText(lesson.words[ui.wordIdx], lang), lang, null, true);
         } else {
           ui.screen = 'chat_step'; render();
           if (store.autoSpeak && lesson.dialogue && lesson.dialogue[0]) {
@@ -14188,7 +14216,7 @@ Reply ONLY with valid JSON:
             requestAndPlayAiVoice(
               text.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}✦]/gu, '').trim(),
               'th',
-              1.02,
+              1.04,
               'orb',
               null,
               () => { siriState.targetEnergy = 0.22; },
@@ -14209,6 +14237,12 @@ Reply ONLY with valid JSON:
         syncMuteUi();
         updatePoutBanner();
         if (!siriState.rafId) siriState.rafId = requestAnimationFrame(drawSiriWaves);
+        // V15.2 Pre-warm Smith's signature wake greeting in background for 0ms instant reply!
+        try {
+          if (!siriState.muted && !store.quiet) {
+            prefetchAiVoiceBlob('ครับผม มีอะไรให้สมิตช่วยไหมครับ? บอกบทเรียนหรือหน้าที่ต้องการได้เลย', 'th', 1.04, 'orb', { mood: 'happily', rage: 10 });
+          }
+        } catch (e) {}
         if (Date.now() < siriState.poutUntil) {
           setSiriReply('😤 เชอะ สมิตยังงอนอยู่นะครับ... เว้นแต่จะง้อเป็นภาษาอังกฤษดีๆ', 'sighs', true);
         } else {
@@ -14482,17 +14516,23 @@ Reply ONLY with valid JSON:
       document.getElementById('siriQuickRow').onclick = (e) => {
         const btn = e.target.closest('.siri-quick-chip');
         if (!btn) return;
+        unlockMobileAudioOnce(true);
         const cmd = btn.getAttribute('data-cmd');
         if (cmd) handleSiriCommand(cmd);
       };
       document.getElementById('siriCmdForm').onsubmit = (e) => {
         e.preventDefault();
+        unlockMobileAudioOnce(true);
         const inp = document.getElementById('siriCmdInput');
         if (!inp || !inp.value.trim()) return;
         const val = inp.value.trim();
         inp.value = '';
         handleSiriCommand(val);
       };
+      // One-time silent gesture unlock on first touch anywhere on mobile
+      document.addEventListener('pointerdown', function _smithFirstUnlock() {
+        try { unlockMobileAudioOnce(false); } catch (e) {}
+      }, { passive: true, once: true });
 
       // Push-to-Talk Voice Command on #siriPttBtn with window pointerup safety net
       const siriPtt = document.getElementById('siriPttBtn');

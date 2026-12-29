@@ -4178,7 +4178,7 @@
     <div class="modal">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
         <div style="font-size:17px;font-weight:900;">⚙️ ตั้งค่า &amp; เครื่องมือ</div>
-        <span class="v-badge" style="margin:0;flex-shrink:0;">V14.1 PRO</span>
+        <span class="v-badge" style="margin:0;flex-shrink:0;">V14.2 PRO</span>
       </div>
       <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
         <button class="btn-secondary" id="mTheme">☀️ ธีมสว่าง</button>
@@ -6183,7 +6183,7 @@
       if (!store.track) {
         app.innerHTML = `<div class="welcome anim-in">
           <div class="brand-logo"><img src="./icon-192.png" alt="Meow Lang Academy" /></div>
-          <h1>Meow Lang Academy<span class="v-badge">V14.1 PRO</span></h1>
+          <h1>Meow Lang Academy<span class="v-badge">V14.2 PRO</span></h1>
           <div class="sub">รวม 4 สายการเรียน • 125 บท • 1,875 คำหลัก • 24 ฉากคุยโต้ตอบยาว (B1–B2) แยกหน้าเรียน ดาว และ SRS ขาดกัน 100% ครับ</div>
           <div class="profile-grid">
             <button class="profile-card ev" id="pickEv">
@@ -9738,12 +9738,20 @@
     }
 
     // V9.3: Play ONLY High-Quality AI Audio via <audio> tag — ZERO Siri fallback, explicit error alert!
+    let _enPauseTimer = null;
+    function clearEnPauseTimer() {
+      if (_enPauseTimer) { clearTimeout(_enPauseTimer); _enPauseTimer = null; }
+    }
+
     function playAiVoiceOnly(audioBase64, audioMime, audioError, mood, rate, audioEngine, fallbackSpeakText, englishSpeakText = '') {
+      clearEnPauseTimer();
       stopRealVoiceAudio();
       stopFallbackAudio();
       const emoObj = { mood: mood || aiCallState.mood || 'warm', rage: aiCallState.rage || 0 };
       const enTxt = String(englishSpeakText || '').trim();
+      const enPace = 0.92; // Clear, melodic, easy-to-follow English speaking speed
       const finishAll = () => {
+        clearEnPauseTimer();
         if (aiCallState.status === 'speaking') {
           aiCallState.status = 'idle';
           updateAiCallStageVisuals();
@@ -9758,28 +9766,41 @@
       };
       const afterThai = () => {
         if (enTxt && aiCallState.status === 'speaking' && ui.screen === 'ai_call') {
-          requestAndPlayAiVoice(enTxt, 'en', 1.0, aiCallState.charKey, null, finishAll, emoObj);
+          // Natural 460ms breathing pause between Thai "อย่างเช่น" and crisp English pronunciation
+          clearEnPauseTimer();
+          _enPauseTimer = setTimeout(() => {
+            _enPauseTimer = null;
+            if (aiCallState.status === 'speaking' && ui.screen === 'ai_call') {
+              requestAndPlayAiVoice(enTxt, 'en', enPace, aiCallState.charKey, null, finishAll, { mood: 'warm', rage: 0 });
+            } else {
+              finishAll();
+            }
+          }, 460);
         } else {
           finishAll();
         }
       };
-      const playRate = Math.max(0.85, Math.min(1.2, Number(rate || (aiCallState.rage >= 85 ? 1.08 : (aiCallState.rage >= 60 ? 1.04 : 1.0)))));
+      const playRate = Math.max(0.85, Math.min(1.2, Number(rate || (aiCallState.rage >= 85 ? 1.06 : (aiCallState.rage >= 60 ? 1.03 : 1.0)))));
       aiCallState.status = 'speaking';
       aiCallState.mood = mood || 'smirk';
       updateAiCallStageVisuals();
 
-      // Pre-fetch native English audio IN PARALLEL while Thai is loading/playing so English starts with 0ms gap!
+      // Pre-fetch clear, melodic English audio IN PARALLEL while Thai is playing!
       if (enTxt) {
-        prefetchAiVoiceBlob(enTxt, 'en', 1.0, aiCallState.charKey, emoObj);
+        prefetchAiVoiceBlob(enTxt, 'en', enPace, aiCallState.charKey, { mood: 'warm', rage: 0 });
       }
 
       if (audioBase64) {
         playBase64AudioViaTag(audioBase64, audioMime || 'audio/wav', playRate, null, afterThai, () => afterThai(), { charKey: aiCallState.charKey, audioEngine: audioEngine || '' });
         return;
       }
-      const speakTxt = String(fallbackSpeakText || '').trim();
+      let speakTxt = String(fallbackSpeakText || '').trim();
       if (speakTxt) {
         const isTh = /[\u0E00-\u0E7F]/.test(speakTxt);
+        // Smoothly bridge Thai reply into the English example with "อย่างเช่น" when an English example follows
+        if (isTh && enTxt && !/(อย่างเช่น|เช่น|พูดว่า|ประโยคนี้)\s*$/.test(speakTxt)) {
+          speakTxt = speakTxt.replace(/[.!?\s]+$/, '') + ' ... อย่างเช่น';
+        }
         requestAndPlayAiVoice(speakTxt, isTh ? 'th' : 'en', playRate, aiCallState.charKey, null, isTh ? afterThai : finishAll, emoObj);
         return;
       }
@@ -9787,6 +9808,7 @@
     }
 
     function stopAiCallAudio() {
+      clearEnPauseTimer();
       clearMicWatchdog();
       stopRealVoiceAudio();
       stopMicLevelMeter();
@@ -9997,6 +10019,7 @@
             gibberishStreak: Number(aiCallState.gibberishStreak || 0),
             offTopicStreak: Number(aiCallState.offTopicStreak || 0),
             vocabWords: collectLessonVocabForAi(8),
+            customBrain: matchCustomBrainForChat(userText, 5),
             history: histSimple
           })
         });
@@ -10185,6 +10208,157 @@ Reply ONLY with valid JSON:
       } catch (e) {}
     }
 
+
+    // === V14.2 TEACH AI PHASE 1 (Personal Custom Brain + Profanity Guard + Smart Retrieval) ===
+    const PROFANITY_BLOCK_RE = /(ควย|เย็ด|หี|แตด|เหี้ย|เชี่ย|สัส|สัด|มึง|กู|อีดอก|อีสัตว์|ไอ้สัตว์|ไอ้เหี้ย|สถุน|ระยำ|จัญไร|พ่อง|แม่มึง|ตอแหล|ชิบหาย|ฉิบหาย|fuck|f\*ck|shit|bitch|asshole|dick|pussy|bastard|cunt|motherfucker|whore|slut)/i;
+
+    function containsProfanity(txt) {
+      const s = String(txt || '').toLowerCase().replace(/[\s._\-*]+/g, '');
+      const raw = String(txt || '').toLowerCase();
+      return PROFANITY_BLOCK_RE.test(raw) || PROFANITY_BLOCK_RE.test(s);
+    }
+
+    function getCustomBrainList() {
+      if (typeof store !== 'object' || !store) return [];
+      if (!Array.isArray(store.customBrain)) store.customBrain = [];
+      return store.customBrain;
+    }
+
+    function addCustomBrainEntry(termRaw, meaningRaw, catRaw = 'slang_joke') {
+      const term = String(termRaw || '').trim().slice(0, 80);
+      const meaning = String(meaningRaw || '').trim().slice(0, 120);
+      if (!term || !meaning) return { ok: false, reason: 'empty' };
+      if (containsProfanity(term) || containsProfanity(meaning)) {
+        return { ok: false, reason: 'profanity' };
+      }
+      const list = getCustomBrainList();
+      const cat = catRaw === 'en_vocab' ? 'en_vocab' : (/^[a-zA-Z0-9\s'.,!?-]+$/.test(term) ? 'en_vocab' : 'slang_joke');
+      const normKey = term.toLowerCase();
+      const idx = list.findIndex(x => x && String(x.term || '').toLowerCase() === normKey);
+      const entry = { id: 'cb_' + Date.now() + '_' + Math.floor(Math.random() * 999), term, meaning, cat, updatedAt: Date.now() };
+      if (idx >= 0) {
+        list[idx] = entry;
+      } else {
+        list.unshift(entry);
+        if (list.length > 200) list.length = 200;
+      }
+      if (typeof save === 'function') save();
+      return { ok: true, entry, updated: idx >= 0 };
+    }
+
+    function removeCustomBrainEntry(id) {
+      const list = getCustomBrainList();
+      store.customBrain = list.filter(x => x && x.id !== id);
+      if (typeof save === 'function') save();
+    }
+
+    function matchCustomBrainForChat(userText, maxItems = 5) {
+      const list = getCustomBrainList();
+      if (!list.length) return [];
+      const q = String(userText || '').toLowerCase().trim();
+      const scored = list.map((item, idx) => {
+        const t = String(item.term || '').toLowerCase();
+        const m = String(item.meaning || '').toLowerCase();
+        let score = 0;
+        if (q && t && (q.includes(t) || t.includes(q))) score += 10;
+        if (q && m && q.includes(m)) score += 6;
+        if (q) {
+          const words = q.split(/\s+/).filter(w => w.length >= 2);
+          for (const w of words) {
+            if (t.includes(w) || m.includes(w)) score += 3;
+          }
+        }
+        return { item, score, idx };
+      });
+      scored.sort((a, b) => (b.score - a.score) || (a.idx - b.idx));
+      const matched = scored.filter(x => x.score > 0).slice(0, maxItems).map(x => x.item);
+      if (matched.length >= maxItems) return matched;
+      const seen = new Set(matched.map(x => x.id));
+      for (const s of scored) {
+        if (matched.length >= Math.min(3, maxItems)) break;
+        if (!seen.has(s.item.id)) { matched.push(s.item); seen.add(s.item.id); }
+      }
+      return matched.map(x => ({ term: x.term, meaning: x.meaning, cat: x.cat }));
+    }
+
+    function tryParseTeachCommand(rawText) {
+      const s = String(rawText || '').trim();
+      if (!s) return null;
+      const m = s.match(/^(?:จำไว้ด้วยนะว่า|จำไว้ว่า|สอนคำใหม่(?:ว่า)?|ช่วยจำ(?:ว่า)?|teach\s+me|remember\s+that)\s+(.+?)(?:\s*=\s*|\s+แปลว่า\s+|\s+คือ\s+|\s+หมายถึง\s+|\s+ให้ตอบว่า\s+|\s+means\s+)(.+)$/i);
+      if (!m) return null;
+      return { term: m[1].trim(), meaning: m[2].trim() };
+    }
+
+    function openTeachAiModal() {
+      const renderModal = () => {
+        const old = document.getElementById('teachAiOverlay');
+        if (old) old.remove();
+        const list = getCustomBrainList();
+        const ov = document.createElement('div');
+        ov.id = 'teachAiOverlay';
+        ov.className = 'modal-bg open';
+        ov.innerHTML = `<div class="modal" style="max-width:min(460px,calc(100vw - 24px));">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <strong style="font-size:16px;">🧠 สมุดสอน AI (${list.length}/200 คำ)</strong>
+            <button class="icon-pill" id="taiClose">✕</button>
+          </div>
+          <div style="font-size:12px;color:var(--muted);line-height:1.4;">
+            สอนศัพท์เฉพาะ มุกในบ้าน หรือประโยคที่อยากให้บอทจำได้ (หรือพิมพ์ในแชทว่า <b>"จำไว้ว่า กินเตี๋ยว = กินก๋วยเตี๋ยว"</b> ก็ได้ครับ · ระบบกรองคำหยาบอัตโนมัติ)
+          </div>
+          <div style="display:grid;gap:8px;background:rgba(22,37,66,0.75);padding:12px;border-radius:14px;border:1px solid rgba(56,189,248,0.28);">
+            <select id="taiCat" style="width:100%;border-radius:10px;border:1.5px solid var(--border);background:var(--surface-solid);color:var(--text);padding:8px 10px;font-size:13px;font-weight:700;">
+              <option value="en_vocab">📚 ศัพท์ / ประโยคภาษาอังกฤษ (ให้บอทเอาไปแทรกสอนได้)</option>
+              <option value="slang_joke">💬 มุก / ศัพท์สแลงคุยเล่น (ไม่ปนไวยากรณ์อังกฤษ)</option>
+            </select>
+            <input id="taiTerm" maxlength="80" placeholder="คำหรือวลีที่จะสอน (เช่น กินเตี๋ยว / chill out)" />
+            <input id="taiMeaning" maxlength="120" placeholder="ความหมายหรือคำตอบที่อยากให้จำ (เช่น กินก๋วยเตี๋ยว / พักผ่อนสบายๆ)" />
+            <button type="button" class="btn-primary" id="taiAddBtn" style="padding:10px;font-size:13.5px;">➕ บันทึกเข้าสมอง AI</button>
+          </div>
+          <div style="display:grid;gap:7px;max-height:36dvh;overflow-y:auto;">
+            ${list.length === 0
+              ? `<div style="padding:16px;text-align:center;color:var(--muted);font-size:12.5px;">ยังไม่มีคำที่สอนไว้เลยครับ ลองเพิ่มคำแรกด้านบนได้เลย!</div>`
+              : list.map(item => `<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:9px 11px;border-radius:12px;background:#162542;border:1px solid rgba(148,163,184,0.22);">
+                  <div style="min-width:0;flex:1;word-break:break-word;">
+                    <div style="font-size:11px;font-weight:800;color:${item.cat === 'en_vocab' ? '#38bdf8' : '#fbbf24'};">${item.cat === 'en_vocab' ? '📚 ศัพท์อังกฤษ' : '💬 มุก/สแลงคุยเล่น'}</div>
+                    <div style="font-size:13.5px;font-weight:900;color:#f8fafc;margin-top:2px;">${esc(item.term)}</div>
+                    <div style="font-size:12.5px;color:#cbd5e1;margin-top:1px;">→ ${esc(item.meaning)}</div>
+                  </div>
+                  <button type="button" class="icon-pill" data-tai-del="${esc(item.id)}" style="flex-shrink:0;min-width:32px;min-height:32px;font-size:12px;color:#fca5a5;">🗑️</button>
+                </div>`).join('')
+            }
+          </div>
+        </div>`;
+        document.body.appendChild(ov);
+        ov.onclick = (e) => { if (e.target === ov) ov.remove(); };
+        ov.querySelector('#taiClose').onclick = () => ov.remove();
+        ov.querySelector('#taiAddBtn').onclick = () => {
+          const term = ov.querySelector('#taiTerm').value;
+          const meaning = ov.querySelector('#taiMeaning').value;
+          const cat = ov.querySelector('#taiCat').value;
+          const res = addCustomBrainEntry(term, meaning, cat);
+          if (!res.ok) {
+            if (res.reason === 'profanity') {
+              toast('🚫 ขอโทษครับ ระบบไม่บันทึกคำหยาบลงสมุดสอน AI นะครับ');
+            } else {
+              toast('⚠️ กรุณากรอกทั้งคำที่จะสอนและความหมายให้ครบครับ');
+            }
+            return;
+          }
+          haptic('ok');
+          toast(res.updated ? '✅ อัปเดตคำนี้ในสมอง AI แล้วครับ!' : '🧠 จำคำใหม่เข้าสมอง AI แล้วครับ!');
+          renderModal();
+        };
+        ov.querySelectorAll('[data-tai-del]').forEach(btn => {
+          btn.onclick = () => {
+            removeCustomBrainEntry(btn.dataset.taiDel);
+            toast('🗑️ ลบคำนี้ออกจากสมอง AI แล้วครับ');
+            renderModal();
+          };
+        });
+      };
+      renderModal();
+    }
+
     function collectLessonVocabForAi(maxCount = 8) {
       try {
         if (typeof store !== 'object' || !store) return [];
@@ -10347,6 +10521,49 @@ Reply ONLY with valid JSON:
         renderAiCallScreen(document.getElementById('app'), true);
         playAiVoiceOnly('', '', '', 'sleep', 0.94, '', napObj.speechText, napObj.englishExample);
         return;
+      }
+      const teachCmd = tryParseTeachCommand(clean);
+      if (teachCmd) {
+        cleanupRealMicStream(true);
+        stopAiCallAudio();
+        const tRes = addCustomBrainEntry(teachCmd.term, teachCmd.meaning);
+        if (!tRes.ok && tRes.reason === 'profanity') {
+          const blockLine = 'เฮ้ย คำนี้หยาบไปหน่อยนะ ผมไม่ขอจำคำหยาบลงสมองดีกว่า เอาคำน่ารักๆ มาสอนผมแทนนะ';
+          aiCallState.mood = 'annoyed';
+          aiCallState.messages.push({ who: 'user', en: clean, th_roast: '' });
+          aiCallState.messages.push({
+            who: 'ai', speechText: blockLine, displayText: '🚫 ' + blockLine,
+            englishExample: "Let's keep it polite and learn something fun!",
+            th_roast: '🚫 ' + blockLine, en: "Let's keep it polite and learn something fun!",
+            en_phonetic_th: 'เลทส์ คีพ อิท โพ-ไลท์ แอนด์ เลิร์น ซัม-ธิง ฟัน',
+            en_th: 'เรามาพูดกันสุภาพๆ แล้วเรียนอะไรสนุกๆ กันดีกว่า',
+            grammar_th: 'ระบบกรองคำหยาบอัตโนมัติ (ไม่บันทึกคำหยาบลงสมุดสอน AI)',
+            mood: 'annoyed'
+          });
+          aiCallState.status = 'speaking';
+          renderAiCallScreen(document.getElementById('app'), true);
+          playAiVoiceOnly('', '', '', 'annoyed', 1.0, '', blockLine, "Let's keep it polite and learn something fun!");
+          return;
+        }
+        if (tRes.ok) {
+          haptic('ok');
+          const okLine = `อ๋อ โอเคเลยครับ ผมจำไว้ในสมองเรียบร้อยแล้วว่า ${tRes.entry.term} หมายถึง ${tRes.entry.meaning} ขอบคุณที่สอนผมนะ`;
+          const okEn = `Got it! I'll remember that! Thanks for teaching me.`;
+          aiCallState.mood = 'proud';
+          aiCallState.messages.push({ who: 'user', en: clean, th_roast: '' });
+          aiCallState.messages.push({
+            who: 'ai', speechText: okLine, displayText: '🧠 ' + okLine,
+            englishExample: okEn, th_roast: '🧠 ' + okLine, en: okEn,
+            en_phonetic_th: 'กอท อิท ไอล์ รี-เมม-เบอร์ แดท แธงค์ส ฟอร์ ทีช-ชิ่ง มี',
+            en_th: 'เข้าใจแล้ว เดี๋ยวผมจำไว้เลย ขอบคุณที่สอนผมนะ',
+            grammar_th: 'บันทึกเข้าสมุดสอน AI แล้ว (แก้ไขหรือลบได้ในเมนู ☰ → 🧠 สมุดสอน AI)',
+            mood: 'proud'
+          });
+          aiCallState.status = 'speaking';
+          renderAiCallScreen(document.getElementById('app'), true);
+          playAiVoiceOnly('', '', '', 'proud', 1.0, '', okLine, okEn);
+          return;
+        }
       }
       const _isApologyTry = /\b(sorry|practice|english|study|learn|lesson|apologize|forgive)\b/i.test(clean);
       if (aiCallState.rageLocked && !_isApologyTry && !hasVoice) {
@@ -11439,6 +11656,7 @@ Reply ONLY with valid JSON:
 
         <div style="display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--border);padding-top:12px;">
           <button class="btn-secondary" id="drRescue" style="justify-content:flex-start;border-color:rgba(251,191,36,0.5);color:#fde68a;">🆘 โพยช่วยชีวิต (คำอ่านไทย 2 ประโยค)</button>
+          <button class="btn-secondary" id="drTeachAi" style="justify-content:flex-start;border-color:rgba(56,189,248,0.55);color:#bae6fd;">🧠 สมุดสอน AI (${getCustomBrainList().length} คำ)</button>
           <button class="btn-secondary" id="drMistakes" style="justify-content:flex-start;">📕 สมุดจดคำโดนด่า (${mistakeCount} ประโยค)</button>
           <button class="btn-secondary" id="drShareCard" style="justify-content:flex-start;border-color:rgba(168,85,247,0.5);">📸 สร้างการ์ดสรุปผล 9:16 (แชร์ LINE/TikTok)</button>
           <button class="btn-secondary" id="drKey" style="justify-content:flex-start;">🔑 ตั้งค่า Gemini API Key สำรอง ${hasKey ? '(บันทึกแล้ว)' : ''}</button>
@@ -11483,6 +11701,7 @@ Reply ONLY with valid JSON:
         aiCallState.rescueOpen = !aiCallState.rescueOpen;
         renderAiCallScreen(document.getElementById('app'), true);
       };
+      bg.querySelector('#drTeachAi').onclick = () => { bg.remove(); openTeachAiModal(); };
       bg.querySelector('#drMistakes').onclick = () => { bg.remove(); openMistakeDeckModal(); };
       bg.querySelector('#drShareCard').onclick = () => { bg.remove(); openViralShareCardModal(); };
       bg.querySelector('#drKey').onclick = () => { bg.remove(); openGeminiKeyModal(); };
@@ -12736,6 +12955,7 @@ Reply ONLY with valid JSON:
           if (p.market) store.market = normTrack(p.market);
           if (p.gaming) store.gaming = normTrack(p.gaming);
           if (typeof p.shopQr === 'string') store.shopQr = p.shopQr;
+          if (Array.isArray(p.customBrain)) store.customBrain = p.customBrain.slice(0, 200);
           save(); setModal.classList.remove('open'); toast('✅ กู้คืนข้อมูลสำเร็จแล้วครับ'); render();
         } catch (err) { toast('ไฟล์สำรองไม่ถูกต้องครับ'); }
       };

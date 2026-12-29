@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meow-lang-v14-1-course-switch-and-crisp-ui';
+const CACHE_NAME = 'meow-lang-v14-2-teach-ai-natural-voice';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {

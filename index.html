@@ -5878,8 +5878,7 @@
           _aiAudioTag.onended = null;
           _aiAudioTag.onerror = null;
           _aiAudioTag.pause();
-          _aiAudioTag.removeAttribute('src');
-          _aiAudioTag.load();
+          try { _aiAudioTag.currentTime = 0; } catch (e) {}
         }
         if (_aiAudioObjUrl) {
           URL.revokeObjectURL(_aiAudioObjUrl);
@@ -6007,9 +6006,12 @@
         finished = true;
         if (onEndCb) onEndCb();
       };
+      const myPlayGen = (window._aiPlayGen = (window._aiPlayGen || 0) + 1);
+      const safeBlob = (blob.type && blob.type.startsWith('audio/')) ? blob : new Blob([blob], { type: 'audio/mpeg' });
+      let triedDataFallback = false;
       try {
         if (_aiAudioObjUrl) { try { URL.revokeObjectURL(_aiAudioObjUrl); } catch (e) {} }
-        _aiAudioObjUrl = URL.createObjectURL(blob);
+        _aiAudioObjUrl = URL.createObjectURL(safeBlob);
         a.src = _aiAudioObjUrl;
       } catch (e) {
         if (onErrCb) onErrCb(String(e));
@@ -6030,7 +6032,26 @@
       a.onpause = () => { stopRealLipSync(); };
       a.onended = () => { stopRealLipSync(); done(); };
       a.onerror = () => {
-        showAiVoiceErrorBanner('ไม่สามารถเล่นไฟล์เสียงจาก /api/tts ได้ กรุณาลองกดปุ่มฟังอีกครั้ง');
+        if (myPlayGen !== window._aiPlayGen) return;
+        if (!triedDataFallback) {
+          triedDataFallback = true;
+          try {
+            const fr = new FileReader();
+            fr.onloadend = () => {
+              if (myPlayGen !== window._aiPlayGen) return;
+              if (typeof fr.result === 'string' && fr.result.startsWith('data:')) {
+                a.src = fr.result;
+                const retryP = a.play();
+                if (retryP && retryP.catch) retryP.catch(() => done());
+              } else {
+                done();
+              }
+            };
+            fr.readAsDataURL(safeBlob);
+            return;
+          } catch (e) {}
+        }
+        toast('🔊 กดปุ่มฟังอีกครั้งเพื่อเล่นเสียงครับ');
         if (onErrCb) onErrCb('Audio decode error');
         done();
       };

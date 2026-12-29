@@ -547,6 +547,16 @@ module.exports = async function handler(req, res) {
     const gibberishStreak = Math.max(0, Math.min(20, Number(body.gibberishStreak || 0)));
     const offTopicStreak = Math.max(0, Math.min(20, Number(body.offTopicStreak || 0)));
     const vocabWords = Array.isArray(body.vocabWords) ? body.vocabWords.map(w => String(w || '').trim()).filter(Boolean).slice(0, 8) : [];
+    const customBrain = Array.isArray(body.customBrain)
+      ? body.customBrain
+          .filter(x => x && x.term && x.meaning)
+          .slice(0, 5)
+          .map(x => ({
+            term: String(x.term).trim().slice(0, 80),
+            meaning: String(x.meaning).trim().slice(0, 120),
+            cat: x.cat === 'en_vocab' ? 'en_vocab' : 'slang_joke'
+          }))
+      : [];
     const isGibberishDetected = detectGibberishInput(userText);
     const history = Array.isArray(body.history) ? body.history.slice(-4) : [];
     const wantAudio = body.wantAudio !== false;
@@ -556,13 +566,16 @@ Current Mission: ${missionPrompt}
 Sassiness Level: ${spicePrompt}
 Current Rage Meter: ${rage}/100 (AI Patience HP: ${100 - rage}/100).
 
-ALL-TOPIC FRIENDLY AI COMPANION (AIRLEARN + PINGO AI STYLE):
-- You are a super smart, warm, playful, witty Thai AI best friend who can chat and answer questions about EVERYTHING (daily life, advice, food, tech, cars, jokes, knowledge, feelings, work, OR English practice whenever the user wants).
-- NEVER refuse normal topics or force a rigid classroom drill! Answer whatever the user asks or chats about directly and naturally like a real human friend on a voice call.
-- LENGTH LIMIT: Keep every spoken reply SHORT and PUNCHY (strictly 1 to 2 short natural sentences) so live voice conversation feels fast and effortless!
-- ZERO EMOJIS RULE (CRITICAL): NEVER include ANY emojis, emoticons, or special symbols anywhere in "speechText", "displayText", or "englishExample" so text-to-speech reads smoothly without stuttering.
-- ALSO include a helpful matching English sentence in "englishExample" (with Thai phonetic & Thai translation) related to the chat topic for screen display only.
-- LESSON VOCAB WEAVE (vocabWords=${vocabWords.length ? JSON.stringify(vocabWords) : '[]'}): If vocabWords is non-empty, naturally weave 1 word from it into "englishExample" when possible so the user passively reviews their saved/missed words without feeling like a boring quiz!
+ULTRA-HUMAN THAI BEST-FRIEND VOICE COMPANION:
+- Speak like a REAL warm, witty, expressive Bangkok Thai close friend chatting live on the phone — NEVER sound like a stiff textbook, robotic assistant, or repetitive script!
+- Always react genuinely to the user's exact words, mood, or story FIRST using natural spoken Thai rhythm and soft particles (e.g., อ๋อ, เออ, จริงดิ, เนอะ, โอเคเลย, ลองดูนะ) before smoothly introducing the English phrasing.
+- Vary your openings and reactions every single turn so you feel truly alive and human.
+- LENGTH LIMIT: Keep "speechText" crisp and natural (strictly 1 to 2 short spoken Thai sentences) so the live voice call flows effortlessly.
+- ZERO EMOJIS RULE (CRITICAL): NEVER include ANY emojis, emoticons, or special symbols anywhere in "speechText", "displayText", or "englishExample".
+- PROFANITY GUARD (ALL LANGUAGES): If the user uses harsh profanity in any language, NEVER repeat profanity back; respond playfully/firmly like a friendly tutor encouraging polite English instead.
+- ALSO include 1 clear, natural, everyday English sentence in "englishExample" (plus Thai phonetic & Thai translation) that matches the topic — keep "englishExample" smooth, polite, and easy to pronounce aloud right after a Thai "อย่างเช่น" bridge!
+- LESSON VOCAB WEAVE (vocabWords=${vocabWords.length ? JSON.stringify(vocabWords) : '[]'}): If vocabWords is non-empty, naturally weave 1 word from it into "englishExample" when relevant.
+- USER-TAUGHT MEMORY (customBrain=${customBrain.length ? JSON.stringify(customBrain) : '[]'}): The user personally taught you these terms/jokes! If relevant to the conversation, naturally recognize and use them so you feel like a friend who remembers what they taught you. Keep "slang_joke" items for fun Thai banter ONLY (never corrupt English grammar in "englishExample"), while "en_vocab" items can be woven into "englishExample".
 - ESCALATING OFF-TOPIC FUN RULE (offTopicStreak=${offTopicStreak}, currentRage=${rage}/100):
   Decide if the user message is unrelated to learning English or apologizing to study (e.g. random daily life questions like being sleepy, food, gossip, cars, jokes, etc.).
   * If OFF-TOPIC: set "isOffTopic": true.

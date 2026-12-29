@@ -117,7 +117,8 @@ async function tryElevenLabs(cleanText, lang, isMale, mood, rage, debugLog) {
         { model_id: 'eleven_flash_v2_5', payload: { text: cleanText, model_id: 'eleven_flash_v2_5', voice_settings: { stability: 0.45, similarity_boost: 0.78 } } }
       ]
     : [
-        { model_id: 'eleven_flash_v2_5', payload: { text: cleanText, model_id: 'eleven_flash_v2_5', voice_settings: { stability: 0.5, similarity_boost: 0.75 } } },
+        { model_id: 'eleven_flash_v2_5', payload: { text: cleanText, model_id: 'eleven_flash_v2_5', voice_settings: { stability: 0.62, similarity_boost: 0.80, speed: 0.92 } } },
+        { model_id: 'eleven_flash_v2_5', payload: { text: cleanText, model_id: 'eleven_flash_v2_5', voice_settings: { stability: 0.58, similarity_boost: 0.78 } } },
         { model_id: 'eleven_v3', payload: { text: taggedText, model_id: 'eleven_v3', voice_settings: { stability: 0.5 } } }
       ];
 

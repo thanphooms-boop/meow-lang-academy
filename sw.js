@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meow-lang-v13-9-mobile-audio-rage-fix';
+const CACHE_NAME = 'meow-lang-v14-0-mobile-ui-topbar-fix';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {

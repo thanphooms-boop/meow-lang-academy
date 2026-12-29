@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="robots" content="noindex, nofollow" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0ea5e9" />
+  <meta name="theme-color" content="#060d1b" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="apple-mobile-web-app-title" content="Meow Lang" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png" />
@@ -147,8 +147,10 @@
     .topbar {
       position: sticky; top: 0; z-index: 60;
       padding: calc(10px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) 10px max(12px, env(safe-area-inset-left, 0px));
-      background: rgba(6, 13, 27, 0.84); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, #060d1b 0%, rgba(9, 18, 36, 0.96) 100%);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.26);
+      box-shadow: 0 8px 26px rgba(2, 6, 23, 0.58);
       touch-action: manipulation;
     }
     .topbar-right { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
@@ -574,14 +576,37 @@
 
     /* MODALS & TOAST */
     .modal-bg {
-      position: fixed; inset: 0; background: rgba(2,6,23,0.74); backdrop-filter: blur(6px);
-      z-index: 90; display: none; align-items: center; justify-content: center; padding: 14px;
+      position: fixed; inset: 0; box-sizing: border-box;
+      background: rgba(3, 8, 22, 0.86);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      z-index: 90; display: none; align-items: center; justify-content: center;
+      padding: calc(14px + env(safe-area-inset-top, 0px)) 12px calc(14px + env(safe-area-inset-bottom, 0px));
+      overflow-x: hidden;
     }
     .modal-bg.open { display: flex; }
     .modal {
-      width: 100%; max-width: 440px; background: var(--surface-solid); border: 1.5px solid var(--border);
-      border-radius: 22px; padding: 20px; display: grid; gap: 10px; max-height: 90vh; overflow-y: auto;
-      box-shadow: 0 24px 60px rgba(2, 6, 23, 0.55); animation: fadeUp 0.18s ease-out;
+      box-sizing: border-box;
+      width: 100%; max-width: min(440px, calc(100vw - 24px));
+      background: linear-gradient(180deg, rgba(16, 29, 53, 0.98) 0%, rgba(8, 16, 32, 0.98) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.30);
+      border-radius: 22px; padding: 16px;
+      display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px;
+      max-height: calc(100dvh - 36px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+      overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch;
+      box-shadow: 0 24px 64px rgba(2, 6, 23, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      animation: fadeUp 0.18s ease-out;
+    }
+    .modal > *, .modal button, .modal label {
+      box-sizing: border-box; min-width: 0; max-width: 100%;
+    }
+    #setModal .modal .btn-secondary {
+      padding: 10px 8px; font-size: 12.5px; line-height: 1.25;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    #setModal #mSwitchCourse {
+      white-space: normal; line-height: 1.35; padding: 11px 12px;
+      border: 1.5px solid rgba(56, 189, 248, 0.65);
+      background: rgba(14, 165, 233, 0.12);
     }
     .modal input {
       width: 100%; border-radius: 11px; border: 1.5px solid var(--border);
@@ -1177,14 +1202,18 @@
     .pl-controls { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
     /* Voice Picker Box */
     .voice-box {
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 10px;
+      box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; overflow: hidden;
+      background: rgba(15, 27, 46, 0.72); border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 14px; padding: 10px;
     }
-    .voice-grid { display: grid; gap: 6px; }
-    .voice-grid label { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; }
-    .voice-grid label span { width: 46px; flex-shrink: 0; }
+    .voice-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+    .voice-grid label { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; min-width: 0; max-width: 100%; }
+    .voice-grid label span { width: 44px; flex-shrink: 0; }
     .voice-grid select {
-      flex: 1; min-width: 0; border-radius: 9px; border: 1.5px solid var(--border);
-      background: var(--surface-solid); color: var(--text); padding: 6px 8px; font-size: 12px; outline: none;
+      flex: 1 1 0%; width: 0; min-width: 0; max-width: 100%;
+      border-radius: 9px; border: 1.5px solid var(--border);
+      background: var(--surface-solid); color: var(--text); padding: 7px 8px;
+      font-size: 12px; outline: none; text-overflow: ellipsis; overflow: hidden;
     }
     /* Update Banner */
     .update-banner {
@@ -4139,9 +4168,9 @@
     <div class="modal">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
         <div style="font-size:17px;font-weight:900;">⚙️ ตั้งค่า &amp; เครื่องมือ</div>
-        <span class="v-badge" style="margin:0;">V7.0 PRO</span>
+        <span class="v-badge" style="margin:0;flex-shrink:0;">V14.0 PRO</span>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
         <button class="btn-secondary" id="mTheme">☀️ ธีมสว่าง</button>
         <button class="btn-secondary" id="mSpeed">🔊 เสียง 1.0x</button>
         <button class="btn-secondary" id="mReadOpt">🔊 อ่านช้อยส์: เปิด</button>
@@ -4152,9 +4181,9 @@
         <button class="btn-secondary" id="mAddWord">➕ เพิ่มศัพท์เอง</button>
       </div>
       <div class="voice-box">
-        <div style="font-size:12px;font-weight:900;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;">
-          <span>🗣️ เลือกเสียงอ่านในเครื่อง (Voice Picker)</span>
-          <button class="icon-pill" id="mTestVoice" style="min-height:26px;padding:2px 8px;font-size:11px;">🔊 ทดสอบ</button>
+        <div style="font-size:12px;font-weight:900;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:6px;min-width:0;">
+          <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">🗣️ เลือกเสียงอ่าน (Voice Picker)</span>
+          <button class="icon-pill" id="mTestVoice" style="flex-shrink:0;min-height:28px;padding:2px 10px;font-size:11px;">🔊 ทดสอบ</button>
         </div>
         <div class="voice-grid">
           <label><span>🇬🇧 EN</span><select id="vPickEn"></select></label>
@@ -4162,7 +4191,7 @@
           <label><span>🇯🇵 JA</span><select id="vPickJa"></select></label>
         </div>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
         <button class="btn-secondary" id="mExport">⬇️ สำรองไฟล์</button>
         <label class="btn-secondary" style="text-align:center;cursor:pointer;">
           ⬆️ กู้คืนไฟล์
@@ -4170,7 +4199,7 @@
         </label>
       </div>
       <button class="btn-secondary" id="mSwitchCourse" style="border-color:var(--accent);color:var(--accent);">⇄ สลับหน้าคอร์ส (ประจำวัน / บัญชี / ค้าขาย / เกมมิ่ง)</button>
-      <div style="font-size:11.5px;color:var(--muted);line-height:1.45;background:var(--surface-2);padding:10px;border-radius:12px;">
+      <div style="font-size:11.5px;color:var(--muted);line-height:1.45;background:var(--surface-2);padding:10px;border-radius:12px;word-break:break-word;overflow-wrap:anywhere;">
         <b>🎤 ใช้ไมค์ตอนไม่มีเน็ต:</b> เปิด Dictation ในคีย์บอร์ด iPhone หรือ Gboard (Android) แล้วกดรูปไมค์ในช่องพิมพ์ตอบ<br/>
         <b>⌨️ คีย์ลัดบนคอม:</b> กด <code>1–4</code> เลือกคำตอบ, <code>Enter</code> ตรวจ/ถัดไป, <code>R</code> ฟังเสียงซ้ำ
       </div>

@@ -498,6 +498,50 @@ module.exports = async function handler(req, res) {
     const charKey = String(body.charKey || 'orb');
     const voiceName = voiceMap[charKey] || 'Puck';
 
+    // MODE 0 (V15.0): Ultra-fast Voice Command Transcription for Siri-Style Floating Assistant (100% iOS/Android/PC)
+    if (mode === 'cmd_transcribe') {
+      if (!apiKey) return res.status(500).json({ error: 'GEMINI_API_KEY_NOT_SET', text: '' });
+      const cmdAudio = String(body.userAudioBase64 || '').trim();
+      const cmdMime = String(body.userAudioMime || 'audio/webm').split(';')[0].trim() || 'audio/webm';
+      if (!cmdAudio) return res.status(400).json({ error: 'Missing audio', text: '' });
+      const cmdModels = [...new Set([process.env.GEMINI_CHAT_MODEL, 'gemini-2.5-flash-lite', 'gemini-3.5-flash-lite'].filter(Boolean))];
+      const cmdKeys = collectGeminiApiKeys(apiKey);
+      for (const k of cmdKeys) {
+        for (const mName of cmdModels) {
+          const ctrl = new AbortController();
+          const tmr = setTimeout(() => ctrl.abort(), 8000);
+          try {
+            const gCfg = { maxOutputTokens: 60 };
+            if (mName.includes('2.5-flash')) gCfg.thinkingConfig = { thinkingBudget: 0 };
+            const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mName)}:generateContent`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'x-goog-api-key': k },
+              signal: ctrl.signal,
+              body: JSON.stringify({
+                contents: [{
+                  role: 'user',
+                  parts: [
+                    { inlineData: { mimeType: cmdMime, data: cmdAudio } },
+                    { text: 'Transcribe ONLY the primary speaker command in Thai or English as plain short text (no quotes, no explanation). Focus only on the closest voice and ignore background noise. If silent or unclear, return empty string.' }
+                  ]
+                }],
+                generationConfig: gCfg
+              })
+            });
+            clearTimeout(tmr);
+            if (r.ok) {
+              const j = await r.json();
+              const txt = String(j?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim().replace(/^["']|["']$/g, '');
+              return res.status(200).json({ text: txt });
+            }
+          } catch (e) {
+            clearTimeout(tmr);
+          }
+        }
+      }
+      return res.status(200).json({ text: '' });
+    }
+
     // MODE 1: On-Demand High-Quality AI Voice Synthesis (for separate English speaker button, 0.75x slow, lessons, theater, stories)
     if (mode === 'tts') {
       const text = String(body.text || '').trim().slice(0, 500);
@@ -546,6 +590,9 @@ module.exports = async function handler(req, res) {
     const rage = Math.max(0, Math.min(100, Number(body.rage || 0)));
     const gibberishStreak = Math.max(0, Math.min(20, Number(body.gibberishStreak || 0)));
     const offTopicStreak = Math.max(0, Math.min(20, Number(body.offTopicStreak || 0)));
+    const interruptedByUser = !!body.interruptedByUser;
+    const interruptStreak = Math.max(0, Math.min(20, Number(body.interruptStreak || 0)));
+    const isPoutingNow = !!body.isPouting;
     const vocabWords = Array.isArray(body.vocabWords) ? body.vocabWords.map(w => String(w || '').trim()).filter(Boolean).slice(0, 8) : [];
     const customBrain = Array.isArray(body.customBrain)
       ? body.customBrain
@@ -600,6 +647,11 @@ Current Rage Meter: ${rage}/100 (AI Patience HP: ${100 - rage}/100).
 THIS TURN'S VIBE (FOLLOW THIS FLAVOR NATURALLY): ${pickedVibe.desc} (Suggested voiceEmotion: "${pickedVibe.voice}")
 ${isUltraShortText ? 'SHORT-REPLY TEASE: The user only typed 1-2 short words! Playfully tease them for being so brief (e.g. ประหยัดเน็ตเหรอ / สั้นจังเลยนะ) and playfully nudge them to say a fuller sentence next.' : ''}
 ${prevStarter ? `ANTI-REPEAT RULE: Your previous reply started with "${prevStarter}" — DO NOT start this reply with the same word or opening!` : ''}
+${(interruptedByUser || isPoutingNow) ? `INTERRUPT & POUT RULE (interruptedByUser=${interruptedByUser}, interruptStreak=${interruptStreak}, currentlyPouting=${isPoutingNow}):
+- If currentlyPouting is true AND the user apologizes nicely in English or offers a cute treat (e.g. sorry, forgive, my bad, coffee, ice cream, go ahead, please): set "forgavePout": true, "isPouting": false, melt with adorable tsundere/happy relief (e.g. "อืม ก็ได้ เห็นว่าขอโทษเป็นภาษาอังกฤษเพราะๆ หรอกนะ! คราวหน้าห้ามแทรกอีกล่ะ"), voiceEmotion: "laughs" or "happily", orb_expr: "proud", rage_delta: -25.
+- Else if interruptedByUser and interruptStreak >= 3 (OR currentlyPouting is still true without an English apology): enter/stay in ADORABLE POUT MODE! Set "isPouting": true, "forgavePout": false, orb_expr: "pout", voiceEmotion: "sighs", rage_delta: +18. Act comically sulky in 1-2 short Thai sentences (e.g. "เชอะ ไม่คุยด้วยแล้ว! พูดแทรกอยู่ได้ ง้อเป็นภาษาอังกฤษดีๆ ก่อนเลย") and put a cute English apology sentence in "englishExample" (like "I'm really sorry for interrupting you!").
+- Else if interruptedByUser and interruptStreak === 2: sigh dramatically (voiceEmotion: "sighs", orb_expr: "annoyed", rage_delta: +18), playfully nag them for interrupting again ("เอาอีกแล้วนะ ชอบพูดแทรกตลอดเลย เดี๋ยวจะงอนจริงๆ ด้วย!"), then still answer their message briefly.
+- Else if interruptedByUser and interruptStreak === 1: gasp playfully (voiceEmotion: "gasps", orb_expr: "smirk", rage_delta: +10), tease them lightly ("เฮ้ย เดี๋ยวสิ ยังพูดไม่จบเลย ใจร้อนจังนะ!"), then answer their message naturally.` : ''}
 
 ULTRA-HUMAN THAI BEST-FRIEND VOICE COMPANION:
 - Speak like a REAL warm, witty, expressive Bangkok Thai close friend chatting live on the phone — NEVER sound like a stiff textbook, robotic assistant, or repetitive script!
@@ -640,7 +692,7 @@ STRICT JSON SEPARATION RULES:
 7. If the user spoke good natural English:
    set isMistake=false, isGibberish=false, react warmly and conversationally in Thai ("speechText" & "displayText") like a real friend chatting, lower rage_delta (-20), set orb_expr ("proud"|"smirk"), and put the natural English follow-up in "englishExample".
 8. Reply ONLY with valid JSON:
-{"isMistake":true,"isGibberish":false,"speechText":"คำพูดภาษาไทยล้วนที่เป็นธรรมชาติ มีอารมณ์เหมือนคนคุยกันจริง สำหรับอ่านออกเสียงเท่านั้น ห้ามมีประโยคอังกฤษต่อท้าย","displayText":"คำซับไตเติลภาษาไทยสำหรับแสดงบนหน้าจอ","englishExample":"Exact corrected or conversational English sentence for screen display only","en_phonetic_th":"คำอ่านภาษาไทยของ englishExample","en_th":"คำแปลภาษาไทยของ englishExample","grammar_th":"สรุปหลักไวยากรณ์สั้นๆ ภาษาไทย","wrong_words":["คำผิด"],"good_words":["คำถูก"],"rage_delta":20,"orb_expr":"normal|smirk|eyeroll|annoyed|rage|proud","voiceEmotion":"laughs|giggles|gasps|whispers|sighs|excited|happily|angry","suggestions":["ประโยคแนะนำ 1","ประโยคแนะนำ 2"]}`;
+{"isMistake":true,"isGibberish":false,"speechText":"คำพูดภาษาไทยล้วนที่เป็นธรรมชาติ มีอารมณ์เหมือนคนคุยกันจริง สำหรับอ่านออกเสียงเท่านั้น ห้ามมีประโยคอังกฤษต่อท้าย","displayText":"คำซับไตเติลภาษาไทยสำหรับแสดงบนหน้าจอ","englishExample":"Exact corrected or conversational English sentence for screen display only","en_phonetic_th":"คำอ่านภาษาไทยของ englishExample","en_th":"คำแปลภาษาไทยของ englishExample","grammar_th":"สรุปหลักไวยากรณ์สั้นๆ ภาษาไทย","wrong_words":["คำผิด"],"good_words":["คำถูก"],"rage_delta":20,"orb_expr":"normal|smirk|eyeroll|annoyed|rage|proud|pout","voiceEmotion":"laughs|giggles|gasps|whispers|sighs|excited|happily|angry","isPouting":false,"forgavePout":false,"suggestions":["ประโยคแนะนำ 1","ประโยคแนะนำ 2"]}`;
 
     const contents = [
       ...history.map((m) => ({
@@ -652,13 +704,13 @@ STRICT JSON SEPARATION RULES:
         parts: userAudioBase64
           ? [
               { inlineData: { mimeType: userAudioMime, data: userAudioBase64 } },
-              { text: 'Listen carefully to the user voice audio above (Thai, English, or mixed Thai-English). Transcribe ONLY clearly audible words into "heardText". If it is mostly noise, echo, or unclear, do not guess—set heardText="", rage_delta=0, isOffTopic=false, and kindly ask them to repeat closer to the mic. Otherwise reply naturally in 1-2 short spoken Thai sentences and put the matching English sentence in "englishExample".' }
+              { text: 'Listen carefully to the user voice audio above (Thai, English, or mixed Thai-English). NOISE FILTER: Focus ONLY on the primary speaker closest to the microphone and completely ignore background TV, fan, traffic, or distant voices. Transcribe ONLY clearly audible primary-speaker words into "heardText". If it is mostly noise or unclear, do not guess—set heardText="", rage_delta=0, isOffTopic=false, and kindly ask them to repeat closer to the mic. Otherwise reply naturally in 1-2 short spoken Thai sentences and put the matching English sentence in "englishExample".' }
             ]
           : [{ text: userText }]
       }
     ];
 
-    const chatModels = [...new Set([process.env.GEMINI_CHAT_MODEL, 'gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-2.5-flash-lite'].filter(Boolean))];
+    const chatModels = [...new Set([process.env.GEMINI_CHAT_MODEL, 'gemini-2.5-flash-lite', 'gemini-3.5-flash-lite', 'gemini-3.8-flash'].filter(Boolean))];
     const chatKeys = collectGeminiApiKeys(apiKey);
     let upstream = null;
     let lastChatErr = '';
@@ -673,11 +725,12 @@ STRICT JSON SEPARATION RULES:
         const chatTimer = setTimeout(() => chatCtrl.abort(), 12000);
         try {
           const genCfg = {
-            maxOutputTokens: 460,
+            maxOutputTokens: 340,
             responseMimeType: 'application/json'
           };
           if (modelName.includes('2.5-flash')) {
             genCfg.temperature = 0.88;
+            genCfg.thinkingConfig = { thinkingBudget: 0 };
           }
           upstream = await fetch(chatUrl, {
             method: 'POST',
@@ -756,6 +809,8 @@ STRICT JSON SEPARATION RULES:
       isMistake: !!parsed.isMistake || isGib || (Array.isArray(parsed.wrong_words) && parsed.wrong_words.length > 0),
       isGibberish: isGib,
       isOffTopic: !!parsed.isOffTopic,
+      isPouting: !!parsed.isPouting,
+      forgavePout: !!parsed.forgavePout,
       heardText: String(parsed.heardText || userText || '').trim(),
       speechText,
       displayText,

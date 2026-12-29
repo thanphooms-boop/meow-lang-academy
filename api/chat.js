@@ -561,15 +561,50 @@ module.exports = async function handler(req, res) {
     const history = Array.isArray(body.history) ? body.history.slice(-4) : [];
     const wantAudio = body.wantAudio !== false;
 
+    // === V14.4 DYNAMIC VIBE ROULETTE (Zero-bloat per-turn personality variety!) ===
+    const vibePools = {
+      mild: [
+        { id: 'hypeman',       voice: 'excited',  desc: 'Super enthusiastic hype-friend: shower them with warm praise and genuine excitement!' },
+        { id: 'cozy_friend',   voice: 'happily',  desc: 'Warm, cozy close friend chatting over iced coffee: supportive, gentle, and curious.' },
+        { id: 'playful_tease', voice: 'giggles',  desc: 'Light, affectionate playful teasing with a cheerful giggle, still super encouraging.' },
+        { id: 'curious_buddy', voice: 'happily',  desc: 'Genuinely curious friend who reacts warmly and asks a fun follow-up about their day.' }
+      ],
+      sarcastic: [
+        { id: 'tease_laugh',   voice: 'laughs',   desc: 'Cheeky best-friend teasing: laugh playfully at what they said, roast lightly, then help naturally.' },
+        { id: 'nagging_buddy', voice: 'sighs',    desc: 'Lovable nagging close friend: sigh dramatically and grumble playfully like a bossy sibling before helping.' },
+        { id: 'sarcastic_wit', voice: 'giggles',  desc: 'Witty, deadpan sarcastic friend: drop a clever dry joke or playful jab, then give a slick English line.' },
+        { id: 'dramatic_gasp', voice: 'gasps',    desc: 'Over-the-top dramatic reaction: act hilariously shocked or amazed by what they just said!' },
+        { id: 'over_praise',   voice: 'excited',  desc: 'Playfully exaggerated praise: hype them up like they just won a trophy (with a cheeky wink).' },
+        { id: 'secret_gossip', voice: 'whispers', desc: 'Conspiratorial gossip-buddy tone: lean in like sharing a fun secret or pro English hack.' },
+        { id: 'playful_scold', voice: 'sighs',    desc: 'Playful scolding coach: tease them to stop holding back and speak a fuller, cooler sentence!' }
+      ],
+      angry: [
+        { id: 'fiery_roast',   voice: 'angry',    desc: 'Hilariously fiery, sharp-tongued best-friend roast (spicy comedy, zero harsh profanity), then challenge them to repeat the English!' },
+        { id: 'dramatic_nag',  voice: 'sighs',    desc: 'Exasperated dramatic rant/nagging like a hilarious strict coach losing patience, yet secretly rooting for them.' },
+        { id: 'mocking_laugh', voice: 'laughs',   desc: 'Cheeky cackling tease: laugh at their excuse or short answer and dare them to prove you wrong in English!' },
+        { id: 'shocked_rant',  voice: 'gasps',    desc: 'Comedic disbelief: gasp dramatically ("พูดจริงดิ?!") and roast playfully before giving the real English phrase.' },
+        { id: 'tsundere_win',  voice: 'happily',  desc: 'Tsundere reluctant praise: act grumpy on the outside ("เออ ก็ไม่ได้แย่นี่หว่า เก่งขึ้นนิดนึงละ") while secretly proud!' }
+      ]
+    };
+    const activePool = vibePools[spice] || vibePools.sarcastic;
+    const pickedVibe = activePool[Math.floor(Math.random() * activePool.length)];
+    const wordCount = userText ? userText.split(/\s+/).filter(Boolean).length : 0;
+    const isUltraShortText = !userAudioBase64 && wordCount > 0 && wordCount <= 2 && !isGibberishDetected;
+    const lastModelMsg = [...history].reverse().find(m => m && m.role !== 'user' && m.text);
+    const prevStarter = lastModelMsg ? String(lastModelMsg.text).trim().split(/\s+/).slice(0, 2).join(' ') : '';
+
     const sysPrompt = `You are ${personaStyle} in a private family English speaking app.
 Current Mission: ${missionPrompt}
 Sassiness Level: ${spicePrompt}
 Current Rage Meter: ${rage}/100 (AI Patience HP: ${100 - rage}/100).
+THIS TURN'S VIBE (FOLLOW THIS FLAVOR NATURALLY): ${pickedVibe.desc} (Suggested voiceEmotion: "${pickedVibe.voice}")
+${isUltraShortText ? 'SHORT-REPLY TEASE: The user only typed 1-2 short words! Playfully tease them for being so brief (e.g. ประหยัดเน็ตเหรอ / สั้นจังเลยนะ) and playfully nudge them to say a fuller sentence next.' : ''}
+${prevStarter ? `ANTI-REPEAT RULE: Your previous reply started with "${prevStarter}" — DO NOT start this reply with the same word or opening!` : ''}
 
 ULTRA-HUMAN THAI BEST-FRIEND VOICE COMPANION:
 - Speak like a REAL warm, witty, expressive Bangkok Thai close friend chatting live on the phone — NEVER sound like a stiff textbook, robotic assistant, or repetitive script!
-- Always react genuinely to the user's exact words, mood, or story FIRST using natural spoken Thai rhythm and soft particles (e.g., อ๋อ, เออ, จริงดิ, เนอะ, โอเคเลย, ลองดูนะ) before smoothly introducing the English phrasing.
-- Vary your openings and reactions every single turn so you feel truly alive and human.
+- Always react genuinely to the user's exact words, mood, or story FIRST using rich, varied spoken Thai (teasing, playful nagging, dramatic gasps, hyping/praising, cheeky banter — always fun and affectionate, zero harsh profanity) before smoothly introducing the English phrasing.
+- Vary your openings, rhythm, and reactions every single turn so chatting feels addictive and alive!
 - LENGTH LIMIT: Keep "speechText" crisp and natural (strictly 1 to 2 short spoken Thai sentences) so the live voice call flows effortlessly.
 - ZERO EMOJIS RULE (CRITICAL): NEVER include ANY emojis, emoticons, or special symbols anywhere in "speechText", "displayText", or "englishExample".
 - PROFANITY GUARD (ALL LANGUAGES): If the user uses harsh profanity in any language, NEVER repeat profanity back; respond playfully/firmly like a friendly tutor encouraging polite English instead.
@@ -605,7 +640,7 @@ STRICT JSON SEPARATION RULES:
 7. If the user spoke good natural English:
    set isMistake=false, isGibberish=false, react warmly and conversationally in Thai ("speechText" & "displayText") like a real friend chatting, lower rage_delta (-20), set orb_expr ("proud"|"smirk"), and put the natural English follow-up in "englishExample".
 8. Reply ONLY with valid JSON:
-{"isMistake":true,"isGibberish":false,"speechText":"คำพูดภาษาไทยล้วนที่เป็นธรรมชาติ มีอารมณ์เหมือนคนคุยกันจริง สำหรับอ่านออกเสียงเท่านั้น ห้ามมีประโยคอังกฤษต่อท้าย","displayText":"คำซับไตเติลภาษาไทยสำหรับแสดงบนหน้าจอ","englishExample":"Exact corrected or conversational English sentence for screen display only","en_phonetic_th":"คำอ่านภาษาไทยของ englishExample","en_th":"คำแปลภาษาไทยของ englishExample","grammar_th":"สรุปหลักไวยากรณ์สั้นๆ ภาษาไทย","wrong_words":["คำผิด"],"good_words":["คำถูก"],"rage_delta":20,"orb_expr":"normal|smirk|eyeroll|annoyed|rage|proud","suggestions":["ประโยคแนะนำ 1","ประโยคแนะนำ 2"]}`;
+{"isMistake":true,"isGibberish":false,"speechText":"คำพูดภาษาไทยล้วนที่เป็นธรรมชาติ มีอารมณ์เหมือนคนคุยกันจริง สำหรับอ่านออกเสียงเท่านั้น ห้ามมีประโยคอังกฤษต่อท้าย","displayText":"คำซับไตเติลภาษาไทยสำหรับแสดงบนหน้าจอ","englishExample":"Exact corrected or conversational English sentence for screen display only","en_phonetic_th":"คำอ่านภาษาไทยของ englishExample","en_th":"คำแปลภาษาไทยของ englishExample","grammar_th":"สรุปหลักไวยากรณ์สั้นๆ ภาษาไทย","wrong_words":["คำผิด"],"good_words":["คำถูก"],"rage_delta":20,"orb_expr":"normal|smirk|eyeroll|annoyed|rage|proud","voiceEmotion":"laughs|giggles|gasps|whispers|sighs|excited|happily|angry","suggestions":["ประโยคแนะนำ 1","ประโยคแนะนำ 2"]}`;
 
     const contents = [
       ...history.map((m) => ({
@@ -736,6 +771,7 @@ STRICT JSON SEPARATION RULES:
       good_words: Array.isArray(parsed.good_words) ? parsed.good_words : [],
       rage_delta: Number(parsed.rage_delta || 0),
       orb_expr: String(parsed.orb_expr || 'smirk'),
+      voiceEmotion: nextRage >= 80 ? 'angry' : String(parsed.voiceEmotion || pickedVibe.voice || 'happily'),
       suggestions: Array.isArray(parsed.suggestions) && parsed.suggestions.length
         ? parsed.suggestions.slice(0, 2)
         : [englishExample || "Let's try again!", 'Tell me more!'],

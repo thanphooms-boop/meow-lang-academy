@@ -24,13 +24,14 @@ function escapeXml(str) {
 function getElevenEmotionTag(mood, rage) {
   const m = String(mood || '').toLowerCase();
   const r = Number(rage || 0);
-  if (m === 'rage' || r >= 80) return '[angry] ';
-  if (m === 'annoyed' || r >= 55) return '[sighs] ';
-  if (m === 'eyeroll') return '[sighs] ';
+  if (m === 'rage' || m === 'angry' || r >= 80) return '[angry] ';
+  if (m === 'laughs' || m === 'laugh' || m === 'tease_laugh') return '[laughs] ';
+  if (m === 'giggles' || m === 'chuckles' || m === 'smirk') return '[giggles] ';
+  if (m === 'gasps' || m === 'shocked' || m === 'surprised') return '[gasps] ';
+  if (m === 'whispers' || m === 'whisper') return '[whispers] ';
+  if (m === 'annoyed' || m === 'eyeroll' || m === 'sighs' || m === 'sleep' || m === 'nap' || r >= 55) return '[sighs] ';
   if (m === 'excited' || m === 'proud') return '[excited] ';
-  if (m === 'playful' || m === 'smirk') return '[happily] ';
-  if (m === 'sleep' || m === 'nap') return '[sighs] ';
-  if (m === 'warm' || m === 'gentle') return '[happily] ';
+  if (m === 'playful' || m === 'warm' || m === 'gentle' || m === 'happily') return '[happily] ';
   return '';
 }
 

@@ -9414,9 +9414,9 @@
       try {
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return;
-        if (!window._viralAudioCtx) window._viralAudioCtx = new AC();
+        if (!window._viralAudioCtx || window._viralAudioCtx.state === 'closed') window._viralAudioCtx = new AC();
         const ctx = window._viralAudioCtx;
-        if (ctx.state === 'suspended') ctx.resume();
+        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
         const now = ctx.currentTime;
 
         if (kind === 'ding') {
@@ -9711,10 +9711,10 @@
           updateAiCallStageVisuals();
           if (aiCallState.liveCallMode && ui.screen === 'ai_call') {
             setTimeout(() => {
-              if (aiCallState.liveCallMode && aiCallState.status === 'idle' && ui.screen === 'ai_call') {
+              if (aiCallState.liveCallMode && !aiCallState.rageLocked && aiCallState.status === 'idle' && ui.screen === 'ai_call') {
                 startContinuousSpeechAutoListen();
               }
-            }, 260);
+            }, 520);
           }
         }
       };
@@ -10310,16 +10310,20 @@ Reply ONLY with valid JSON:
         playAiVoiceOnly('', '', '', 'sleep', 0.94, '', napObj.speechText, napObj.englishExample);
         return;
       }
-      const _isApologyTry = /\b(sorry|practice|english|study|learn|lesson)\b/i.test(clean);
-      if (aiCallState.rageLocked && !_isApologyTry) {
+      const _isApologyTry = /\b(sorry|practice|english|study|learn|lesson|apologize|forgive)\b/i.test(clean);
+      if (aiCallState.rageLocked && !_isApologyTry && !hasVoice) {
+        // Stop live call loop so the bot NEVER repeats the grumpy line forever!
+        aiCallState.liveCallMode = false;
+        cleanupRealMicStream(true);
         const waitMin = Math.max(1, aiCallState.rage - 79);
-        const grumpyLine = 'ยังงอนอยู่เลย! รอให้ใจเย็นต่ำกว่า 80% อีกประมาณ ' + waitMin + ' นาที หรือกดง้อเป็นภาษาอังกฤษก่อนนะ!';
+        const grumpyLine = 'ยังงอนอยู่เลย! รอให้ใจเย็นต่ำกว่า 80% อีกประมาณ ' + waitMin + ' นาที หรือกดปุ่มง้อเป็นภาษาอังกฤษก่อนนะ!';
         toast('🌋 ' + grumpyLine);
         aiCallState.mood = 'rage';
+        aiCallState.rageExploding = false;
         aiCallState.messages.push({ who: 'ai', speechText: grumpyLine, displayText: grumpyLine, englishExample: "Sorry! Let's practice English together.", en_phonetic_th: 'ซอร์-รี่ เลทส์ แพรค-ทิส อิง-กลิช ทู-เก-เธอร์', en_th: 'ขอโทษนะ มาฝึกภาษาอังกฤษด้วยกันเถอะ', mood: 'rage' });
         aiCallState.status = 'speaking';
         renderAiCallScreen(document.getElementById('app'), true);
-        playAiVoiceOnly('', '', '', 'rage', 1.08, '', grumpyLine);
+        playAiVoiceOnly('', '', '', 'rage', 1.06, '', grumpyLine);
         return;
       }
       cleanupRealMicStream();
@@ -10379,28 +10383,44 @@ Reply ONLY with valid JSON:
       const isOffTopicNow = !!reply.isOffTopic;
       aiCallState.offTopicStreak = isOffTopicNow ? (Number(aiCallState.offTopicStreak || 0) + 1) : 0;
       const prevRage = aiCallState.rage;
-      const apologizedEn = /\b(sorry|practice|english|study|learn|lesson)\b/i.test(clean);
+      const checkTextForApology = (clean + ' ' + String(reply.heardText || '')).trim();
+      const apologizedEn = /\b(sorry|practice|english|study|learn|lesson|apologize|forgive)\b/i.test(checkTextForApology);
       const rageDelta = apologizedEn ? -35 : Number(reply.rage_delta || 0);
       aiCallState.rage = Math.max(0, Math.min(100, prevRage + rageDelta));
       savePersistentRage(aiCallState.rage, aiCallState.offTopicStreak);
       aiCallState.maxRage = Math.max(aiCallState.maxRage, aiCallState.rage);
       aiCallState.rageExploding = (aiCallState.rage >= 100);
+      if (aiCallState.rageExploding) {
+        // Stop live call loop immediately when rage hits 100% and clear shake animation cleanly after 1.1s
+        aiCallState.liveCallMode = false;
+        cleanupRealMicStream(true);
+        setTimeout(() => {
+          aiCallState.rageExploding = false;
+          const stEl = document.getElementById('aiCallStage');
+          if (stEl) stEl.classList.remove('rage-explode');
+        }, 1100);
+      }
 
       // Pillar 4 Streamer SFX + Pillar 5 Mistake Deck auto-logging
       if (aiCallState.rage >= 100) {
         haptic('bad');
-        playViralSfx('siren');
         reply.orb_expr = 'rage';
-        reply.th_roast = '🌋 ระเบิดลงแล้วโว้ยยย! ความอดทน AI เหลือ 0%! ' + reply.th_roast;
+        const baseTh = String(reply.displayText || reply.speechText || reply.th_roast || '').trim();
+        const boomSpeech = 'ระเบิดลงแล้ว ความอดทนผมหมดแล้วนะ ขอพักให้ใจเย็นก่อนต่ำกว่าแปดสิบเปอร์เซ็นต์ หรือกดง้อเป็นภาษาอังกฤษก็ได้ ' + baseTh;
+        reply.speechText = boomSpeech;
+        reply.displayText = '🌋 ระเบิดลงแล้ว! ความอดทน AI เหลือ 0%! ' + baseTh;
+        reply.th_roast = reply.displayText;
+        // Delay siren slightly or skip on mobile to avoid cutting <audio> playback
+        setTimeout(() => { try { playViralSfx('siren'); } catch (e) {} }, 80);
       } else if (aiCallState.rage >= 75 && prevRage < 75) {
         haptic('bad');
-        playViralSfx('siren');
+        setTimeout(() => { try { playViralSfx('siren'); } catch (e) {} }, 80);
       } else if (reply.isMistake || Number(reply.rage_delta || 0) > 0) {
         haptic('bad');
-        playViralSfx('buzzer');
+        setTimeout(() => { try { playViralSfx('buzzer'); } catch (e) {} }, 60);
       } else {
         haptic('ok');
-        playViralSfx('ding');
+        setTimeout(() => { try { playViralSfx('ding'); } catch (e) {} }, 60);
       }
 
       if (reply.isMistake || (reply.wrong_words && reply.wrong_words.length)) {
@@ -10788,8 +10808,11 @@ Reply ONLY with valid JSON:
       const myRecGen = _micSessionGen;
 
       try {
+        const isMobileDev = /Android|iP(hone|ad|od)/i.test(navigator.userAgent || '');
         const stream = await navigator.mediaDevices.getUserMedia({
-          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+          audio: isMobileDev
+            ? { echoCancellation: true, noiseSuppression: false, autoGainControl: false }
+            : { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
         });
         // If user tapped Stop Talking (or left screen) while getUserMedia was opening -> close immediately!
         if (myRecGen !== _micSessionGen || ui.screen !== 'ai_call') {
@@ -10855,7 +10878,7 @@ Reply ONLY with valid JSON:
           }
 
           const blob = new Blob(chunks, { type: finalMime });
-          if (blob.size < 280) {
+          if (blob.size < 2400) {
             aiCallState.status = 'idle';
             aiCallState.interimText = '';
             if (wasLiveCall && ui.screen === 'ai_call') {
@@ -10951,8 +10974,11 @@ Reply ONLY with valid JSON:
                   });
                 }
                 // Sensitive adaptive threshold for both Windows PC laptops & mobile mics
-                const startThresh = Math.max(0.012, noiseFloor * 1.85 + 0.006);
-                const keepThresh = Math.max(noiseFloor * 1.4 + 0.004, peakSpeechRms * 0.30);
+                const isMobVad = /Android|iP(hone|ad|od)/i.test(navigator.userAgent || '');
+                const startThresh = isMobVad
+                  ? Math.max(0.019, noiseFloor * 2.15 + 0.008)
+                  : Math.max(0.014, noiseFloor * 1.9 + 0.006);
+                const keepThresh = Math.max(noiseFloor * 1.45 + 0.005, peakSpeechRms * 0.32);
 
                 if (!speechHeardInTurn) {
                   if (rms > startThresh) {

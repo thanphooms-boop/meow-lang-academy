@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meow-lang-v14-5-turbo-speed-3d-sync';
+const CACHE_NAME = 'meow-lang-v14-6-ptt-pout-quiet-realtime';
 const CORE_ASSETS = [
   './',
   './index.html',

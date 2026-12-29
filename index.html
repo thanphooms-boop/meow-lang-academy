@@ -2915,6 +2915,52 @@
       0%, 100% { transform: translateY(0) scale(0.98, 1.01); }
       50% { transform: translateY(-4px) scale(1.03, 0.97); }
     }
+    .tooter-orb[data-expr="pout"] {
+      --orb-c1: #a855f7;
+      --orb-c2: #6d28d9;
+      --orb-c3: #2e1065;
+      --orb-glow: rgba(168, 85, 247, 0.48);
+      --ring-c: rgba(216, 180, 254, 0.55);
+    }
+    .pingo-ptt-btn {
+      flex: 1;
+      max-width: 340px;
+      min-height: 58px;
+      padding: 10px 20px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(56, 189, 248, 0.52);
+      background: linear-gradient(135deg, #0ea5e9, #2563eb 55%, #4f46e5);
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(37, 99, 235, 0.38), inset 0 1px 0 rgba(255,255,255,0.28);
+      transition: transform 0.12s ease, box-shadow 0.15s ease, background 0.15s ease;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+    .pingo-ptt-btn .ptt-sub {
+      font-size: 11px;
+      font-weight: 700;
+      opacity: 0.88;
+      letter-spacing: 0.01em;
+    }
+    .pingo-ptt-btn.holding {
+      transform: scale(0.96);
+      border-color: rgba(248, 113, 113, 0.92);
+      background: linear-gradient(135deg, #ef4444, #dc2626 60%, #b91c1c);
+      box-shadow: 0 0 0 8px rgba(239, 68, 68, 0.22), 0 10px 28px rgba(220, 38, 38, 0.48);
+    }
+    .pingo-ptt-btn:active {
+      transform: scale(0.97);
+    }
     @keyframes orbZzzFloat {
       0% { transform: translate(0, 4px) scale(0.88); opacity: 0.45; }
       50% { transform: translate(4px, -5px) scale(1.06); opacity: 1; }
@@ -4183,7 +4229,7 @@
     <div class="modal">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
         <div style="font-size:17px;font-weight:900;">⚙️ ตั้งค่า &amp; เครื่องมือ</div>
-        <span class="v-badge" style="margin:0;flex-shrink:0;">V14.5 TURBO</span>
+        <span class="v-badge" style="margin:0;flex-shrink:0;">V14.6 PRO</span>
       </div>
       <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
         <button class="btn-secondary" id="mTheme">☀️ ธีมสว่าง</button>
@@ -6294,7 +6340,7 @@
       if (!store.track) {
         app.innerHTML = `<div class="welcome anim-in">
           <div class="brand-logo"><img src="./icon-192.png" alt="Meow Lang Academy" /></div>
-          <h1>Meow Lang Academy<span class="v-badge">V14.5 TURBO</span></h1>
+          <h1>Meow Lang Academy<span class="v-badge">V14.6 PRO</span></h1>
           <div class="sub">รวม 4 สายการเรียน • 125 บท • 1,875 คำหลัก • 24 ฉากคุยโต้ตอบยาว (B1–B2) แยกหน้าเรียน ดาว และ SRS ขาดกัน 100% ครับ</div>
           <div class="profile-grid">
             <button class="profile-card ev" id="pickEv">
@@ -9620,6 +9666,10 @@
       goodTurns: 0,
       badTurns: 0,
       offTopicStreak: 0,
+      interruptStreak: 0,
+      isPouting: false,
+      pendingInterrupt: false,
+      muted: false,
       rageLocked: false,
       timerSec: 60,
       timerHandle: null,
@@ -9702,8 +9752,9 @@
       const ex = expr || 'normal';
       const rLvl = getRageLevel(rageVal);
       const isSleep = (ex === 'sleep' || ex === 'nap');
-      const isRage = !isSleep && (ex === 'rage' || rLvl === 2);
-      const isAnnoyed = !isSleep && (ex === 'annoyed' || rLvl === 1);
+      const isPout = !isSleep && (ex === 'pout' || !!aiCallState.isPouting);
+      const isRage = !isSleep && !isPout && (ex === 'rage' || rLvl === 2);
+      const isAnnoyed = !isSleep && !isPout && (ex === 'annoyed' || rLvl === 1);
       const isRoll = !isSleep && (ex === 'eyeroll');
       const isSmirk = !isSleep && (ex === 'smirk');
       const isProud = !isSleep && (ex === 'proud' || ex === 'cheer');
@@ -9712,6 +9763,9 @@
       if (isRage) {
         brows = `<path d="M22 28 L44 38" stroke="#1e293b" stroke-width="5.2" stroke-linecap="round"/>
                  <path d="M78 28 L56 38" stroke="#1e293b" stroke-width="5.2" stroke-linecap="round"/>`;
+      } else if (isPout) {
+        brows = `<path d="M23 31 L43 37" stroke="#1e1b4b" stroke-width="4.4" stroke-linecap="round"/>
+                 <path d="M77 31 L57 37" stroke="#1e1b4b" stroke-width="4.4" stroke-linecap="round"/>`;
       } else if (isAnnoyed) {
         brows = `<path d="M23 32 L44 37" stroke="#1e293b" stroke-width="4.4" stroke-linecap="round"/>
                  <path d="M77 32 L56 37" stroke="#1e293b" stroke-width="4.4" stroke-linecap="round"/>`;
@@ -9737,16 +9791,17 @@
         eyes = `<path d="M26 48 Q35 38 44 48" fill="none" stroke="#0f172a" stroke-width="4.6" stroke-linecap="round"/>
                 <path d="M56 48 Q65 38 74 48" fill="none" stroke="#0f172a" stroke-width="4.6" stroke-linecap="round"/>`;
       } else {
-        const py = isRoll ? 42 : (isRage ? 48 : 47);
+        const py = isPout ? 46 : (isRoll ? 42 : (isRage ? 48 : 47));
+        const pxShift = isPout ? 4.5 : (isSmirk ? 2 : 0);
         const pr = isRage ? 4.4 : 5.4;
         eyes = `
-          <ellipse cx="35" cy="47" rx="10.5" ry="${isAnnoyed ? 7.5 : 10.5}" fill="#ffffff"/>
-          <ellipse cx="65" cy="47" rx="10.5" ry="${isAnnoyed ? 7.5 : 10.5}" fill="#ffffff"/>
+          <ellipse cx="35" cy="47" rx="10.5" ry="${(isAnnoyed || isPout) ? 7.8 : 10.5}" fill="#ffffff"/>
+          <ellipse cx="65" cy="47" rx="10.5" ry="${(isAnnoyed || isPout) ? 7.8 : 10.5}" fill="#ffffff"/>
           <g class="t-pupils">
-            <circle cx="${isSmirk ? 37 : 35}" cy="${py}" r="${pr}" fill="#0f172a"/>
-            <circle cx="${isSmirk ? 67 : 65}" cy="${py}" r="${pr}" fill="#0f172a"/>
-            <circle cx="${isSmirk ? 35 : 33}" cy="${py - 2.2}" r="2.1" fill="#ffffff"/>
-            <circle cx="${isSmirk ? 65 : 63}" cy="${py - 2.2}" r="2.1" fill="#ffffff"/>
+            <circle cx="${35 + pxShift}" cy="${py}" r="${pr}" fill="#0f172a"/>
+            <circle cx="${65 + pxShift}" cy="${py}" r="${pr}" fill="#0f172a"/>
+            <circle cx="${33 + pxShift}" cy="${py - 2.2}" r="2.1" fill="#ffffff"/>
+            <circle cx="${63 + pxShift}" cy="${py - 2.2}" r="2.1" fill="#ffffff"/>
           </g>
           ${isRoll ? '<rect x="23" y="35" width="24" height="8" rx="4" fill="rgba(15,23,42,0.22)"/><rect x="53" y="35" width="24" height="8" rx="4" fill="rgba(15,23,42,0.22)"/>' : ''}
           <g class="t-eye-lids">
@@ -9758,6 +9813,8 @@
       let mouthIdle = '';
       if (isSleep) {
         mouthIdle = `<ellipse cx="50" cy="70" rx="5.5" ry="4.5" fill="#1e1b4b" stroke="#c7d2fe" stroke-width="1.6"/>`;
+      } else if (isPout) {
+        mouthIdle = `<path d="M43 73 Q50 67 57 73 Q50 76 43 73 Z" fill="#3b0764" stroke="#f5d0fe" stroke-width="1.4"/>`;
       } else if (isRage) {
         mouthIdle = `<path d="M35 74 Q50 64 65 74 Q62 82 50 80 Q38 82 35 74 Z" fill="#450a0a"/>
                      <path d="M40 72 L45 75 L50 72 L55 75 L60 72" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>`;
@@ -9858,6 +9915,12 @@
       clearEnPauseTimer();
       stopRealVoiceAudio();
       stopFallbackAudio();
+      if (aiCallState.muted) {
+        aiCallState.status = 'idle';
+        aiCallState.mood = aiCallState.isPouting ? 'pout' : (mood || aiCallState.mood || 'smirk');
+        updateAiCallStageVisuals();
+        return;
+      }
       const emoObj = { mood: mood || aiCallState.mood || 'warm', rage: aiCallState.rage || 0 };
       const enTxt = String(englishSpeakText || '').trim();
       const enPace = 0.92; // Clear, melodic, easy-to-follow English speaking speed
@@ -10133,6 +10196,9 @@
             wantAudio: false,
             gibberishStreak: Number(aiCallState.gibberishStreak || 0),
             offTopicStreak: Number(aiCallState.offTopicStreak || 0),
+            interruptedByUser: !!aiCallState._turnWasInterrupt,
+            interruptStreak: Number(aiCallState.interruptStreak || 0),
+            isPouting: !!aiCallState.isPouting,
             vocabWords: collectLessonVocabForAi(8),
             customBrain: matchCustomBrainForChat(userText, 5),
             history: histSimple
@@ -10701,6 +10767,12 @@ Reply ONLY with valid JSON:
       haptic('tap');
       aiCallState.interimText = hasVoice ? '🧠 กำลังฟังเสียงของคุณ...' : '';
       aiCallState.rescueOpen = false;
+      const wasInterrupted = !!aiCallState.pendingInterrupt;
+      aiCallState.pendingInterrupt = false;
+      aiCallState._turnWasInterrupt = wasInterrupted;
+      if (wasInterrupted) {
+        aiCallState.interruptStreak = Number(aiCallState.interruptStreak || 0) + 1;
+      }
       const userMsgEntry = { who: 'user', en: clean || '🎤 (ข้อความเสียง)', th_roast: '' };
       aiCallState.messages.push(userMsgEntry);
       aiCallState.status = 'thinking';
@@ -10827,8 +10899,21 @@ Reply ONLY with valid JSON:
         mood: aiCallState.mood
       });
 
+      // Update Pout / Interrupt state cleanly
+      const _poutApology = /\b(sorry|forgive|apologize|my bad|coffee|ice cream|treat|go ahead|please)\b/i.test((clean + ' ' + String(reply.heardText || '')).trim());
+      if (reply.forgavePout || (aiCallState.isPouting && _poutApology && !aiCallState._turnWasInterrupt)) {
+        aiCallState.isPouting = false;
+        aiCallState.interruptStreak = 0;
+      } else if (reply.isPouting || (aiCallState._turnWasInterrupt && aiCallState.interruptStreak >= 3)) {
+        aiCallState.isPouting = true;
+        aiCallState.mood = 'pout';
+      } else if (!aiCallState._turnWasInterrupt && !aiCallState.isPouting && aiCallState.interruptStreak > 0) {
+        aiCallState.interruptStreak = Math.max(0, aiCallState.interruptStreak - 1);
+      }
+      aiCallState._turnWasInterrupt = false;
+
       // CRITICAL FIX: switch status out of 'thinking' BEFORE rendering so the new AI reply text displays immediately!
-      aiCallState.status = 'speaking';
+      aiCallState.status = aiCallState.muted ? 'idle' : 'speaking';
       renderAiCallScreen(document.getElementById('app'), true);
       playAiVoiceOnly(reply.audioBase64, reply.audioMime, reply.audioError, reply.voiceEmotion || reply.orb_expr || 'smirk', reply.recommendedRate, reply.audioEngine, reply.speechText || reply.displayText || reply.th_roast, reply.englishExample || reply.en || '');
     }
@@ -11178,11 +11263,9 @@ Reply ONLY with valid JSON:
       const myRecGen = _micSessionGen;
 
       try {
-        const isMobileDev = /Android|iP(hone|ad|od)/i.test(navigator.userAgent || '');
+        // Layer-1 Noise Filter: echoCancellation + noiseSuppression ON, autoGainControl OFF (prevents boosting fan/TV noise!)
         const stream = await navigator.mediaDevices.getUserMedia({
-          audio: isMobileDev
-            ? { echoCancellation: true, noiseSuppression: false, autoGainControl: false }
-            : { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: false }
         });
         // If user tapped Stop Talking (or left screen) while getUserMedia was opening -> close immediately!
         if (myRecGen !== _micSessionGen || ui.screen !== 'ai_call') {
@@ -11285,9 +11368,17 @@ Reply ONLY with valid JSON:
         _activeRecSeconds = 0;
         aiCallState.interimText = autoVad
           ? '📞 โทรคุยสด: พูดไทยหรืออังกฤษได้เลย... (หยุดพูดแล้วจะส่งอัตโนมัติ)'
-          : '🔴 กำลังฟัง (0 วิ)... พูดไทยหรืออังกฤษได้เลย พูดจบแตะ ⏹ ส่งเสียง';
+          : '🔴 กำลังฟัง... พูดไทยหรืออังกฤษได้เลย ปล่อยนิ้วเพื่อส่งทันที';
         haptic('tap');
-        renderAiCallScreen(document.getElementById('app'), true);
+        if (window._pttHoldingGlobal) {
+          updateAiCallStageVisuals();
+          const subCard = document.getElementById('pingoSubCard');
+          if (subCard) {
+            subCard.innerHTML = '<div style="font-size:11.5px;font-weight:900;color:#22c55e;">🎤 กำลังฟัง...</div><div id="liveTranscriptText" style="font-size:16px;font-weight:900;margin-top:4px;color:var(--text);">🔴 พูดไทยหรืออังกฤษได้เลย ปล่อยนิ้วเพื่อส่งทันที</div>';
+          }
+        } else {
+          renderAiCallScreen(document.getElementById('app'), true);
+        }
         const wrap = document.getElementById('micLevelWrap');
         if (wrap) wrap.classList.add('active');
 
@@ -11903,11 +11994,13 @@ Reply ONLY with valid JSON:
             ${m.timed ? `<span class="hud-timer ${aiCallState.timerSec <= 15 ? 'urgent' : ''}" id="hudTimerVal">⏱️ ${aiCallState.timerSec}s</span>` : ''}
             <span class="aicall-status" style="border-color:${rageCol}66;color:${rageCol};">🔥 ${aiCallState.rage}%</span>
             <button type="button" class="aicall-status" id="aiCallQuickSpice" style="cursor:pointer;border-color:${(SPICE_LEVELS[aiCallState.spice]||SPICE_LEVELS.sarcastic).col}88;color:${(SPICE_LEVELS[aiCallState.spice]||SPICE_LEVELS.sarcastic).col};background:${(SPICE_LEVELS[aiCallState.spice]||SPICE_LEVELS.sarcastic).bg};" title="แตะเพื่อสลับระดับความแสบของบอท">${(SPICE_LEVELS[aiCallState.spice]||SPICE_LEVELS.sarcastic).label}</button>
+            <button type="button" class="aicall-status" id="aiCallMuteBtn" style="cursor:pointer;border-color:${aiCallState.muted ? 'rgba(248,113,113,0.75)' : 'rgba(56,189,248,0.55)'};color:${aiCallState.muted ? '#fca5a5' : '#7dd3fc'};background:${aiCallState.muted ? 'rgba(239,68,68,0.18)' : 'rgba(56,189,248,0.12)'};" title="เปิด/ปิดเสียงลำโพง (เหมาะสำหรับพิมพ์คุยข้างนอก)">${aiCallState.muted ? '🔇 เงียบ' : '🔊 เสียง'}</button>
           </div>
           <button class="sd-btn" id="aiCallHamburger" style="padding:7px 13px;font-size:16px;font-weight:900;" aria-label="เมนูเพิ่มเติม">☰</button>
         </div>
         <div id="aiVoiceErrBanner">${aiCallState.lastAudioError ? `<div class="ai-voice-err-banner"><span>⚠️ <b>เสียง AI ยังไม่พร้อม:</b> ${esc(aiCallState.lastAudioError)}</span><button type="button" class="icon-pill" style="min-width:30px;min-height:30px;padding:2px 8px;flex-shrink:0;color:#fff;border-color:rgba(255,255,255,0.35);background:rgba(0,0,0,0.22);" onclick="if(typeof aiCallState!=='undefined')aiCallState.lastAudioError='';this.parentElement.remove()">✕</button></div>` : ''}</div>
-        ${aiCallState.rageLocked ? `<div class="ai-voice-err-banner" style="background:rgba(239,68,68,0.20);border-color:rgba(239,68,68,0.65);color:#fecaca;align-items:center;flex-wrap:wrap;"><span>🌋 <b>บอทงอนอยู่ (${aiCallState.rage}%)!</b> คุยต่อได้เมื่อต่ำกว่า <b>80%</b> (อีก ~${Math.max(1, aiCallState.rage - 79)} นาที)</span><button type="button" class="sd-btn on" id="btnApologizeEn" style="padding:6px 12px;font-size:12px;">🙏 ง้อเป็นภาษาอังกฤษ</button></div>` : ''}
+        ${aiCallState.rageLocked ? `<div class="ai-voice-err-banner" style="background:rgba(239,68,68,0.20);border-color:rgba(239,68,68,0.65);color:#fecaca;align-items:center;flex-wrap:wrap;"><span>🌋 <b>บอทหัวร้อนอยู่ (${aiCallState.rage}%)!</b> คุยต่อได้เมื่อต่ำกว่า <b>80%</b> (อีก ~${Math.max(1, aiCallState.rage - 79)} นาที)</span><button type="button" class="sd-btn on" id="btnApologizeEn" style="padding:6px 12px;font-size:12px;">🙏 ง้อเป็นภาษาอังกฤษ</button></div>` : ''}
+        ${aiCallState.isPouting && !aiCallState.rageLocked ? `<div class="ai-voice-err-banner" style="background:rgba(139,92,246,0.22);border-color:rgba(192,132,252,0.70);color:#f3e8ff;align-items:center;flex-wrap:wrap;gap:6px;"><span>😤 <b>บอทงอนเพราะโดนพูดแทรกบ่อย!</b> ง้อเป็นภาษาอังกฤษสิ:</span><button type="button" class="sd-btn on" id="btnPoutSorry1" style="padding:5px 10px;font-size:11.5px;">🙏 Sorry for interrupting you!</button><button type="button" class="sd-btn" id="btnPoutSorry2" style="padding:5px 10px;font-size:11.5px;border-color:rgba(216,180,254,0.65);color:#f3e8ff;">☕ Sorry! I'll buy you iced coffee!</button></div>` : ''}
         ${(() => { const nap = getActiveQuotaNap(); if (!nap) return ''; return `<div class="ai-voice-err-banner" style="background:rgba(79,70,229,0.22);border-color:rgba(129,140,248,0.65);color:#e0e7ff;align-items:center;flex-wrap:wrap;"><span>😴 <b>โควต้าเต็ม · บอทของีบพักผ่อนก่อนนะ</b> ตื่นกลับมาตอน <b>${esc(nap.resumeTimeTh)}</b> (อีก ${esc(formatNapRemainingTh(nap.untilMs))})</span><button type="button" class="sd-btn" id="btnWakeAiNap" style="padding:6px 12px;font-size:12px;border-color:rgba(165,180,252,0.65);color:#e0e7ff;">⏰ ลองปลุกดู</button></div>`; })()}
 
         <div class="pingo-center-wrap">
@@ -11925,10 +12018,11 @@ Reply ONLY with valid JSON:
           <div class="mic-level-wrap ${aiCallState.status === 'listening' ? 'active' : ''}" id="micLevelWrap">
             <span class="mic-level-bar"></span><span class="mic-level-bar"></span><span class="mic-level-bar"></span><span class="mic-level-bar"></span><span class="mic-level-bar"></span><span class="mic-level-bar"></span><span class="mic-level-bar"></span>
           </div>
-          <div class="pingo-mic-row" style="justify-content:center;gap:10px;">
-            <button type="button" class="pingo-live-call-btn ${aiCallState.liveCallMode ? 'on-call' : ''}" id="aiCallLiveBtn" style="${aiCallState.liveCallMode ? 'min-width:175px;padding:0 22px;font-size:16px;' : ''}" title="โทรคุยสดแบบ Real-time พูดจบส่งอัตโนมัติและฟังต่อทันที">${aiCallState.liveCallMode ? '⏹ Stop Talking' : '🎙️ Start Talking'}</button>
-            ${aiCallState.liveCallMode && aiCallState.status === 'listening' ? `<button type="button" class="pingo-live-call-btn" id="aiCallForceSendBtn" style="min-width:118px;padding:0 18px;font-size:15px;background:linear-gradient(135deg,#10b981,#059669);box-shadow:0 6px 18px rgba(16,185,129,0.35);" title="ส่งเสียงที่พูดทันทีโดยไม่ต้องรอ 2 วิ">➤ ส่งเลย</button>` : ''}
-            ${aiCallState.liveCallMode ? '' : `<button type="button" class="aicall-mic-btn pingo-mic-btn ${aiCallState.status === 'listening' ? 'live' : ''}" id="aiCallMicBtn" title="แตะเพื่อพูดทีละประโยค">${aiCallState.status === 'listening' ? '⏹' : '🎤'}</button>`}
+          <div class="pingo-mic-row" style="justify-content:center;">
+            <button type="button" class="pingo-ptt-btn ${aiCallState.status === 'listening' ? 'holding' : ''}" id="aiCallPttBtn" title="กดค้างไว้ขณะพูด แล้วปล่อยนิ้วเพื่อส่งทันที">
+              <span>${aiCallState.status === 'listening' ? '🔴 กำลังฟัง... ปล่อยนิ้วเพื่อส่ง' : '🎙️ กดค้างเพื่อพูด'}</span>
+              <span class="ptt-sub">${aiCallState.status === 'listening' ? 'พูดไทยหรืออังกฤษได้เลย (ตัดเสียงรบกวนอัตโนมัติ)' : 'ปล่อยนิ้วเพื่อส่งทันที · หรือพิมพ์ด้านล่างตอนอยู่ข้างนอก'}</span>
+            </button>
           </div>
           <div class="live-typing-preview" id="liveTypingPreview"></div>
           <form class="pingo-type-row" id="aiCallTypeForm" action="javascript:void(0)">
@@ -11942,6 +12036,9 @@ Reply ONLY with valid JSON:
 
       document.getElementById('aiCallBack').onclick = () => {
         aiCallState.liveCallMode = false;
+        aiCallState.isPouting = false;
+        aiCallState.interruptStreak = 0;
+        aiCallState.pendingInterrupt = false;
         cleanupRealMicStream();
         stopMissionTimer();
         stopAiCallAudio();
@@ -11958,6 +12055,18 @@ Reply ONLY with valid JSON:
         toast('สลับโหมดเป็น ' + SPICE_LEVELS[nextId].label + ' แล้วครับ');
         renderAiCallScreen(app, true);
       };
+      const muteBtn = document.getElementById('aiCallMuteBtn');
+      if (muteBtn) muteBtn.onclick = () => {
+        aiCallState.muted = !aiCallState.muted;
+        if (aiCallState.muted) stopAiCallAudio();
+        haptic('tap');
+        toast(aiCallState.muted ? '🔇 ปิดเสียงลำโพงแล้ว (พิมพ์คุยข้างนอกได้เงียบๆ + ประหยัดโควต้าเสียง)' : '🔊 เปิดเสียงพูด AI แล้วครับ');
+        renderAiCallScreen(app, true);
+      };
+      const pSorry1 = document.getElementById('btnPoutSorry1');
+      if (pSorry1) pSorry1.onclick = () => { unlockMobileAudioOnce(true); handleAiCallSend("I'm really sorry for interrupting you!"); };
+      const pSorry2 = document.getElementById('btnPoutSorry2');
+      if (pSorry2) pSorry2.onclick = () => { unlockMobileAudioOnce(true); handleAiCallSend("Sorry! I'll buy you iced coffee!"); };
 
       const btnEnSpk = document.getElementById('btnSubEnSpeak');
       if (btnEnSpk && lastAi && (lastAi.englishExample || lastAi.en)) {
@@ -12008,20 +12117,107 @@ Reply ONLY with valid JSON:
         if (h) handleAiCallSend(h.en);
       });
 
-      // Clean, reliable non-blocking Mic Tap (never freezes other buttons!)
-      const _micBtnEl = document.getElementById('aiCallMicBtn'); if (_micBtnEl) _micBtnEl.onclick = () => toggleAiCallMic();
-      const liveCallBtn = document.getElementById('aiCallLiveBtn');
-      if (liveCallBtn) liveCallBtn.onclick = () => toggleLiveRealTimeCall();
-      const forceSendBtn = document.getElementById('aiCallForceSendBtn');
-      if (forceSendBtn) {
-        forceSendBtn.onclick = () => {
+      // === V14.6 PUSH-TO-TALK (Hold to Speak, Release to Send + 120ms Echo Fade + 400ms Anti-Accidental-Tap + True Interrupt) ===
+      const pttBtn = document.getElementById('aiCallPttBtn');
+      if (pttBtn) {
+        let _pttHolding = false;
+        let _pttDownTs = 0;
+        let _pttWasAiSpeaking = false;
+        let _pttEchoTimer = null;
+
+        const beginPtt = (ev) => {
+          if (ev) {
+            if (typeof ev.preventDefault === 'function') ev.preventDefault();
+            try { if (ev.pointerId != null && pttBtn.setPointerCapture) pttBtn.setPointerCapture(ev.pointerId); } catch (e) {}
+          }
+          if (_pttHolding) return;
+          _pttHolding = true;
+          window._pttHoldingGlobal = true;
+          _pttDownTs = Date.now();
+          _pttWasAiSpeaking = (aiCallState.status === 'speaking' || (_aiAudioTag && !_aiAudioTag.paused && !_aiAudioTag.ended));
           unlockMobileAudioOnce(true);
           haptic('tap');
+          // Immediately silence AI speaker so zero speaker audio leaks into mic!
+          stopAiCallAudio();
+          pttBtn.classList.add('holding');
+          const lblSpan = pttBtn.querySelector('span');
+          if (lblSpan) lblSpan.textContent = '🔴 กำลังฟัง... ปล่อยนิ้วเพื่อส่ง';
+          const wrapEl = document.getElementById('micLevelWrap');
+          if (wrapEl) wrapEl.classList.add('active');
+          // Wait 120ms for room echo to fade before opening mic
+          if (_pttEchoTimer) clearTimeout(_pttEchoTimer);
+          _pttEchoTimer = setTimeout(() => {
+            _pttEchoTimer = null;
+            if (!_pttHolding || ui.screen !== 'ai_call') return;
+            aiCallState.liveCallMode = false;
+            startRealMicRecording(false);
+          }, 120);
+        };
+
+        const endPtt = (ev) => {
+          if (!_pttHolding) return;
+          if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
+          _pttHolding = false;
+          window._pttHoldingGlobal = false;
+          const heldMs = Date.now() - _pttDownTs;
+          if (_pttEchoTimer) { clearTimeout(_pttEchoTimer); _pttEchoTimer = null; }
+          pttBtn.classList.remove('holding');
+          const wrapEl = document.getElementById('micLevelWrap');
+          if (wrapEl) wrapEl.classList.remove('active');
+
+          // Anti-accidental-tap guard (< 400ms): ignore accidental brush, do NOT count as interrupt or waste quota!
+          if (heldMs < 400) {
+            cleanupRealMicStream(true);
+            aiCallState.status = 'idle';
+            aiCallState.interimText = '';
+            const lblSpan = pttBtn.querySelector('span');
+            if (lblSpan) lblSpan.textContent = '🎙️ กดค้างเพื่อพูด';
+            toast('🎙️ กดค้างไว้ขณะพูด แล้วปล่อยนิ้วเพื่อส่งครับ');
+            return;
+          }
+
+          if (_pttWasAiSpeaking) {
+            aiCallState.pendingInterrupt = true;
+          }
           if (_activeMediaRecorder && _activeMediaRecorder.state === 'recording') {
             _manualForceSend = true;
             try { _activeMediaRecorder.stop(); } catch (e) {}
+          } else {
+            cleanupRealMicStream(true);
+            aiCallState.status = 'idle';
+            renderAiCallScreen(document.getElementById('app'), true);
           }
         };
+
+        pttBtn.onpointerdown = beginPtt;
+        pttBtn.onpointerup = endPtt;
+        pttBtn.onpointercancel = endPtt;
+        window._activeEndPtt = endPtt;
+        if (!window._v146PtrUpBound) {
+          window._v146PtrUpBound = true;
+          window.addEventListener('pointerup', (ev) => { if (window._pttHoldingGlobal && window._activeEndPtt) window._activeEndPtt(ev); });
+          window.addEventListener('pointercancel', (ev) => { if (window._pttHoldingGlobal && window._activeEndPtt) window._activeEndPtt(ev); });
+        }
+        pttBtn.oncontextmenu = (e) => { e.preventDefault(); return false; };
+
+        // PC convenience: hold Spacebar (when not typing in an input) to speak!
+        if (!window._v146SpaceBound) {
+          window._v146SpaceBound = true;
+          window.addEventListener('keydown', (e) => {
+            if (e.code !== 'Space' || e.repeat || ui.screen !== 'ai_call') return;
+            const tag = (document.activeElement && document.activeElement.tagName) || '';
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+            const btn = document.getElementById('aiCallPttBtn');
+            if (btn && btn.onpointerdown) { e.preventDefault(); btn.onpointerdown(e); }
+          });
+          window.addEventListener('keyup', (e) => {
+            if (e.code !== 'Space' || ui.screen !== 'ai_call') return;
+            const tag = (document.activeElement && document.activeElement.tagName) || '';
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+            const btn = document.getElementById('aiCallPttBtn');
+            if (btn && btn.onpointerup) { e.preventDefault(); btn.onpointerup(e); }
+          });
+        }
       }
       const orbTapEl = document.getElementById('tooterOrbEl');
       if (orbTapEl) {
@@ -12082,6 +12278,11 @@ Reply ONLY with valid JSON:
         inp.value = '';
         if (livePrev) { livePrev.classList.remove('show', 'gibberish-warn'); livePrev.innerHTML = ''; }
         try { inp.blur(); } catch (e) {}
+        // If user types & sends while AI is actively speaking -> cut audio & count as interrupt!
+        if (aiCallState.status === 'speaking' || (_aiAudioTag && !_aiAudioTag.paused && !_aiAudioTag.ended)) {
+          aiCallState.pendingInterrupt = true;
+          stopAiCallAudio();
+        }
         // If mic was open while typing, cancel mic cleanly before sending typed text
         if (aiCallState.status === 'listening' || _activeMediaRecorder) {
           cleanupRealMicStream(true);

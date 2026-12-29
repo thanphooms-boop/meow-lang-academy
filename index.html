@@ -147,10 +147,9 @@
     .topbar {
       position: sticky; top: 0; z-index: 60;
       padding: calc(10px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) 10px max(12px, env(safe-area-inset-left, 0px));
-      background: linear-gradient(180deg, #060d1b 0%, rgba(9, 18, 36, 0.96) 100%);
-      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1px solid rgba(56, 189, 248, 0.26);
-      box-shadow: 0 8px 26px rgba(2, 6, 23, 0.58);
+      background: #060d1b;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.34);
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.65);
       touch-action: manipulation;
     }
     .topbar-right { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
@@ -577,36 +576,47 @@
     /* MODALS & TOAST */
     .modal-bg {
       position: fixed; inset: 0; box-sizing: border-box;
-      background: rgba(3, 8, 22, 0.86);
-      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      background: rgba(3, 7, 18, 0.92);
       z-index: 90; display: none; align-items: center; justify-content: center;
-      padding: calc(14px + env(safe-area-inset-top, 0px)) 12px calc(14px + env(safe-area-inset-bottom, 0px));
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 12px calc(12px + env(safe-area-inset-bottom, 0px));
       overflow-x: hidden;
     }
     .modal-bg.open { display: flex; }
     .modal {
       box-sizing: border-box;
       width: 100%; max-width: min(440px, calc(100vw - 24px));
-      background: linear-gradient(180deg, rgba(16, 29, 53, 0.98) 0%, rgba(8, 16, 32, 0.98) 100%);
-      border: 1px solid rgba(56, 189, 248, 0.30);
-      border-radius: 22px; padding: 16px;
-      display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px;
-      max-height: calc(100dvh - 36px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+      background: #0d182d;
+      border: 1.5px solid rgba(56, 189, 248, 0.40);
+      border-radius: 22px; padding: 18px 16px;
+      display: grid; grid-template-columns: minmax(0, 1fr); gap: 11px;
+      max-height: calc(100dvh - 30px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
       overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch;
-      box-shadow: 0 24px 64px rgba(2, 6, 23, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.10);
       animation: fadeUp 0.18s ease-out;
+      color: #f8fafc;
     }
     .modal > *, .modal button, .modal label {
       box-sizing: border-box; min-width: 0; max-width: 100%;
     }
     #setModal .modal .btn-secondary {
-      padding: 10px 8px; font-size: 12.5px; line-height: 1.25;
+      min-height: 44px; padding: 10px 9px; font-size: 13px; font-weight: 800; line-height: 1.25;
+      color: #f1f5f9;
+      background: #162542;
+      border: 1px solid rgba(148, 163, 184, 0.30);
+      border-radius: 14px;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      box-shadow: 0 2px 0 rgba(2, 6, 23, 0.45);
+    }
+    #setModal .modal .btn-secondary:active {
+      background: #1e3358; transform: scale(0.98);
     }
     #setModal #mSwitchCourse {
-      white-space: normal; line-height: 1.35; padding: 11px 12px;
-      border: 1.5px solid rgba(56, 189, 248, 0.65);
-      background: rgba(14, 165, 233, 0.12);
+      min-height: 48px;
+      white-space: normal; line-height: 1.35; padding: 12px 14px;
+      font-size: 13.5px; font-weight: 900; color: #e0f2fe;
+      border: 1.5px solid #38bdf8;
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.28), rgba(99, 102, 241, 0.28));
+      box-shadow: 0 6px 18px rgba(14, 165, 233, 0.22);
     }
     .modal input {
       width: 100%; border-radius: 11px; border: 1.5px solid var(--border);
@@ -4168,7 +4178,7 @@
     <div class="modal">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
         <div style="font-size:17px;font-weight:900;">⚙️ ตั้งค่า &amp; เครื่องมือ</div>
-        <span class="v-badge" style="margin:0;flex-shrink:0;">V14.0 PRO</span>
+        <span class="v-badge" style="margin:0;flex-shrink:0;">V14.1 PRO</span>
       </div>
       <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
         <button class="btn-secondary" id="mTheme">☀️ ธีมสว่าง</button>
@@ -6170,11 +6180,10 @@
       updateBgFloats();
       const app = document.getElementById('app');
 
-      if (!store.track) { store.track = 'everyday'; save(); }
       if (!store.track) {
         app.innerHTML = `<div class="welcome anim-in">
           <div class="brand-logo"><img src="./icon-192.png" alt="Meow Lang Academy" /></div>
-          <h1>Meow Lang Academy<span class="v-badge">V9.2 PINGO CLEAN</span></h1>
+          <h1>Meow Lang Academy<span class="v-badge">V14.1 PRO</span></h1>
           <div class="sub">รวม 4 สายการเรียน • 125 บท • 1,875 คำหลัก • 24 ฉากคุยโต้ตอบยาว (B1–B2) แยกหน้าเรียน ดาว และ SRS ขาดกัน 100% ครับ</div>
           <div class="profile-grid">
             <button class="profile-card ev" id="pickEv">

@@ -2961,6 +2961,351 @@
     .pingo-ptt-btn:active {
       transform: scale(0.97);
     }
+    /* === V15.1 ✦ S M I T H FLOATING 3D GLASS ASSISTANT & MULTI-COLOR SIRI WAVE === */
+    .tooter-orb {
+      box-shadow:
+        0 20px 44px rgba(2, 6, 23, 0.55),
+        0 0 38px var(--orb-glow, rgba(56, 189, 248, 0.42)),
+        inset 0 8px 18px rgba(255, 255, 255, 0.34),
+        inset 0 -12px 24px rgba(15, 23, 42, 0.52) !important;
+    }
+    .siri-fab-wrap {
+      position: fixed;
+      right: 14px;
+      bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+      z-index: 950;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    .siri-fab-wrap.hidden { display: none !important; }
+    .siri-fab {
+      position: relative;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.34);
+      background:
+        radial-gradient(circle at 30% 24%, rgba(255,255,255,0.88) 0%, rgba(56,189,248,0.68) 24%, rgba(139,92,246,0.88) 58%, rgba(236,72,153,0.92) 86%, #1e1b4b 100%);
+      box-shadow:
+        0 10px 26px rgba(99, 102, 241, 0.48),
+        0 0 18px rgba(56, 189, 248, 0.42),
+        inset 0 3px 8px rgba(255, 255, 255, 0.58),
+        inset 0 -6px 12px rgba(15, 23, 42, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.2s ease;
+      animation: siriFabFloat 3.4s ease-in-out infinite;
+      touch-action: manipulation;
+    }
+    .siri-fab::before {
+      content: '';
+      position: absolute;
+      inset: -5px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, #38bdf8, #a855f7, #f472b6, #34d399, #38bdf8);
+      opacity: 0.44;
+      filter: blur(7px);
+      z-index: -1;
+      animation: siriSpinRing 5.5s linear infinite;
+    }
+    .siri-fab.pouting {
+      background: radial-gradient(circle at 30% 25%, rgba(233,213,255,0.6) 0%, #9333ea 48%, #3b0764 100%);
+      box-shadow: 0 8px 22px rgba(147, 51, 234, 0.45), inset 0 3px 8px rgba(255,255,255,0.35);
+    }
+    .siri-fab:active { transform: scale(0.92); }
+    .siri-fab-tag {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(10, 17, 34, 0.86);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      box-shadow: 0 4px 12px rgba(2, 6, 23, 0.42);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      font-size: 9.5px;
+      font-weight: 900;
+      letter-spacing: 0.18em;
+      background-image: linear-gradient(135deg, #e0f2fe, #bae6fd 35%, #d8b4fe 72%, #f9a8d4);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      pointer-events: none;
+      user-select: none;
+    }
+    .siri-fab-tag-wrap {
+      padding: 1.5px 7px;
+      border-radius: 999px;
+      background: rgba(9, 14, 28, 0.84);
+      border: 1px solid rgba(186, 230, 253, 0.24);
+      box-shadow: 0 4px 12px rgba(2, 6, 23, 0.48);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      line-height: 1.25;
+      pointer-events: none;
+    }
+    @keyframes siriFabFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+    @keyframes siriSpinRing {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .siri-wave-dock {
+      position: fixed;
+      left: 50%;
+      bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%) translateY(130%);
+      width: min(94vw, 444px);
+      z-index: 980;
+      border-radius: 26px;
+      background: linear-gradient(165deg, rgba(9, 15, 31, 0.95), rgba(15, 23, 42, 0.97));
+      border: 1px solid rgba(186, 230, 253, 0.22);
+      box-shadow:
+        0 22px 56px rgba(2, 6, 23, 0.76),
+        0 0 32px rgba(99, 102, 241, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      padding: 11px 13px 12px;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .siri-wave-dock.open {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .siri-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+    .smith-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .smith-status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #38bdf8;
+      box-shadow: 0 0 10px #38bdf8;
+      flex-shrink: 0;
+      transition: background 0.25s ease, box-shadow 0.25s ease;
+    }
+    .smith-status-dot.annoyed { background: #fbbf24; box-shadow: 0 0 10px #fbbf24; }
+    .smith-status-dot.angry { background: #ef4444; box-shadow: 0 0 10px #ef4444; }
+    .smith-status-dot.pout { background: #a855f7; box-shadow: 0 0 10px #a855f7; }
+    .smith-wordmark {
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.24em;
+      background: linear-gradient(120deg, #f8fafc 0%, #7dd3fc 38%, #c084fc 72%, #f9a8d4 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      white-space: nowrap;
+      user-select: none;
+    }
+    .smith-badge-ai {
+      padding: 1.5px 6px;
+      border-radius: 999px;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: #bae6fd;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(125, 211, 252, 0.28);
+      flex-shrink: 0;
+    }
+    .siri-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .siri-mute-btn {
+      height: 27px;
+      padding: 0 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.26);
+      background: rgba(255, 255, 255, 0.06);
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+    .siri-mute-btn.muted {
+      background: rgba(244, 114, 182, 0.14);
+      border-color: rgba(244, 114, 182, 0.36);
+      color: #fbcfe8;
+    }
+    .siri-dock-close {
+      width: 27px;
+      height: 27px;
+      border-radius: 50%;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(255, 255, 255, 0.06);
+      color: #cbd5e1;
+      font-size: 12.5px;
+      font-weight: 900;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .siri-wave-wrap {
+      width: 100%;
+      height: 46px;
+      border-radius: 15px;
+      overflow: hidden;
+      background: radial-gradient(ellipse at center, rgba(30, 41, 59, 0.52) 0%, rgba(6, 11, 24, 0.88) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      margin-bottom: 8px;
+      position: relative;
+    }
+    #siriWaveCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .siri-dock-reply {
+      font-size: 12.8px;
+      font-weight: 700;
+      color: #f1f5f9;
+      line-height: 1.42;
+      padding: 7px 11px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      margin-bottom: 8px;
+    }
+    .siri-quick-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      margin-bottom: 8px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .siri-quick-row::-webkit-scrollbar { display: none; }
+    .siri-quick-chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(30, 41, 59, 0.65);
+      color: #e2e8f0;
+      font-size: 11.2px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+    }
+    .siri-quick-chip:active { transform: scale(0.95); }
+    .siri-quick-chip:hover {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(125, 211, 252, 0.42);
+    }
+    .siri-dock-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .siri-cmd-input {
+      flex: 1;
+      min-width: 0;
+      height: 38px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.26);
+      background: rgba(15, 23, 42, 0.86);
+      color: #f8fafc;
+      font-size: 12.6px;
+      padding: 0 13px;
+      outline: none;
+    }
+    .siri-cmd-input::placeholder { color: #94a3b8; }
+    .siri-cmd-input:focus {
+      border-color: rgba(56, 189, 248, 0.7);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12);
+    }
+    .siri-cmd-send {
+      width: 37px;
+      height: 37px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(56, 189, 248, 0.28);
+    }
+    .siri-ptt-mini {
+      height: 38px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(125, 211, 252, 0.45);
+      background: linear-gradient(135deg, #0284c7, #6366f1);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 900;
+      white-space: nowrap;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(56, 189, 248, 0.28);
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      flex-shrink: 0;
+    }
+    .siri-ptt-mini.holding {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      border-color: rgba(248, 113, 113, 0.9);
+      box-shadow: 0 0 0 6px rgba(239, 68, 68, 0.2);
+      transform: scale(0.96);
+    }
+    .siri-pout-subtle {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(139, 92, 246, 0.10);
+      border: 1px solid rgba(196, 181, 253, 0.24);
+      font-size: 11px;
+      color: #ddd6fe;
+    }
+    .siri-pout-subtle.show { display: flex; }
+    .siri-pout-chip {
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(196, 181, 253, 0.34);
+      background: rgba(139, 92, 246, 0.18);
+      color: #f5f3ff;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
     @keyframes orbZzzFloat {
       0% { transform: translate(0, 4px) scale(0.88); opacity: 0.45; }
       50% { transform: translate(4px, -5px) scale(1.06); opacity: 1; }
@@ -4229,7 +4574,7 @@
     <div class="modal">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
         <div style="font-size:17px;font-weight:900;">⚙️ ตั้งค่า &amp; เครื่องมือ</div>
-        <span class="v-badge" style="margin:0;flex-shrink:0;">V14.6 PRO</span>
+        <span class="v-badge" style="margin:0;flex-shrink:0;">V15.0 PRO</span>
       </div>
       <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
         <button class="btn-secondary" id="mTheme">☀️ ธีมสว่าง</button>
@@ -6340,7 +6685,7 @@
       if (!store.track) {
         app.innerHTML = `<div class="welcome anim-in">
           <div class="brand-logo"><img src="./icon-192.png" alt="Meow Lang Academy" /></div>
-          <h1>Meow Lang Academy<span class="v-badge">V14.6 PRO</span></h1>
+          <h1>Meow Lang Academy<span class="v-badge">V15.0 PRO</span></h1>
           <div class="sub">รวม 4 สายการเรียน • 125 บท • 1,875 คำหลัก • 24 ฉากคุยโต้ตอบยาว (B1–B2) แยกหน้าเรียน ดาว และ SRS ขาดกัน 100% ครับ</div>
           <div class="profile-grid">
             <button class="profile-card ev" id="pickEv">
@@ -12000,7 +12345,7 @@ Reply ONLY with valid JSON:
         </div>
         <div id="aiVoiceErrBanner">${aiCallState.lastAudioError ? `<div class="ai-voice-err-banner"><span>⚠️ <b>เสียง AI ยังไม่พร้อม:</b> ${esc(aiCallState.lastAudioError)}</span><button type="button" class="icon-pill" style="min-width:30px;min-height:30px;padding:2px 8px;flex-shrink:0;color:#fff;border-color:rgba(255,255,255,0.35);background:rgba(0,0,0,0.22);" onclick="if(typeof aiCallState!=='undefined')aiCallState.lastAudioError='';this.parentElement.remove()">✕</button></div>` : ''}</div>
         ${aiCallState.rageLocked ? `<div class="ai-voice-err-banner" style="background:rgba(239,68,68,0.20);border-color:rgba(239,68,68,0.65);color:#fecaca;align-items:center;flex-wrap:wrap;"><span>🌋 <b>บอทหัวร้อนอยู่ (${aiCallState.rage}%)!</b> คุยต่อได้เมื่อต่ำกว่า <b>80%</b> (อีก ~${Math.max(1, aiCallState.rage - 79)} นาที)</span><button type="button" class="sd-btn on" id="btnApologizeEn" style="padding:6px 12px;font-size:12px;">🙏 ง้อเป็นภาษาอังกฤษ</button></div>` : ''}
-        ${aiCallState.isPouting && !aiCallState.rageLocked ? `<div class="ai-voice-err-banner" style="background:rgba(139,92,246,0.22);border-color:rgba(192,132,252,0.70);color:#f3e8ff;align-items:center;flex-wrap:wrap;gap:6px;"><span>😤 <b>บอทงอนเพราะโดนพูดแทรกบ่อย!</b> ง้อเป็นภาษาอังกฤษสิ:</span><button type="button" class="sd-btn on" id="btnPoutSorry1" style="padding:5px 10px;font-size:11.5px;">🙏 Sorry for interrupting you!</button><button type="button" class="sd-btn" id="btnPoutSorry2" style="padding:5px 10px;font-size:11.5px;border-color:rgba(216,180,254,0.65);color:#f3e8ff;">☕ Sorry! I'll buy you iced coffee!</button></div>` : ''}
+        ${aiCallState.isPouting && !aiCallState.rageLocked ? `<div style="display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin:4px auto 2px;padding:6px 12px;max-width:96%;border-radius:999px;background:rgba(139,92,246,0.11);border:1px solid rgba(196,181,253,0.26);backdrop-filter:blur(10px);font-size:11.5px;color:#ddd6fe;"><span style="opacity:0.9;">😤 งอนอยู่ · ง้อเบาๆ:</span><button type="button" id="btnPoutSorry1" style="padding:3px 9px;border-radius:999px;border:1px solid rgba(196,181,253,0.38);background:rgba(139,92,246,0.18);color:#f5f3ff;font-size:11px;font-weight:700;cursor:pointer;">🙏 Sorry!</button><button type="button" id="btnPoutSorry2" style="padding:3px 9px;border-radius:999px;border:1px solid rgba(196,181,253,0.28);background:rgba(255,255,255,0.05);color:#e9d5ff;font-size:11px;font-weight:700;cursor:pointer;">☕ Iced coffee?</button></div>` : ''}
         ${(() => { const nap = getActiveQuotaNap(); if (!nap) return ''; return `<div class="ai-voice-err-banner" style="background:rgba(79,70,229,0.22);border-color:rgba(129,140,248,0.65);color:#e0e7ff;align-items:center;flex-wrap:wrap;"><span>😴 <b>โควต้าเต็ม · บอทของีบพักผ่อนก่อนนะ</b> ตื่นกลับมาตอน <b>${esc(nap.resumeTimeTh)}</b> (อีก ${esc(formatNapRemainingTh(nap.untilMs))})</span><button type="button" class="sd-btn" id="btnWakeAiNap" style="padding:6px 12px;font-size:12px;border-color:rgba(165,180,252,0.65);color:#e0e7ff;">⏰ ลองปลุกดู</button></div>`; })()}
 
         <div class="pingo-center-wrap">
@@ -13619,6 +13964,651 @@ Reply ONLY with valid JSON:
         });
       });
     }
+    // =========================================================================
+    // V15.1 ✦ S M I T H — FLOATING 3D WAVE ASSISTANT, QUIET MODE & SMART ROUTER
+    // =========================================================================
+    (function initSmithAssistant() {
+      const fabWrap = document.createElement('div');
+      fabWrap.id = 'siriFabWrap';
+      fabWrap.className = 'siri-fab-wrap';
+      fabWrap.innerHTML = `
+        <button type="button" id="siriFabBtn" class="siri-fab" title="เรียกผู้ช่วย ✦ SMITH (พูดหรือพิมพ์สั่งเปิดทุกหน้า)" aria-label="เรียกผู้ช่วย SMITH">
+          <svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true">
+            <path d="M4 14 Q9 5 14 14 T24 14" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M5 14 Q10 21 14 14 T23 14" fill="none" stroke="rgba(186,230,253,0.92)" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <div class="siri-fab-tag-wrap"><span class="siri-fab-tag">✦ SMITH</span></div>
+      `;
+
+      const dock = document.createElement('div');
+      dock.id = 'siriWaveDock';
+      dock.className = 'siri-wave-dock';
+      dock.innerHTML = `
+        <div class="siri-topbar">
+          <div class="smith-brand">
+            <span class="smith-status-dot" id="smithStatusDot"></span>
+            <span class="smith-wordmark">✦ S M I T H</span>
+            <span class="smith-badge-ai">AI</span>
+          </div>
+          <div class="siri-top-actions">
+            <button type="button" class="siri-mute-btn" id="siriMuteBtn" title="สลับเสียงผู้ช่วย (เหมาะสำหรับใช้งานนอกสถานที่)">🔊 เสียง</button>
+            <button type="button" class="siri-dock-close" id="siriDockClose" aria-label="ปิด">✕</button>
+          </div>
+        </div>
+        <div class="siri-wave-wrap">
+          <canvas id="siriWaveCanvas" width="600" height="92"></canvas>
+        </div>
+        <div class="siri-dock-reply" id="siriDockReply">✦ สวัสดีครับ เรียก "ผู้ช่วยสมิต" หรือพิมพ์คำสั่งได้เลยครับ</div>
+        <div class="siri-quick-row" id="siriQuickRow">
+          <button type="button" class="siri-quick-chip" data-cmd="บทล่าสุด">📖 บทล่าสุด</button>
+          <button type="button" class="siri-quick-chip" data-cmd="คุยสด">🗣️ คุยสด</button>
+          <button type="button" class="siri-quick-chip" data-cmd="คลังศัพท์">📘 คลังศัพท์</button>
+          <button type="button" class="siri-quick-chip" data-cmd="บทสนทนา">💬 บทสนทนา</button>
+          <button type="button" class="siri-quick-chip" data-cmd="เกมทบทวน">🎮 ทบทวน</button>
+          <button type="button" class="siri-quick-chip" data-cmd="สลับธีม">🌙 สลับธีม</button>
+        </div>
+        <form class="siri-dock-controls" id="siriCmdForm" action="javascript:void(0)">
+          <input type="text" class="siri-cmd-input" id="siriCmdInput" placeholder="พิมพ์สั่ง S M I T H เช่น เปิดบทที่ 2, คลังศัพท์..." autocomplete="off" />
+          <button type="submit" class="siri-cmd-send" aria-label="ส่งคำสั่ง">➤</button>
+          <button type="button" class="siri-ptt-mini" id="siriPttBtn">🎙️ กดค้าง</button>
+        </form>
+        <div class="siri-pout-subtle" id="siriPoutSubtle">
+          <span id="siriPoutTimerTxt">😤 สมิตงอนอยู่ · รอสักครู่หรือง้อเบาๆ</span>
+          <button type="button" class="siri-pout-chip" id="siriForgiveChip">🙏 Sorry Smith, I'll study hard!</button>
+        </div>
+      `;
+      document.body.appendChild(fabWrap);
+      document.body.appendChild(dock);
+
+      const fab = document.getElementById('siriFabBtn');
+      const muteBtn = document.getElementById('siriMuteBtn');
+      const statusDot = document.getElementById('smithStatusDot');
+
+      const siriState = {
+        open: false,
+        muted: !!(typeof aiCallState !== 'undefined' && aiCallState.muted),
+        mood: 'normal', // normal | annoyed | angry | pout
+        energy: 0.22,
+        targetEnergy: 0.22,
+        lockedStreak: 0,
+        wakeOnlyStreak: 0,
+        cmdTimestamps: [],
+        poutUntil: 0,
+        rafId: null,
+        phase: 0,
+        poutTimerIv: null
+      };
+
+      const PALETTES = {
+        normal:  ['#38bdf8', '#a855f7', '#f472b6', '#34d399', '#fbbf24'],
+        annoyed: ['#fbbf24', '#fb923c', '#f472b6', '#c084fc', '#fde047'],
+        angry:   ['#ef4444', '#f97316', '#ec4899', '#facc15', '#dc2626'],
+        pout:    ['#8b5cf6', '#6366f1', '#c084fc', '#4f46e5', '#a78bfa']
+      };
+
+      function syncMoodDot() {
+        if (!statusDot) return;
+        statusDot.classList.remove('annoyed', 'angry', 'pout');
+        if (siriState.mood !== 'normal') statusDot.classList.add(siriState.mood);
+      }
+
+      function syncMuteUi() {
+        if (!muteBtn) return;
+        muteBtn.classList.toggle('muted', !!siriState.muted);
+        muteBtn.textContent = siriState.muted ? '🔇 เงียบ' : '🔊 เสียง';
+      }
+
+      function syncSiriFabVisibility() {
+        const hide = (typeof ui !== 'undefined' && ui.screen === 'ai_call');
+        fabWrap.classList.toggle('hidden', hide);
+        if (hide && siriState.open) closeSiriDock();
+        const isPoutNow = Date.now() < siriState.poutUntil;
+        fab.classList.toggle('pouting', isPoutNow);
+        syncMoodDot();
+      }
+
+      const _origRenderFn = render;
+      render = function() {
+        const out = _origRenderFn.apply(this, arguments);
+        try { syncSiriFabVisibility(); } catch (e) {}
+        return out;
+      };
+
+      function updatePoutBanner() {
+        const box = document.getElementById('siriPoutSubtle');
+        const txt = document.getElementById('siriPoutTimerTxt');
+        if (!box || !txt) return;
+        const leftMs = siriState.poutUntil - Date.now();
+        if (leftMs > 0) {
+          const sec = Math.ceil(leftMs / 1000);
+          const mm = Math.floor(sec / 60);
+          const ss = String(sec % 60).padStart(2, '0');
+          txt.textContent = `😤 สมิตงอนอยู่ (${mm}:${ss}) · ง้อเบาๆ ได้นะ`;
+          box.classList.add('show');
+          fab.classList.add('pouting');
+        } else {
+          if (siriState.mood === 'pout') {
+            siriState.mood = 'normal';
+            siriState.lockedStreak = 0;
+            siriState.wakeOnlyStreak = 0;
+            siriState.cmdTimestamps = [];
+          }
+          box.classList.remove('show');
+          fab.classList.remove('pouting');
+          if (siriState.poutTimerIv) { clearInterval(siriState.poutTimerIv); siriState.poutTimerIv = null; }
+        }
+        syncMoodDot();
+      }
+
+      function enterSiriPout(ms = 120000) {
+        siriState.poutUntil = Date.now() + ms;
+        siriState.mood = 'pout';
+        updatePoutBanner();
+        if (siriState.poutTimerIv) clearInterval(siriState.poutTimerIv);
+        siriState.poutTimerIv = setInterval(updatePoutBanner, 1000);
+      }
+
+      function forgiveSiriPout() {
+        siriState.poutUntil = 0;
+        siriState.lockedStreak = 0;
+        siriState.wakeOnlyStreak = 0;
+        siriState.cmdTimestamps = [];
+        siriState.mood = 'normal';
+        updatePoutBanner();
+      }
+
+      function drawSiriWaves() {
+        if (!siriState.open) { siriState.rafId = null; return; }
+        const cvs = document.getElementById('siriWaveCanvas');
+        if (!cvs) { siriState.rafId = null; return; }
+        const ctx = cvs.getContext('2d');
+        const w = cvs.width, h = cvs.height, mid = h / 2;
+
+        let liveAmp = 0;
+        try {
+          if (_lipAnalyser && _lipDataArr && _aiAudioTag && !_aiAudioTag.paused && !_aiAudioTag.ended) {
+            _lipAnalyser.getByteTimeDomainData(_lipDataArr);
+            let sq = 0;
+            for (let i = 0; i < _lipDataArr.length; i++) {
+              const v = (_lipDataArr[i] - 128) / 128;
+              sq += v * v;
+            }
+            liveAmp = Math.min(1, Math.sqrt(sq / _lipDataArr.length) * 6.5);
+          }
+        } catch (e) {}
+
+        const goal = Math.max(siriState.targetEnergy, liveAmp);
+        siriState.energy += (goal - siriState.energy) * 0.16;
+        const speed = siriState.mood === 'angry' ? 0.14 : (siriState.mood === 'pout' ? 0.035 : 0.075);
+        siriState.phase += speed;
+
+        ctx.clearRect(0, 0, w, h);
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const cols = PALETTES[siriState.mood] || PALETTES.normal;
+        for (let k = 0; k < cols.length; k++) {
+          ctx.beginPath();
+          const freq = 0.012 + k * 0.0038;
+          const amp = (7 + siriState.energy * 28) * (1 - k * 0.11);
+          const shift = siriState.phase * (1 + k * 0.18) + k * 1.25;
+          for (let x = 0; x <= w; x += 6) {
+            const norm = x / w;
+            const env = Math.sin(norm * Math.PI);
+            const y = mid + Math.sin(x * freq + shift) * amp * env * env;
+            if (x === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = cols[k];
+          ctx.lineWidth = k === 0 ? 3.0 : 2.1;
+          ctx.shadowBlur = 14;
+          ctx.shadowColor = cols[k];
+          ctx.stroke();
+        }
+        ctx.restore();
+        siriState.rafId = requestAnimationFrame(drawSiriWaves);
+      }
+
+      function pulseWave(level = 0.65, ms = 900) {
+        siriState.targetEnergy = level;
+        setTimeout(() => {
+          if (!_sHold && (!_aiAudioTag || _aiAudioTag.paused || _aiAudioTag.ended)) {
+            siriState.targetEnergy = 0.22;
+          }
+        }, ms);
+      }
+
+      function setSiriReply(text, speakMood = 'happily', shouldSpeak = true) {
+        const el = document.getElementById('siriDockReply');
+        if (el) el.textContent = text;
+        syncMoodDot();
+        if (shouldSpeak && !siriState.muted && !store.quiet && !(typeof aiCallState !== 'undefined' && aiCallState.muted)) {
+          siriState.targetEnergy = 0.72;
+          try {
+            requestAndPlayAiVoice(
+              text.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}✦]/gu, '').trim(),
+              'th',
+              1.02,
+              'orb',
+              null,
+              () => { siriState.targetEnergy = 0.22; },
+              { mood: speakMood, rage: speakMood === 'angry' ? 88 : 10 }
+            );
+          } catch (e) {
+            siriState.targetEnergy = 0.22;
+          }
+        } else {
+          pulseWave(0.55, 650);
+        }
+      }
+
+      function openSiriDock() {
+        unlockMobileAudioOnce(true);
+        siriState.open = true;
+        dock.classList.add('open');
+        syncMuteUi();
+        updatePoutBanner();
+        if (!siriState.rafId) siriState.rafId = requestAnimationFrame(drawSiriWaves);
+        if (Date.now() < siriState.poutUntil) {
+          setSiriReply('😤 เชอะ สมิตยังงอนอยู่นะครับ... เว้นแต่จะง้อเป็นภาษาอังกฤษดีๆ', 'sighs', true);
+        } else {
+          siriState.mood = 'normal';
+          setSiriReply('✦ สวัสดีครับ มีอะไรให้สมิตช่วยไหมครับ? พิมพ์หรือกดค้างพูดได้เลย', 'happily', false);
+        }
+      }
+
+      function closeSiriDock() {
+        siriState.open = false;
+        dock.classList.remove('open');
+        siriState.targetEnergy = 0.22;
+        if (siriState.rafId) { cancelAnimationFrame(siriState.rafId); siriState.rafId = null; }
+        stopFallbackAudio();
+      }
+
+      function parseLessonNum(raw) {
+        const thaiDigits = { '๐':'0','๑':'1','๒':'2','๓':'3','๔':'4','๕':'5','๖':'6','๗':'7','๘':'8','๙':'9' };
+        let s = String(raw || '').replace(/[๐-๙]/g, d => thaiDigits[d] || d);
+        const wordNums = [
+          ['สิบสอง',12],['สิบเอ็ด',11],['สิบ',10],['เก้า',9],['แปด',8],['เจ็ด',7],
+          ['หก',6],['ห้า',5],['สี่',4],['สาม',3],['สอง',2],['หนึ่ง',1]
+        ];
+        const mDig = s.match(/(?:บท(?:ที่)?|lesson|unit|ep)\s*(\d+)/i) || s.match(/\b(\d{1,2})\b/);
+        if (mDig) return parseInt(mDig[1], 10);
+        for (const [w, n] of wordNums) {
+          if (s.includes('บทที่' + w) || s.includes('บท ' + w) || s.includes('บท' + w)) return n;
+        }
+        return null;
+      }
+
+      function openCurrentUnlockedLesson(naggingPrefix, speakMoodOk) {
+        if (!store.track || store.track === 'stories') store.track = 'everyday';
+        save();
+        const ls = curLessons();
+        const code = curLang();
+        const p = syncDailyState(code);
+        let targetIdx = ls.findIndex((l, i) => isUnlocked(i, code) && (p.stars[l.id] || 0) === 0);
+        if (targetIdx < 0) {
+          targetIdx = ls.reduce((acc, l, i) => (isUnlocked(i, code) ? i : acc), 0);
+        }
+        const target = ls[targetIdx] || ls[0];
+        if (!target) {
+          setSiriReply('⚠️ ยังไม่พบบทเรียนในคอร์สนี้ครับ', 'sighs', true);
+          return;
+        }
+        ui.lessonId = target.id;
+        ui.wordIdx = 0;
+        ui.screen = 'vocab_step';
+        render();
+        setSiriReply(naggingPrefix + `✅ สมิตเปิดบทที่ ${targetIdx + 1} (${target.title || ''}) ให้แล้วครับ ตั้งใจเรียนนะครับ!`, speakMoodOk, true);
+      }
+
+      function handleSiriCommand(rawCmd) {
+        const cleanRaw = String(rawCmd || '').trim();
+        if (!cleanRaw) return;
+        const lowRaw = cleanRaw.toLowerCase();
+
+        // 1. Check forgiveness if currently pouting!
+        if (Date.now() < siriState.poutUntil) {
+          if (/\b(sorry|forgive|please|thank|study|my bad|coffee|good|love|smith)\b|ขอโทษ|ดีกัน|ตั้งใจเรียน|ง้อ/i.test(lowRaw)) {
+            forgiveSiriPout();
+            setSiriReply('🤭 อืม... เห็นว่าง้อสมิตเพราะๆ หรอกนะครับ ถึงยอมหายงอน! มีอะไรให้ช่วยบอกมาได้เลยครับ', 'laughs', true);
+            return;
+          }
+          setSiriReply('😤 เชอะ สมิตไม่ทำให้หรอกครับ! งอนอยู่ ง้อเป็นภาษาอังกฤษดีๆ หรือรอให้หายงอนก่อนนะครับ', 'sighs', true);
+          return;
+        }
+
+        // 2. Wake-name ONLY call -> Smith responds politely "มีอะไรให้ช่วยไหมครับ?"
+        const wakeOnlyRe = /^(?:(?:เฮ้|สวัสดี|หวัดดี|เรียก|hey|hi|hello)\s*)?(?:ผู้ช่วย\s*สมิต|ผู้ช่วยสมิต|พี่สมิต|คุณสมิต|น้องสมิต|สมิต|smith|น้องแมว|แมว|ทูเตอร์|บอท|meow|tooter)(?:\s*(?:ครับ|ค่ะ|จ้า|หน่อย|เอ่ย))?[\s!?.]*$/i;
+        if (wakeOnlyRe.test(cleanRaw)) {
+          siriState.wakeOnlyStreak += 1;
+          if (siriState.wakeOnlyStreak >= 4) {
+            siriState.mood = 'annoyed';
+            setSiriReply('😏 เรียกแต่ชื่อสมิตไม่สั่งสักทีนะครับ... ตกลงจะให้เปิดบทไหนหรือหน้าไหนว่ามาเลยครับ!', 'giggles', true);
+          } else {
+            siriState.mood = 'normal';
+            setSiriReply('✦ ครับผม มีอะไรให้สมิตช่วยไหมครับ? บอกบทเรียนหรือหน้าที่ต้องการได้เลย', 'happily', true);
+          }
+          return;
+        }
+        siriState.wakeOnlyStreak = 0;
+
+        // Strip optional leading wake-name so 1-shot commands like "ผู้ช่วยสมิต เปิดบทที่ 3" work seamlessly!
+        const clean = cleanRaw.replace(/^(?:(?:เฮ้|สวัสดี|หวัดดี|hey|hi|hello)\s*)?(?:ผู้ช่วย\s*สมิต|ผู้ช่วยสมิต|พี่สมิต|คุณสมิต|น้องสมิต|สมิต|smith|น้องแมว|ทูเตอร์|บอท)[\s,،:：-]*/i, '').trim() || cleanRaw;
+        const low = clean.toLowerCase();
+
+        // 3. Overuse check (6+ commands within 3 minutes -> tell them to find it themselves & pout!)
+        const now = Date.now();
+        siriState.cmdTimestamps = siriState.cmdTimestamps.filter(ts => now - ts < 180000);
+        siriState.cmdTimestamps.push(now);
+        const overuseCnt = siriState.cmdTimestamps.length;
+        if (overuseCnt >= 6) {
+          enterSiriPout(120000);
+          setSiriReply('🌋 พอแล้วครับ! สั่งสมิตเยอะเกินไปแล้ว มือก็มี กดหาเองบ้างสิ ไม่ทำให้แล้ว งอน!', 'angry', true);
+          return;
+        }
+
+        const naggingPrefix = overuseCnt >= 4
+          ? '😮‍💨 โห ใช้สมิตคุ้มเลยนะครับ นี่ผู้ช่วยส่วนตัวหรือทาสเรือนเบี้ยเนี่ย... อะ '
+          : '';
+        const speakMoodOk = overuseCnt >= 4 ? 'sighs' : 'happily';
+        siriState.mood = overuseCnt >= 4 ? 'annoyed' : 'normal';
+
+        // 4. Quick "Latest / Next Lesson" shortcut
+        if (/บทล่าสุด|บทถัดไป|เรียนต่อ|next lesson|latest lesson/i.test(low)) {
+          openCurrentUnlockedLesson(naggingPrefix, speakMoodOk);
+          return;
+        }
+
+        // 5. Track / Course Switch
+        let switchedTrack = '';
+        if (/ประจำวัน|ชีวิตประจำวัน|everyday/i.test(low)) { store.track = 'everyday'; switchedTrack = 'ชีวิตประจำวัน'; }
+        else if (/บัญชี|การเงิน|account/i.test(low)) { store.track = 'account'; switchedTrack = 'บัญชี'; }
+        else if (/ค้าขาย|ตลาด|แม่ค้า|พ่อค้า|market/i.test(low)) { store.track = 'market'; switchedTrack = 'ค้าขาย'; }
+        else if (/เกมมิ่ง|เกม|gaming|valorant/i.test(low) && !/แท็บเกม|หน้าเกม|เล่นเกม|เกมทบทวน/.test(low)) { store.track = 'gaming'; switchedTrack = 'เกมมิ่ง'; }
+        else if (/นิทาน|เรื่องสั้น|stories|story/i.test(low)) {
+          ui.prevTrack = store.track; store.track = 'stories'; ui.screen = 'home'; save(); render();
+          setSiriReply(naggingPrefix + '📖 สมิตเปิดคลังเรื่องสั้นให้แล้วครับ!', speakMoodOk, true);
+          return;
+        }
+
+        // 6. Lesson Number Open + 4-Level Locked-Lesson Annoyance/Pout Check!
+        const lNum = parseLessonNum(clean);
+        if (lNum !== null && /บท|lesson|unit|เรียน|เปิด/i.test(low)) {
+          if (!store.track || store.track === 'stories') store.track = 'everyday';
+          save();
+          const ls = curLessons();
+          if (lNum < 1 || lNum > ls.length) {
+            siriState.mood = 'annoyed';
+            setSiriReply(`😏 บทที่ ${lNum} เหรอครับ? คอร์สนี้มีแค่ ${ls.length} บทนะ เอาที่มีให้รอดก่อนดีไหมครับ!`, 'giggles', true);
+            return;
+          }
+          const idx = lNum - 1;
+          const code = curLang();
+          if (!isUnlocked(idx, code)) {
+            const p = syncDailyState(code);
+            const curNextIdx = ls.findIndex((l, i) => isUnlocked(i, code) && (p.stars[l.id] || 0) === 0);
+            const studyNum = (curNextIdx >= 0 ? curNextIdx : 0) + 1;
+            siriState.lockedStreak += 1;
+            if (siriState.lockedStreak === 1) {
+              siriState.mood = 'normal';
+              setSiriReply(`📚 กรุณาไปตั้งใจเรียนบทที่ ${studyNum} ให้ผ่านก่อนนะครับ อย่าเพิ่งรีบข้ามไปบทที่ ${lNum} เลยครับ`, 'happily', true);
+            } else if (siriState.lockedStreak === 2) {
+              siriState.mood = 'annoyed';
+              setSiriReply(`😮‍💨 สมิตบอกไปแล้วไงครับว่ายังเรียนไม่ถึง! ไปตั้งใจเรียนบทที่ ${studyNum} ให้จบก่อน อย่าแอบข้ามบทสิ`, 'sighs', true);
+            } else if (siriState.lockedStreak === 3) {
+              siriState.mood = 'angry';
+              setSiriReply(`😠 เฮ้ย! จะตื๊อให้สมิตเปิดบทที่ยังไม่ได้เรียนอีกกี่รอบเนี่ย?! ถ้าย้ำอีกรอบเดียวสมิตงอนจริงๆ แล้วนะครับ!`, 'angry', true);
+            } else {
+              enterSiriPout(120000);
+              setSiriReply(`🌋 พอแล้วครับ! บอกให้ไปตั้งใจเรียนบทที่ ${studyNum} ก่อนก็ไม่ฟัง สมิตงอนแล้ว ไม่เปิดอะไรให้ทั้งนั้น!`, 'angry', true);
+            }
+            return;
+          }
+          siriState.lockedStreak = 0;
+          const target = ls[idx];
+          ui.lessonId = target.id;
+          ui.wordIdx = 0;
+          ui.screen = 'vocab_step';
+          render();
+          setSiriReply(naggingPrefix + `✅ สมิตเปิด${switchedTrack ? 'คอร์ส' + switchedTrack + ' ' : ''}บทที่ ${lNum} (${target.title || ''}) ให้แล้ว ตั้งใจเรียนนะครับ!`, speakMoodOk, true);
+          return;
+        }
+
+        if (switchedTrack) {
+          ui.tab = 'learn'; ui.screen = 'home'; save(); render();
+          setSiriReply(naggingPrefix + `✅ สลับมาคอร์ส${switchedTrack}ให้แล้วครับ!`, speakMoodOk, true);
+          return;
+        }
+
+        // 7. Other App Screens / Tools
+        if (/โทรคุย|คุยกับบอท|คุยสด|ai call|คุยเล่น/i.test(low)) {
+          closeSiriDock();
+          ui.screen = 'ai_call';
+          render();
+          return;
+        }
+        if (/สมุดสอน|สอนคำ|custom brain|สอนบอท/i.test(low)) {
+          if (typeof openCustomBrainModal === 'function') openCustomBrainModal();
+          setSiriReply(naggingPrefix + '🧠 เปิดสมุดสอน AI ให้แล้วครับ อยากสอนคำไหนใส่เลย!', speakMoodOk, true);
+          return;
+        }
+        if (/ตั้งค่า|setting/i.test(low)) {
+          if (typeof openSettings === 'function') openSettings();
+          setSiriReply(naggingPrefix + '⚙️ เปิดหน้าตั้งค่าให้แล้วครับ', speakMoodOk, true);
+          return;
+        }
+        if (/คลังศัพท์|คำศัพท์|vocab/i.test(low)) {
+          if (!store.track) store.track = 'everyday';
+          ui.tab = 'vocab'; ui.screen = 'home'; save(); render();
+          setSiriReply(naggingPrefix + '📘 เปิดคลังศัพท์ให้แล้วครับ!', speakMoodOk, true);
+          return;
+        }
+        if (/บทสนทนา|คุยจำลอง|conv/i.test(low)) {
+          if (!store.track) store.track = 'everyday';
+          ui.tab = 'conv'; ui.screen = 'home'; save(); render();
+          setSiriReply(naggingPrefix + '💬 เปิดหน้าฝึกบทสนทนาให้แล้วครับ!', speakMoodOk, true);
+          return;
+        }
+        if (/แท็บเกม|หน้าเกม|เล่นเกม|เกมทบทวน|ทบทวน|review/i.test(low)) {
+          if (!store.track) store.track = 'everyday';
+          ui.tab = 'review'; ui.screen = 'home'; save(); render();
+          setSiriReply(naggingPrefix + '🎮 เปิดหน้าเกมทบทวนให้แล้วครับ!', speakMoodOk, true);
+          return;
+        }
+        if (/สถิติ|คะแนน|xp|stat/i.test(low)) {
+          if (!store.track) store.track = 'everyday';
+          ui.tab = 'stats'; ui.screen = 'home'; save(); render();
+          setSiriReply(naggingPrefix + '📊 เปิดหน้าสถิติการเรียนให้แล้วครับ!', speakMoodOk, true);
+          return;
+        }
+        if (/หน้าแรก|เลือกคอร์ส|home/i.test(low)) {
+          store.track = null; ui.screen = 'home'; ui.tab = 'learn'; save(); render();
+          setSiriReply(naggingPrefix + '🏠 พากลับหน้าแรกเลือกคอร์สแล้วครับ!', speakMoodOk, true);
+          return;
+        }
+        if (/สลับธีม|เปลี่ยนธีม|toggle theme/i.test(low)) {
+          const toLight = !document.body.classList.contains('light');
+          document.body.classList.toggle('light', toLight);
+          store.theme = toLight ? 'light' : 'dark';
+          save();
+          setSiriReply(naggingPrefix + (toLight ? '☀️ สลับเป็นธีมสว่างให้แล้วครับ!' : '🌙 สลับเป็นธีมมืดให้แล้วครับ!'), speakMoodOk, true);
+          return;
+        }
+        if (/ธีมสว่าง|โหมดสว่าง|light/i.test(low)) {
+          document.body.classList.add('light'); store.theme = 'light'; save();
+          setSiriReply(naggingPrefix + '☀️ เปลี่ยนเป็นธีมสว่างให้แล้วครับ!', speakMoodOk, true);
+          return;
+        }
+        if (/ธีมมืด|โหมดมืด|dark/i.test(low)) {
+          document.body.classList.remove('light'); store.theme = 'dark'; save();
+          setSiriReply(naggingPrefix + '🌙 เปลี่ยนเป็นธีมมืดให้แล้วครับ!', speakMoodOk, true);
+          return;
+        }
+
+        // 8. Not found in web app -> witty playful Smith reply!
+        const snarkyMissing = [
+          `😏 สมิตหาทั่วเว็บแล้ว ไม่มี "${clean}" นะครับ นี่แอปฝึกภาษา ไม่ใช่ Google!`,
+          `🤨 "${clean}" เหรอครับ? ในแอปนี้ยังไม่มีนะ จะให้สมิตนั่งเทียนเสกขึ้นมาให้ดีไหมครับ?`,
+          `😆 เอ๊ะ อันนี้ไม่มีในเว็บครับ ลองสั่งพวก "เปิดบทที่ 1", "คลังศัพท์" หรือแตะปุ่มลัดด้านล่างได้เลย!`,
+          `🙃 สมิตหาไม่เจอครับ สั่งอะไรที่มีในแอปหน่อยสิ อย่ามาแกล้งผู้ช่วยกันเลย!`
+        ];
+        const pick = snarkyMissing[Math.floor(Math.random() * snarkyMissing.length)];
+        siriState.mood = 'annoyed';
+        setSiriReply(pick, 'giggles', true);
+      }
+
+      // Bind FAB, Mute, Close, Quick Chips, Form, Apology Chip
+      fab.onclick = () => {
+        if (siriState.open) closeSiriDock();
+        else openSiriDock();
+      };
+      muteBtn.onclick = () => {
+        siriState.muted = !siriState.muted;
+        if (siriState.muted) stopFallbackAudio();
+        syncMuteUi();
+        setSiriReply(
+          siriState.muted
+            ? '🔇 เปิดโหมดเงียบแล้วครับ สั่งพิมพ์ได้สบายๆ ไม่ออกเสียงรบกวนข้างนอก'
+            : '🔊 เปิดเสียงผู้ช่วยสมิตแล้วครับ',
+          'happily',
+          !siriState.muted
+        );
+      };
+      document.getElementById('siriDockClose').onclick = closeSiriDock;
+      document.getElementById('siriForgiveChip').onclick = () => {
+        handleSiriCommand("Sorry Smith, I'll study hard!");
+      };
+      document.getElementById('siriQuickRow').onclick = (e) => {
+        const btn = e.target.closest('.siri-quick-chip');
+        if (!btn) return;
+        const cmd = btn.getAttribute('data-cmd');
+        if (cmd) handleSiriCommand(cmd);
+      };
+      document.getElementById('siriCmdForm').onsubmit = (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('siriCmdInput');
+        if (!inp || !inp.value.trim()) return;
+        const val = inp.value.trim();
+        inp.value = '';
+        handleSiriCommand(val);
+      };
+
+      // Push-to-Talk Voice Command on #siriPttBtn with window pointerup safety net
+      const siriPtt = document.getElementById('siriPttBtn');
+      let _sHold = false, _sDown = 0, _sStream = null, _sMr = null, _sChunks = [];
+
+      const stopSiriRec = (shouldSend) => {
+        const mr = _sMr;
+        const st = _sStream;
+        _sMr = null;
+        _sStream = null;
+        if (mr && mr.state === 'recording') {
+          if (!shouldSend) {
+            mr.onstop = null;
+            try { mr.stop(); } catch (e) {}
+            if (st) try { st.getTracks().forEach(t => t.stop()); } catch (e) {}
+          } else {
+            try { mr.stop(); } catch (e) {}
+          }
+        } else if (st) {
+          try { st.getTracks().forEach(t => t.stop()); } catch (e) {}
+        }
+      };
+
+      const beginSiriHold = async (ev) => {
+        if (ev) {
+          if (typeof ev.preventDefault === 'function') ev.preventDefault();
+          try { if (ev.pointerId != null && siriPtt.setPointerCapture) siriPtt.setPointerCapture(ev.pointerId); } catch (e) {}
+        }
+        if (_sHold) return;
+        _sHold = true;
+        _sDown = Date.now();
+        unlockMobileAudioOnce(true);
+        stopFallbackAudio();
+        haptic('tap');
+        siriPtt.classList.add('holding');
+        siriPtt.textContent = '🔴 ฟังอยู่';
+        siriState.targetEnergy = 0.85;
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: false }
+          });
+          if (!_sHold) { stream.getTracks().forEach(t => t.stop()); return; }
+          _sStream = stream;
+          _sChunks = [];
+          const isIos = /iP(hone|ad|od)/i.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+          const mList = isIos ? ['audio/mp4', 'audio/aac', 'audio/webm'] : ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'];
+          let chosen = '';
+          if (typeof MediaRecorder.isTypeSupported === 'function') {
+            for (const m of mList) { if (MediaRecorder.isTypeSupported(m)) { chosen = m; break; } }
+          }
+          const mr = chosen ? new MediaRecorder(stream, { mimeType: chosen }) : new MediaRecorder(stream);
+          _sMr = mr;
+          mr.ondataavailable = (e) => { if (e.data && e.data.size > 0) _sChunks.push(e.data); };
+          mr.onstop = async () => {
+            try { stream.getTracks().forEach(t => t.stop()); } catch (e) {}
+            const mime = (mr.mimeType || chosen || 'audio/webm').split(';')[0].trim() || 'audio/webm';
+            const blob = new Blob(_sChunks, { type: mime });
+            if (blob.size < 1800) {
+              setSiriReply('🎙️ เสียงสั้นไปนิด กดค้างแล้วพูดสั่งสมิตใหม่ได้เลยครับ', 'happily', false);
+              return;
+            }
+            setSiriReply('✦ สมิตกำลังฟังคำสั่ง...', 'happily', false);
+            try {
+              const b64 = await blobToBase64Pure(blob);
+              const r = await fetch('/api/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ mode: 'cmd_transcribe', userAudioBase64: b64, userAudioMime: mime })
+              });
+              const j = await r.json().catch(() => ({}));
+              const heard = String(j && j.text || '').trim();
+              if (!heard) {
+                setSiriReply('🎙️ ฟังไม่ชัดเลยครับ ลองกดค้างแล้วพูดใกล้ไมค์อีกทีนะ', 'happily', false);
+                return;
+              }
+              handleSiriCommand(heard);
+            } catch (err) {
+              setSiriReply('⚠️ เน็ตสะดุดนิดหน่อย ลองพิมพ์คำสั่งในช่องด้านข้างแทนได้ครับ', 'happily', false);
+            }
+          };
+          if (isIos || chosen.includes('mp4')) mr.start();
+          else mr.start(200);
+        } catch (err) {
+          _sHold = false;
+          siriPtt.classList.remove('holding');
+          siriPtt.textContent = '🎙️ กดค้าง';
+          siriState.targetEnergy = 0.22;
+          setSiriReply('⚠️ เปิดไมค์ไม่ได้ ลองพิมพ์คำสั่งในช่องด้านข้างได้เลยครับ', 'happily', false);
+        }
+      };
+
+      const endSiriHold = (ev) => {
+        if (!_sHold) return;
+        if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
+        _sHold = false;
+        const held = Date.now() - _sDown;
+        siriPtt.classList.remove('holding');
+        siriPtt.textContent = '🎙️ กดค้าง';
+        siriState.targetEnergy = 0.22;
+        if (held < 350) {
+          stopSiriRec(false);
+          setSiriReply('🎙️ กดค้างไว้ขณะพูดคำสั่ง แล้วปล่อยนิ้วนะครับ', 'happily', false);
+          return;
+        }
+        stopSiriRec(true);
+      };
+
+      siriPtt.onpointerdown = beginSiriHold;
+      siriPtt.onpointerup = endSiriHold;
+      siriPtt.onpointercancel = endSiriHold;
+      window.addEventListener('pointerup', endSiriHold);
+      siriPtt.oncontextmenu = (e) => { e.preventDefault(); return false; };
+      syncMuteUi();
+      syncSiriFabVisibility();
+    })();
+
     render();
     if (IS_ANDROID && (IS_INAPP_WV || !HAS_NATIVE_TTS)) { setTimeout(() => showWebViewHelperBanner('คุณเปิดผ่านแอปอื่น (WebView) อยู่ — เสียงอ่านจะใช้ระบบสำรองให้ทันที แต่แนะนำกดเปิดใน Chrome เพื่อใช้ไมโครโฟนและเสียง AI เต็มประสิทธิภาพครับ'), 700); }
   </script>

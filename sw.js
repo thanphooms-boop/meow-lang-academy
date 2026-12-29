@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meow-lang-v14-6-ptt-pout-quiet-realtime';
+const CACHE_NAME = 'meow-lang-v15-1-smith-siri-assistant-3d';
 const CORE_ASSETS = [
   './',
   './index.html',

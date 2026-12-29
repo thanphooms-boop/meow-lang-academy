@@ -12,6 +12,22 @@ function stripEmojis(str) {
     .trim();
 }
 
+const _TTS_MEM_CACHE = new Map();
+function ttsCacheGet(key) {
+  if (!_TTS_MEM_CACHE.has(key)) return null;
+  const val = _TTS_MEM_CACHE.get(key);
+  _TTS_MEM_CACHE.delete(key);
+  _TTS_MEM_CACHE.set(key, val);
+  return val;
+}
+function ttsCacheSet(key, val) {
+  if (_TTS_MEM_CACHE.size >= 100) {
+    const oldest = _TTS_MEM_CACHE.keys().next().value;
+    _TTS_MEM_CACHE.delete(oldest);
+  }
+  _TTS_MEM_CACHE.set(key, val);
+}
+
 function escapeXml(str) {
   return String(str || '')
     .replace(/&/g, '&amp;')
@@ -109,25 +125,25 @@ async function tryElevenLabs(cleanText, lang, isMale, mood, rage, debugLog) {
 
   const attempts = lang === 'th'
     ? [
-        { model_id: 'eleven_v3', payload: { text: taggedText, model_id: 'eleven_v3', language_code: 'th', voice_settings: { stability: 0.5 } } },
+        { model_id: 'eleven_v3', payload: { text: taggedText, model_id: 'eleven_v3', language_code: 'th', voice_settings: { stability: 0.45, similarity_boost: 0.82 } } },
         { model_id: 'eleven_v3', payload: { text: cleanText, model_id: 'eleven_v3', language_code: 'th' } }
       ]
     : isDramatic
     ? [
-        { model_id: 'eleven_v3', payload: { text: taggedText, model_id: 'eleven_v3', voice_settings: { stability: 0.5 } } },
-        { model_id: 'eleven_flash_v2_5', payload: { text: cleanText, model_id: 'eleven_flash_v2_5', voice_settings: { stability: 0.45, similarity_boost: 0.78 } } }
+        { model_id: 'eleven_v3', payload: { text: taggedText, model_id: 'eleven_v3', voice_settings: { stability: 0.45, similarity_boost: 0.82 } } },
+        { model_id: 'eleven_flash_v2_5', payload: { text: cleanText, model_id: 'eleven_flash_v2_5', voice_settings: { stability: 0.46, similarity_boost: 0.82, style: 0.28, use_speaker_boost: true } } }
       ]
     : [
-        { model_id: 'eleven_flash_v2_5', payload: { text: cleanText, model_id: 'eleven_flash_v2_5', voice_settings: { stability: 0.62, similarity_boost: 0.80, speed: 0.92 } } },
-        { model_id: 'eleven_flash_v2_5', payload: { text: cleanText, model_id: 'eleven_flash_v2_5', voice_settings: { stability: 0.58, similarity_boost: 0.78 } } },
-        { model_id: 'eleven_v3', payload: { text: taggedText, model_id: 'eleven_v3', voice_settings: { stability: 0.5 } } }
+        { model_id: 'eleven_flash_v2_5', payload: { text: cleanText, model_id: 'eleven_flash_v2_5', voice_settings: { stability: 0.50, similarity_boost: 0.84, style: 0.26, use_speaker_boost: true, speed: 0.96 } } },
+        { model_id: 'eleven_flash_v2_5', payload: { text: cleanText, model_id: 'eleven_flash_v2_5', voice_settings: { stability: 0.52, similarity_boost: 0.80 } } },
+        { model_id: 'eleven_v3', payload: { text: taggedText, model_id: 'eleven_v3', voice_settings: { stability: 0.45 } } }
       ];
 
   for (const att of attempts) {
     const ctrl = new AbortController();
-    const t = setTimeout(() => ctrl.abort(), 7000);
+    const t = setTimeout(() => ctrl.abort(), 3200);
     try {
-      const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}?output_format=mp3_44100_64&optimize_streaming_latency=3`, {
+      const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}?output_format=mp3_44100_64&optimize_streaming_latency=4`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'xi-api-key': key },
         signal: ctrl.signal,
@@ -216,7 +232,7 @@ async function tryGeminiTts(cleanText, lang, isMale, mood, rage, debugLog) {
 
   for (const k of keys) {
     const ctrl = new AbortController();
-    const t = setTimeout(() => ctrl.abort(), 5500);
+    const t = setTimeout(() => ctrl.abort(), 4000);
     try {
       const r = await fetch(url, {
         method: 'POST',
@@ -272,7 +288,7 @@ async function tryEdgeTts(cleanText, voice, rateStr, debugLog) {
     const tts = new MsEdgeTTS();
     await Promise.race([
       tts.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3),
-      new Promise((_, rej) => setTimeout(() => rej(new Error('Edge metadata timeout')), 1800))
+      new Promise((_, rej) => setTimeout(() => rej(new Error('Edge metadata timeout')), 1400))
     ]);
 
     const buf = await new Promise((resolve, reject) => {
@@ -283,7 +299,7 @@ async function tryEdgeTts(cleanText, voice, rateStr, debugLog) {
         clearTimeout(timer);
         if (err) reject(err); else resolve(outBuf);
       };
-      const timer = setTimeout(() => done(new Error('Edge timeout')), 2200);
+      const timer = setTimeout(() => done(new Error('Edge timeout')), 1700);
       try {
         const result = tts.toStream(cleanText, { rate: rateStr });
         const stream = (result && result.audioStream) ? result.audioStream : result;
@@ -385,12 +401,19 @@ module.exports = async function handler(req, res) {
       rateStr = `${Math.round((body.rate - 1.0) * 100)}%`;
     }
 
-    const out =
-      (await tryElevenLabs(cleanText, lang, isMale, mood, rage, debugLog)) ||
-      (await tryAzureSpeech(cleanText, lang, rateStr, isMale, debugLog)) ||
-      (await tryGeminiTts(cleanText, lang, isMale, mood, rage, debugLog)) ||
-      (await tryEdgeTts(cleanText, edgeVoice, rateStr, debugLog)) ||
-      (await tryFreeMp3(cleanText, lang));
+    const memKey = `${lang}|${isMale ? 'm' : 'f'}|${mood}|${Math.floor(rage/25)}|${rateStr}|${cleanText}`;
+    let out = ttsCacheGet(memKey);
+    if (out) {
+      debugLog.push('mem:hit');
+    } else {
+      out =
+        (await tryElevenLabs(cleanText, lang, isMale, mood, rage, debugLog)) ||
+        (await tryAzureSpeech(cleanText, lang, rateStr, isMale, debugLog)) ||
+        (await tryGeminiTts(cleanText, lang, isMale, mood, rage, debugLog)) ||
+        (await tryEdgeTts(cleanText, edgeVoice, rateStr, debugLog)) ||
+        (await tryFreeMp3(cleanText, lang));
+      if (out && out.buf && out.buf.length > 128) ttsCacheSet(memKey, out);
+    }
 
     if (!out || !out.buf || out.buf.length < 128) {
       res.setHeader('X-TTS-Debug', debugLog.join(' | ').slice(0, 300));

@@ -511,7 +511,7 @@ module.exports = async function handler(req, res) {
           const ctrl = new AbortController();
           const tmr = setTimeout(() => ctrl.abort(), 8000);
           try {
-            const gCfg = { maxOutputTokens: 60 };
+            const gCfg = { maxOutputTokens: 45, temperature: 0.0 };
             if (mName.includes('2.5-flash')) gCfg.thinkingConfig = { thinkingBudget: 0 };
             const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mName)}:generateContent`, {
               method: 'POST',
@@ -725,7 +725,7 @@ STRICT JSON SEPARATION RULES:
         const chatTimer = setTimeout(() => chatCtrl.abort(), 12000);
         try {
           const genCfg = {
-            maxOutputTokens: 340,
+            maxOutputTokens: 270,
             responseMimeType: 'application/json'
           };
           if (modelName.includes('2.5-flash')) {

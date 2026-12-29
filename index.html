@@ -3306,6 +3306,79 @@
       cursor: pointer;
       white-space: nowrap;
     }
+    /* === V15.3 SMITH LESSON CARD FOCUS HIGHLIGHT & INSTANT-SPEAK START GATE === */
+    .smith-lesson-highlight {
+      position: relative;
+      z-index: 5;
+      border-color: rgba(56, 189, 248, 0.92) !important;
+      box-shadow:
+        0 0 0 3px rgba(56, 189, 248, 0.35),
+        0 0 28px rgba(139, 92, 246, 0.52),
+        0 12px 30px rgba(2, 6, 23, 0.45) !important;
+      animation: smithLessonPulse 1.05s ease-in-out 3;
+    }
+    @keyframes smithLessonPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 3px rgba(56,189,248,0.35), 0 0 24px rgba(139,92,246,0.45); }
+      50% { transform: scale(1.022); box-shadow: 0 0 0 6px rgba(56,189,248,0.52), 0 0 38px rgba(236,72,153,0.52); }
+    }
+    .vocab-start-gate {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 26px 18px 22px;
+      gap: 12px;
+    }
+    .vocab-start-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #bae6fd;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(125, 211, 252, 0.32);
+    }
+    .vocab-start-title {
+      font-size: 21px;
+      font-weight: 900;
+      color: var(--text);
+      line-height: 1.3;
+    }
+    .vocab-start-meta {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .vocab-start-btn {
+      margin-top: 6px;
+      width: 100%;
+      max-width: 280px;
+      padding: 15px 22px;
+      border-radius: 18px;
+      border: 1px solid rgba(186, 230, 253, 0.45);
+      background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 55%, #a855f7 100%);
+      color: #ffffff;
+      font-size: 16.5px;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      box-shadow:
+        0 12px 28px rgba(99, 102, 241, 0.44),
+        0 0 18px rgba(56, 189, 248, 0.32),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      transition: transform 0.14s ease, box-shadow 0.18s ease;
+    }
+    .vocab-start-btn:active {
+      transform: scale(0.96);
+    }
+    .vocab-start-hint {
+      font-size: 11.5px;
+      color: var(--muted);
+      opacity: 0.88;
+    }
     @keyframes orbZzzFloat {
       0% { transform: translate(0, 4px) scale(0.88); opacity: 0.45; }
       50% { transform: translate(4px, -5px) scale(1.06); opacity: 1; }
@@ -7114,7 +7187,8 @@
       });
       area.querySelectorAll('[data-start]').forEach(b => b.onclick = () => {
         if (b.dataset.lock) return toast(`🔒 สอบผ่านบทก่อนหน้า (${langMeta(code).name}) ≥ 80% เพื่อปลดล็อกครับ`);
-        ui.lessonId = b.dataset.start; ui.wordIdx = 0; ui.screen = 'vocab_step'; render();
+        unlockMobileAudioOnce(true);
+        ui.lessonId = b.dataset.start; ui.wordIdx = 0; ui.vocabStartedLessonId = null; ui.screen = 'vocab_step'; render();
       });
     }
 
@@ -7124,6 +7198,43 @@
       const pct = Math.round(((ui.wordIdx + 1) / total) * 100);
       const main = getText(w, lang), read = getRead(w, lang);
       const canDraw = (lang === 'zh' || lang === 'ja');
+
+      // V15.3 Ready Gate: show sleek "▶ กดเริ่มเรียน" before speaking, pre-fetching Word 1 & 2 in background for 0ms instant speech!
+      if (ui.wordIdx === 0 && ui.vocabStartedLessonId !== lesson.id) {
+        try {
+          const _r0 = Math.max(0.65, Math.min(1.4, Number(store.speed || 1.0)));
+          if (main) prefetchAiVoiceBlob(main, lang, _r0, 'orb', { mood: 'warm', rage: 0 });
+          if (lesson.words[1]) {
+            const _m1 = getText(lesson.words[1], lang);
+            if (_m1) prefetchAiVoiceBlob(_m1, lang, _r0, 'orb', { mood: 'warm', rage: 0 });
+          }
+        } catch (e) {}
+        app.innerHTML = `<div class="focus-wrap">
+          <div class="focus-top">
+            <button class="icon-pill" id="fExit">✕</button>
+            <div class="prog-track"><div class="prog-bar" style="width:0%;"></div></div>
+            <span style="font-size:12px;font-weight:800;color:var(--muted);">0/${total}</span>
+          </div>
+          <div class="focus-body">
+            <div class="focus-card vocab-start-gate">
+              <div class="vocab-start-pill">${langMeta(lang).flag} ${esc(langMeta(lang).name)} · พร้อมเริ่มเรียน</div>
+              <div class="vocab-start-title">${esc(lesson.title || 'บทเรียน')}</div>
+              <div class="vocab-start-meta">${total} คำศัพท์สำคัญ + บทสนทนาจริง</div>
+              <button type="button" class="vocab-start-btn" id="btnStartVocabLesson">▶ กดเริ่มเรียน</button>
+              <div class="vocab-start-hint">แตะแล้วบอทจะออกเสียงคำแรกให้ทันทีแบบไม่มีดีเลย์</div>
+            </div>
+          </div>
+        </div>`;
+        document.getElementById('fExit').onclick = () => { stopShadowing(); clearVoiceRec(); ui.vocabStartedLessonId = null; ui.screen = 'home'; render(); };
+        document.getElementById('btnStartVocabLesson').onclick = () => {
+          unlockMobileAudioOnce(true);
+          haptic('tap');
+          ui.vocabStartedLessonId = lesson.id;
+          render();
+          speak(main, lang);
+        };
+        return;
+      }
       app.innerHTML = `<div class="focus-wrap">
         <div class="focus-top">
           <button class="icon-pill" id="fExit">✕</button>
@@ -7160,7 +7271,7 @@
           </div>
         </div>
       </div>`;
-      document.getElementById('fExit').onclick = () => { stopShadowing(); clearVoiceRec(); ui.screen = 'home'; render(); };
+      document.getElementById('fExit').onclick = () => { stopShadowing(); clearVoiceRec(); ui.vocabStartedLessonId = null; ui.screen = 'home'; render(); };
       document.getElementById('fSpeedChip').onclick = () => { cycleSpeed(); render(); };
       document.getElementById('fShadow').onclick = () => {
         if (ui.shadowing) { stopShadowing(); render(); }
@@ -14274,6 +14385,24 @@ Reply ONLY with valid JSON:
         return null;
       }
 
+      function focusLessonCardOnLearnTab(lessonId) {
+        ui.tab = 'learn';
+        ui.screen = 'home';
+        render();
+        setTimeout(() => {
+          try {
+            const btn = document.querySelector(`[data-start="${CSS.escape(String(lessonId))}"]`);
+            if (!btn) return;
+            const card = btn.closest('.lesson-card, .l-card, .card') || btn;
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            card.classList.remove('smith-lesson-highlight');
+            void card.offsetWidth;
+            card.classList.add('smith-lesson-highlight');
+            setTimeout(() => card.classList.remove('smith-lesson-highlight'), 3300);
+          } catch (e) {}
+        }, 70);
+      }
+
       function openCurrentUnlockedLesson(naggingPrefix, speakMoodOk) {
         if (!store.track || store.track === 'stories') store.track = 'everyday';
         save();
@@ -14289,11 +14418,8 @@ Reply ONLY with valid JSON:
           setSiriReply('⚠️ ยังไม่พบบทเรียนในคอร์สนี้ครับ', 'sighs', true);
           return;
         }
-        ui.lessonId = target.id;
-        ui.wordIdx = 0;
-        ui.screen = 'vocab_step';
-        render();
-        setSiriReply(naggingPrefix + `✅ สมิตเปิดบทที่ ${targetIdx + 1} (${target.title || ''}) ให้แล้วครับ ตั้งใจเรียนนะครับ!`, speakMoodOk, true);
+        focusLessonCardOnLearnTab(target.id);
+        setSiriReply(naggingPrefix + `✅ สมิตพามาที่บทที่ ${targetIdx + 1} (${target.title || ''}) แล้วครับ แตะการ์ดที่เรืองแสงเพื่อเริ่มเรียนได้เลย!`, speakMoodOk, true);
       }
 
       function handleSiriCommand(rawCmd) {
@@ -14401,11 +14527,18 @@ Reply ONLY with valid JSON:
           }
           siriState.lockedStreak = 0;
           const target = ls[idx];
-          ui.lessonId = target.id;
-          ui.wordIdx = 0;
-          ui.screen = 'vocab_step';
-          render();
-          setSiriReply(naggingPrefix + `✅ สมิตเปิด${switchedTrack ? 'คอร์ส' + switchedTrack + ' ' : ''}บทที่ ${lNum} (${target.title || ''}) ให้แล้ว ตั้งใจเรียนนะครับ!`, speakMoodOk, true);
+          const wantsDirectStart = /เริ่มเรียน|เข้าเรียน|start lesson/i.test(low);
+          if (wantsDirectStart) {
+            ui.lessonId = target.id;
+            ui.wordIdx = 0;
+            ui.vocabStartedLessonId = null;
+            ui.screen = 'vocab_step';
+            render();
+            setSiriReply(naggingPrefix + `✅ พาเข้า${switchedTrack ? 'คอร์ส' + switchedTrack + ' ' : ''}บทที่ ${lNum} แล้วครับ กดปุ่ม "กดเริ่มเรียน" ได้เลย!`, speakMoodOk, true);
+          } else {
+            focusLessonCardOnLearnTab(target.id);
+            setSiriReply(naggingPrefix + `✅ สมิตพามาที่${switchedTrack ? 'คอร์ส' + switchedTrack + ' ' : ''}บทที่ ${lNum} (${target.title || ''}) แล้วครับ แตะการ์ดที่เรืองแสงได้เลย!`, speakMoodOk, true);
+          }
           return;
         }
 

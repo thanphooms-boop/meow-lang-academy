@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meow-lang-v15-3-smith-focus-start-gate';
+const CACHE_NAME = 'meow-lang-v15-5-smith-qa-turbo-voice';
 const CORE_ASSETS = [
   './',
   './index.html',

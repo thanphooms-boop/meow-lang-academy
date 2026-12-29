@@ -6138,23 +6138,36 @@
         return;
       }
 
-      const ttsCtrl = new AbortController();
-      const ttsTimer = setTimeout(() => ttsCtrl.abort(), 14000);
+      const _ttsBody = JSON.stringify({
+        text: clean,
+        lang: normLang,
+        rate: normRate < 0.85 ? '-22%' : (activeRage >= 80 ? '+14%' : (activeRage >= 55 ? '+10%' : '+8%')),
+        charKey: ck,
+        mood: activeMood,
+        rage: activeRage
+      });
+      let ttsTimer = null;
       try {
-        const res = await fetch('/api/tts', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          signal: ttsCtrl.signal,
-          body: JSON.stringify({
-            text: clean,
-            lang: normLang,
-            rate: normRate < 0.85 ? '-22%' : (activeRage >= 80 ? '+14%' : (activeRage >= 55 ? '+10%' : '+8%')),
-            charKey: ck,
-            mood: activeMood,
-            rage: activeRage
-          })
-        });
-        clearTimeout(ttsTimer);
+        let res = null;
+        for (let attempt = 0; attempt < 2; attempt++) {
+          const ttsCtrl = new AbortController();
+          ttsTimer = setTimeout(() => ttsCtrl.abort(), 12000);
+          try {
+            res = await fetch('/api/tts', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              signal: ttsCtrl.signal,
+              body: _ttsBody
+            });
+            clearTimeout(ttsTimer);
+            if (res.ok || (res.status < 500 && res.status !== 429)) break;
+          } catch (netErr) {
+            clearTimeout(ttsTimer);
+            if (attempt === 1) throw netErr;
+          }
+          if (tok !== _speechToken) return;
+          await new Promise(w => setTimeout(w, 180));
+        }
         if (tok !== _speechToken) return;
         if (!res.ok) {
           const msg = 'เชื่อมต่อ /api/tts ไม่สำเร็จ (HTTP ' + res.status + ')';
@@ -14148,7 +14161,7 @@ Reply ONLY with valid JSON:
           <button type="button" class="siri-quick-chip" data-cmd="สลับธีม">🌙 สลับธีม</button>
         </div>
         <form class="siri-dock-controls" id="siriCmdForm" action="javascript:void(0)">
-          <input type="text" class="siri-cmd-input" id="siriCmdInput" placeholder="พิมพ์สั่ง S M I T H เช่น เปิดบทที่ 2, คลังศัพท์..." autocomplete="off" />
+          <input type="text" class="siri-cmd-input" id="siriCmdInput" placeholder="ถามศัพท์ คุยเล่น หรือสั่งเปิดหน้าต่างๆ..." autocomplete="off" />
           <button type="submit" class="siri-cmd-send" aria-label="ส่งคำสั่ง">➤</button>
           <button type="button" class="siri-ptt-mini" id="siriPttBtn">🎙️ กดค้าง</button>
         </form>
@@ -14173,6 +14186,7 @@ Reply ONLY with valid JSON:
         lockedStreak: 0,
         wakeOnlyStreak: 0,
         cmdTimestamps: [],
+        chatHistory: [],
         poutUntil: 0,
         rafId: null,
         phase: 0,
@@ -14422,7 +14436,7 @@ Reply ONLY with valid JSON:
         setSiriReply(naggingPrefix + `✅ สมิตพามาที่บทที่ ${targetIdx + 1} (${target.title || ''}) แล้วครับ แตะการ์ดที่เรืองแสงเพื่อเริ่มเรียนได้เลย!`, speakMoodOk, true);
       }
 
-      function handleSiriCommand(rawCmd) {
+      async function handleSiriCommand(rawCmd) {
         const cleanRaw = String(rawCmd || '').trim();
         if (!cleanRaw) return;
         const lowRaw = cleanRaw.toLowerCase();
@@ -14613,16 +14627,48 @@ Reply ONLY with valid JSON:
           return;
         }
 
-        // 8. Not found in web app -> witty playful Smith reply!
-        const snarkyMissing = [
-          `😏 สมิตหาทั่วเว็บแล้ว ไม่มี "${clean}" นะครับ นี่แอปฝึกภาษา ไม่ใช่ Google!`,
-          `🤨 "${clean}" เหรอครับ? ในแอปนี้ยังไม่มีนะ จะให้สมิตนั่งเทียนเสกขึ้นมาให้ดีไหมครับ?`,
-          `😆 เอ๊ะ อันนี้ไม่มีในเว็บครับ ลองสั่งพวก "เปิดบทที่ 1", "คลังศัพท์" หรือแตะปุ่มลัดด้านล่างได้เลย!`,
-          `🙃 สมิตหาไม่เจอครับ สั่งอะไรที่มีในแอปหน่อยสิ อย่ามาแกล้งผู้ช่วยกันเลย!`
-        ];
-        const pick = snarkyMissing[Math.floor(Math.random() * snarkyMissing.length)];
-        siriState.mood = 'annoyed';
-        setSiriReply(pick, 'giggles', true);
+        // 8. Explicit non-existent app menu/page request -> playful snarky Smith reply!
+        if (/^(?:เปิดหน้า|ไปหน้า|เข้าหน้า|หาหน้า|เปิดเมนู|หาเมนู)/i.test(clean)) {
+          const snarkyMissing = [
+            `😏 สมิตหาทั่วเว็บแล้ว ไม่มี "${clean}" นะครับ นี่แอปฝึกภาษา ไม่ใช่ Google!`,
+            `🤨 "${clean}" เหรอครับ? ในแอปนี้ยังไม่มีนะ จะให้สมิตนั่งเทียนเสกขึ้นมาให้ดีไหมครับ?`,
+            `😆 เอ๊ะ หน้านี้ไม่มีในเว็บครับ ลองสั่งพวก "เปิดบทที่ 1", "คลังศัพท์" หรือแตะปุ่มลัดด้านล่างได้เลย!`
+          ];
+          const pick = snarkyMissing[Math.floor(Math.random() * snarkyMissing.length)];
+          siriState.mood = 'annoyed';
+          setSiriReply(pick, 'giggles', true);
+          return;
+        }
+
+        // 9. V15.5 Smart Q&A / Translation / Quick Chat RIGHT INSIDE the ✦ S M I T H Wave Dock (no leaving current page!)
+        siriState.mood = 'normal';
+        siriState.targetEnergy = 0.52;
+        const replyEl = document.getElementById('siriDockReply');
+        if (replyEl) replyEl.textContent = '✦ สมิตกำลังตอบ...';
+        try {
+          const r = await fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              mode: 'smith_quick',
+              userText: clean,
+              history: siriState.chatHistory.slice(-4),
+              track: store.track || 'everyday',
+              lang: typeof curLang === 'function' ? curLang() : 'en'
+            })
+          });
+          const j = await r.json().catch(() => ({}));
+          const ans = String(j && j.reply || '').trim();
+          if (ans) {
+            siriState.chatHistory.push({ role: 'user', text: clean }, { role: 'model', text: ans });
+            if (siriState.chatHistory.length > 8) siriState.chatHistory = siriState.chatHistory.slice(-8);
+            setSiriReply(naggingPrefix + '✦ ' + ans, speakMoodOk, true);
+          } else {
+            setSiriReply('😅 สมิตฟังไม่ทันครับ ลองถามใหม่อีกทีนะครับ', 'happily', true);
+          }
+        } catch (err) {
+          setSiriReply('⚠️ เน็ตสะดุดนิดหน่อยครับ ลองถามสมิตใหม่อีกทีนะ', 'sighs', false);
+        }
       }
 
       // Bind FAB, Mute, Close, Quick Chips, Form, Apology Chip

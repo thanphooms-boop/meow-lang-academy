@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meow-lang-v14-4-fun-vibe-roulette-spice';
+const CACHE_NAME = 'meow-lang-v14-5-turbo-speed-3d-sync';
 const CORE_ASSETS = [
   './',
   './index.html',

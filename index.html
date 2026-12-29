@@ -3098,7 +3098,7 @@
       opacity: 0.42;
       transition: height 0.15s ease, opacity 0.2s ease;
     }
-    .aicall-stage.state-speaking .orb-viz i,
+    .aicall-stage.is-audio-active .orb-viz i,
     .aicall-stage.state-listening .orb-viz i {
       opacity: 1;
       animation: orbVizBar 0.42s ease-in-out infinite alternate;
@@ -4183,7 +4183,7 @@
     <div class="modal">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
         <div style="font-size:17px;font-weight:900;">⚙️ ตั้งค่า &amp; เครื่องมือ</div>
-        <span class="v-badge" style="margin:0;flex-shrink:0;">V14.4 PRO</span>
+        <span class="v-badge" style="margin:0;flex-shrink:0;">V14.5 TURBO</span>
       </div>
       <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
         <button class="btn-secondary" id="mTheme">☀️ ธีมสว่าง</button>
@@ -5320,6 +5320,8 @@
         orbEl.style.setProperty('--mouth-open', Number(openAmt || 0).toFixed(3));
         orbEl.style.setProperty('--mouth-wide', Number(wideAmt || 1).toFixed(3));
       }
+      const stageEl = document.getElementById('aiCallStage');
+      if (stageEl) stageEl.classList.toggle('is-audio-active', !!active);
       const av = document.querySelector('#aiCallStage .mc-avatar');
       if (av) av.classList.toggle('is-speaking', !!active);
     }
@@ -6292,7 +6294,7 @@
       if (!store.track) {
         app.innerHTML = `<div class="welcome anim-in">
           <div class="brand-logo"><img src="./icon-192.png" alt="Meow Lang Academy" /></div>
-          <h1>Meow Lang Academy<span class="v-badge">V14.4 PRO</span></h1>
+          <h1>Meow Lang Academy<span class="v-badge">V14.5 TURBO</span></h1>
           <div class="sub">รวม 4 สายการเรียน • 125 บท • 1,875 คำหลัก • 24 ฉากคุยโต้ตอบยาว (B1–B2) แยกหน้าเรียน ดาว และ SRS ขาดกัน 100% ครับ</div>
           <div class="profile-grid">
             <button class="profile-card ev" id="pickEv">
@@ -11368,7 +11370,7 @@ Reply ONLY with valid JSON:
                   const silentFor = now - lastVoiceTs;
                   const spokeFor = now - firstVoiceTs;
                   // Auto-send after 1.1s silence OR max 9s continuous speech so it NEVER hangs!
-                  if (silentFor >= 2100 || spokeFor >= 18000) {
+                  if (silentFor >= 1400 || spokeFor >= 18000) {
                     try { _activeMediaRecorder.stop(); } catch (e) {}
                   }
                 }

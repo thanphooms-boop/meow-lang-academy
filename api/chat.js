@@ -542,6 +542,66 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ text: '' });
     }
 
+    // MODE 0B (V15.5): Ultra-Fast Conversational Q&A for ✦ S M I T H Floating Wave Assistant
+    if (mode === 'smith_quick') {
+      if (!apiKey) return res.status(500).json({ error: 'GEMINI_API_KEY_NOT_SET', reply: 'ยังไม่ได้ตั้งค่า API Key ครับ' });
+      const q = String(body.userText || '').trim().slice(0, 400);
+      if (!q) return res.status(400).json({ error: 'Missing userText', reply: '' });
+      const hist = Array.isArray(body.history) ? body.history.slice(-4) : [];
+      const curCourse = String(body.track || 'everyday');
+      const curTargetLang = String(body.lang || 'en');
+      const smithSys = [
+        'คุณคือ "สมิต (Smith)" ผู้ช่วย AI ส่วนตัวในแอปฝึกภาษา Meow Lang Academy',
+        'บุคลิก: สุภาพ เท่ เป็นกันเอง แอบขี้เล่นนิดๆ ใช้คำว่า "สมิต" และลงท้าย "ครับ"',
+        'กฎความไวสูงสุด: ตอบให้สั้น กระชับ 1-2 ประโยค (ไม่เกิน 140 ตัวอักษร) ห้ามเกริ่นยาว เพื่อให้ระบบแปลงเสียงพูดตอบกลับได้ไวที่สุด',
+        'ถ้าผู้ใช้ถามคำศัพท์ การแปล หรือประโยคภาษาอังกฤษ/จีน/ญี่ปุ่น ให้ยกตัวอย่างสั้นๆ ชัดเจนพร้อมคำอ่านหรือความหมายทันที',
+        'ถ้าผู้ใช้ชวนคุยเล่น ถามทั่วไป หรือขอคำแนะนำ ตอบอย่างเป็นธรรมชาติและสนุกได้เลย (ห้ามใส่ markdown ** หรือ bullet list)',
+        `บริบทปัจจุบัน: คอร์ส=${curCourse}, ภาษาที่เรียน=${curTargetLang}`
+      ].join('\n');
+
+      const contents = [];
+      for (const h of hist) {
+        if (!h || !h.text) continue;
+        contents.push({ role: h.role === 'model' ? 'model' : 'user', parts: [{ text: String(h.text).slice(0, 260) }] });
+      }
+      contents.push({ role: 'user', parts: [{ text: q }] });
+
+      const qModels = [...new Set([process.env.GEMINI_CHAT_MODEL, 'gemini-2.5-flash-lite', 'gemini-3.5-flash-lite'].filter(Boolean))];
+      const qKeys = collectGeminiApiKeys(apiKey);
+      for (const k of qKeys) {
+        for (const mName of qModels) {
+          const ctrl = new AbortController();
+          const tmr = setTimeout(() => ctrl.abort(), 7000);
+          try {
+            const gCfg = { maxOutputTokens: 120, temperature: 0.72 };
+            if (mName.includes('2.5-flash')) gCfg.thinkingConfig = { thinkingBudget: 0 };
+            const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mName)}:generateContent`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'x-goog-api-key': k },
+              signal: ctrl.signal,
+              body: JSON.stringify({
+                systemInstruction: { parts: [{ text: smithSys }] },
+                contents,
+                generationConfig: gCfg
+              })
+            });
+            clearTimeout(tmr);
+            if (r.ok) {
+              const j = await r.json();
+              const reply = String(j?.candidates?.[0]?.content?.parts?.[0]?.text || '')
+                .replace(/[*#_`]/g, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+              if (reply) return res.status(200).json({ reply });
+            }
+          } catch (e) {
+            clearTimeout(tmr);
+          }
+        }
+      }
+      return res.status(200).json({ reply: 'ตอนนี้สัญญาณสมิตสะดุดนิดหน่อยครับ ลองถามใหม่อีกทีนะครับ' });
+    }
+
     // MODE 1: On-Demand High-Quality AI Voice Synthesis (for separate English speaker button, 0.75x slow, lessons, theater, stories)
     if (mode === 'tts') {
       const text = String(body.text || '').trim().slice(0, 500);

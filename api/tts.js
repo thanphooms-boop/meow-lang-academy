@@ -140,10 +140,11 @@ async function tryElevenLabs(cleanText, lang, isMale, mood, rage, debugLog) {
       ];
 
   for (const att of attempts) {
-    const ctrl = new AbortController();
-    const t = setTimeout(() => ctrl.abort(), 6500);
-    try {
-      const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}?${att.qs}`, {
+    for (let retry = 0; retry < 2; retry++) {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 7500);
+      try {
+        const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}?${att.qs}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'xi-api-key': key },
         signal: ctrl.signal,
@@ -161,11 +162,15 @@ async function tryElevenLabs(cleanText, lang, isMale, mood, rage, debugLog) {
         const errTxt = (await r.text().catch(() => '')).replace(/[\r\n]+/g, ' ').slice(0, 90);
         const isQuota = /quota_exceeded|exceeds your quota|character limit/i.test(errTxt) || r.status === 429;
         debugLog.push(`el:${att.model_id}:${isQuota ? 'quota_exceeded' : 'http' + r.status}:${errTxt}`);
-        if (r.status === 401 || r.status === 403 || r.status === 429) break;
+        if (r.status === 401 || r.status === 403 || r.status === 429) return null;
+        if (r.status >= 500 && retry === 0) { await new Promise(w => setTimeout(w, 160)); continue; }
+        break;
       }
-    } catch (e) {
-      clearTimeout(t);
-      debugLog.push(`el:${att.model_id}:err:${String(e && e.name ? e.name : 'fail')}`);
+      } catch (e) {
+        clearTimeout(t);
+        debugLog.push(`el:${att.model_id}:err:${String(e && e.name ? e.name : 'fail')}`);
+        if (retry === 0) { await new Promise(w => setTimeout(w, 160)); continue; }
+      }
     }
   }
   return null;

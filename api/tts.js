@@ -125,25 +125,25 @@ async function tryElevenLabs(cleanText, lang, isMale, mood, rage, debugLog) {
 
   const attempts = lang === 'th'
     ? [
-        { model_id: 'eleven_v3', payload: { text: taggedText, model_id: 'eleven_v3', language_code: 'th', voice_settings: { stability: 0.45, similarity_boost: 0.82 } } },
-        { model_id: 'eleven_v3', payload: { text: cleanText, model_id: 'eleven_v3', language_code: 'th' } }
+        { model_id: 'eleven_v3', qs: 'output_format=mp3_44100_64', payload: { text: taggedText, model_id: 'eleven_v3', language_code: 'th', voice_settings: { stability: 0.5 } } },
+        { model_id: 'eleven_v3', qs: 'output_format=mp3_44100_64', payload: { text: cleanText, model_id: 'eleven_v3', language_code: 'th' } }
       ]
     : isDramatic
     ? [
-        { model_id: 'eleven_v3', payload: { text: taggedText, model_id: 'eleven_v3', voice_settings: { stability: 0.45, similarity_boost: 0.82 } } },
-        { model_id: 'eleven_flash_v2_5', payload: { text: cleanText, model_id: 'eleven_flash_v2_5', voice_settings: { stability: 0.46, similarity_boost: 0.82, style: 0.28, use_speaker_boost: true } } }
+        { model_id: 'eleven_v3', qs: 'output_format=mp3_44100_64', payload: { text: taggedText, model_id: 'eleven_v3', voice_settings: { stability: 0.5 } } },
+        { model_id: 'eleven_flash_v2_5', qs: 'output_format=mp3_44100_64&optimize_streaming_latency=3', payload: { text: cleanText, model_id: 'eleven_flash_v2_5', voice_settings: { stability: 0.48, similarity_boost: 0.82 } } }
       ]
     : [
-        { model_id: 'eleven_flash_v2_5', payload: { text: cleanText, model_id: 'eleven_flash_v2_5', voice_settings: { stability: 0.50, similarity_boost: 0.84, style: 0.26, use_speaker_boost: true, speed: 0.96 } } },
-        { model_id: 'eleven_flash_v2_5', payload: { text: cleanText, model_id: 'eleven_flash_v2_5', voice_settings: { stability: 0.52, similarity_boost: 0.80 } } },
-        { model_id: 'eleven_v3', payload: { text: taggedText, model_id: 'eleven_v3', voice_settings: { stability: 0.45 } } }
+        { model_id: 'eleven_flash_v2_5', qs: 'output_format=mp3_44100_64&optimize_streaming_latency=3', payload: { text: cleanText, model_id: 'eleven_flash_v2_5', voice_settings: { stability: 0.55, similarity_boost: 0.82, speed: 0.95 } } },
+        { model_id: 'eleven_flash_v2_5', qs: 'output_format=mp3_44100_64', payload: { text: cleanText, model_id: 'eleven_flash_v2_5', voice_settings: { stability: 0.55, similarity_boost: 0.80 } } },
+        { model_id: 'eleven_v3', qs: 'output_format=mp3_44100_64', payload: { text: taggedText, model_id: 'eleven_v3', voice_settings: { stability: 0.5 } } }
       ];
 
   for (const att of attempts) {
     const ctrl = new AbortController();
-    const t = setTimeout(() => ctrl.abort(), 3200);
+    const t = setTimeout(() => ctrl.abort(), 6500);
     try {
-      const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}?output_format=mp3_44100_64&optimize_streaming_latency=4`, {
+      const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}?${att.qs}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'xi-api-key': key },
         signal: ctrl.signal,

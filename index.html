@@ -2839,8 +2839,8 @@
     .tooter-orb:hover {
       transform: scale(1.03);
     }
-    .tooter-orb.is-speaking {
-      animation: orbSpeakBounce 0.46s ease-in-out infinite alternate;
+    .tooter-orb.is-audio-active {
+      animation: orbSpeakBounce 0.52s ease-in-out infinite alternate;
       box-shadow:
         0 0 0 5px rgba(255,255,255,0.16),
         0 0 46px var(--orb-glow, rgba(56,189,248,0.82)),
@@ -2872,14 +2872,19 @@
     .tooter-orb[data-expr="eyeroll"] .t-pupils {
       animation: orbEyeRoll 1.8s ease-in-out infinite;
     }
+    .tooter-orb .t-mouth-idle {
+      transition: opacity 0.06s linear;
+    }
     .tooter-orb .t-mouth-talk {
       opacity: 0;
-      transform-origin: 50px 71px;
+      transform-origin: 50px 70px;
+      transform: scale(var(--mouth-wide, 0.92), var(--mouth-open, 0.08));
+      transition: opacity 0.05s linear;
+      will-change: transform, opacity;
     }
-    .tooter-orb.is-speaking .t-mouth-idle { opacity: 0; }
-    .tooter-orb.is-speaking .t-mouth-talk {
+    .tooter-orb.is-audio-active .t-mouth-idle { opacity: 0; }
+    .tooter-orb.is-audio-active .t-mouth-talk {
       opacity: 1;
-      animation: mcLipSync 0.24s ease-in-out infinite alternate;
     }
     .tooter-orb .t-steam {
       opacity: 0;
@@ -4178,7 +4183,7 @@
     <div class="modal">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
         <div style="font-size:17px;font-weight:900;">⚙️ ตั้งค่า &amp; เครื่องมือ</div>
-        <span class="v-badge" style="margin:0;flex-shrink:0;">V14.2 PRO</span>
+        <span class="v-badge" style="margin:0;flex-shrink:0;">V14.4 PRO</span>
       </div>
       <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
         <button class="btn-secondary" id="mTheme">☀️ ธีมสว่าง</button>
@@ -5292,6 +5297,7 @@
           _aiAudioTag = document.createElement('audio');
           _aiAudioTag.id = 'aiVoiceAudioPlayer';
           _aiAudioTag.setAttribute('playsinline', '');
+          _aiAudioTag.crossOrigin = 'anonymous';
           _aiAudioTag.preload = 'auto';
           _aiAudioTag.style.display = 'none';
           document.body.appendChild(_aiAudioTag);
@@ -5300,10 +5306,109 @@
       return _aiAudioTag;
     }
 
+    // === V14.3 REAL-TIME 60FPS WEB AUDIO LIP-SYNC ENGINE ===
+    let _lipAudioSrcNode = null;
+    let _lipAnalyser = null;
+    let _lipDataArr = null;
+    let _lipRafId = null;
+    let _lipSmooth = 0;
+
+    function setOrbMouthVisual(active, openAmt = 0, wideAmt = 1) {
+      const orbEl = document.getElementById('tooterOrbEl');
+      if (orbEl) {
+        orbEl.classList.toggle('is-audio-active', !!active);
+        orbEl.style.setProperty('--mouth-open', Number(openAmt || 0).toFixed(3));
+        orbEl.style.setProperty('--mouth-wide', Number(wideAmt || 1).toFixed(3));
+      }
+      const av = document.querySelector('#aiCallStage .mc-avatar');
+      if (av) av.classList.toggle('is-speaking', !!active);
+    }
+
+    function stopRealLipSync() {
+      if (_lipRafId) { cancelAnimationFrame(_lipRafId); _lipRafId = null; }
+      _lipSmooth = 0;
+      setOrbMouthVisual(false, 0, 1);
+    }
+
+    function ensureLipSyncAnalyser(audioEl) {
+      try {
+        if (!audioEl) return null;
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        if (!window._viralAudioCtx || window._viralAudioCtx.state === 'closed') {
+          window._viralAudioCtx = new AC();
+        }
+        const ctx = window._viralAudioCtx;
+        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+        if (!_lipAudioSrcNode) {
+          _lipAudioSrcNode = ctx.createMediaElementSource(audioEl);
+          _lipAnalyser = ctx.createAnalyser();
+          _lipAnalyser.fftSize = 256;
+          _lipAnalyser.smoothingTimeConstant = 0.55;
+          _lipDataArr = new Uint8Array(_lipAnalyser.fftSize);
+          _lipAudioSrcNode.connect(_lipAnalyser);
+          _lipAnalyser.connect(ctx.destination);
+        }
+        return _lipAnalyser;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function startRealLipSync(audioEl) {
+      stopRealLipSync();
+      if (!audioEl) return;
+      const analyser = ensureLipSyncAnalyser(audioEl);
+      let silentFrames = 0;
+
+      const tick = () => {
+        if (!audioEl || audioEl.paused || audioEl.ended) {
+          stopRealLipSync();
+          return;
+        }
+        let rms = 0;
+        if (analyser && _lipDataArr) {
+          analyser.getByteTimeDomainData(_lipDataArr);
+          let sumSq = 0;
+          for (let i = 0; i < _lipDataArr.length; i++) {
+            const v = (_lipDataArr[i] - 128) / 128;
+            sumSq += v * v;
+          }
+          rms = Math.sqrt(sumSq / _lipDataArr.length);
+        }
+
+        // Smooth amplitude envelope for lifelike syllable opening & closing
+        const target = Math.min(1.0, Math.max(0, (rms - 0.012) * 5.8));
+        _lipSmooth = target > _lipSmooth
+          ? (_lipSmooth * 0.35 + target * 0.65)   // fast open on syllable onset
+          : (_lipSmooth * 0.62 + target * 0.38);  // natural close on pause
+
+        if (_lipSmooth > 0.06) {
+          silentFrames = 0;
+          const openScale = Math.max(0.18, Math.min(1.25, 0.16 + _lipSmooth * 1.12));
+          const wideScale = Math.max(0.84, Math.min(1.14, 1.06 - _lipSmooth * 0.18 + Math.sin(audioEl.currentTime * 19) * 0.05));
+          setOrbMouthVisual(true, openScale, wideScale);
+        } else {
+          silentFrames++;
+          // Close mouth cleanly during pauses between words/sentences!
+          if (silentFrames >= 3) {
+            setOrbMouthVisual(false, 0, 1);
+          } else {
+            setOrbMouthVisual(true, 0.14, 1.0);
+          }
+        }
+        _lipRafId = requestAnimationFrame(tick);
+      };
+      _lipRafId = requestAnimationFrame(tick);
+    }
+
     function stopFallbackAudio() {
+      stopRealLipSync();
       try {
         if (_aiAudioTag) {
           _aiAudioTag.onplay = null;
+          _aiAudioTag.onplaying = null;
+          _aiAudioTag.onpause = null;
           _aiAudioTag.onended = null;
           _aiAudioTag.onerror = null;
           _aiAudioTag.pause();
@@ -5386,7 +5491,9 @@
         a.playbackRate = baseRate;
       }
       a.onplay = () => { if (onStartCb) onStartCb(); };
-      a.onended = done;
+      a.onplaying = () => { startRealLipSync(a); };
+      a.onpause = () => { stopRealLipSync(); };
+      a.onended = () => { stopRealLipSync(); done(); };
       a.onerror = () => {
         const msg = 'เบราว์เซอร์ไม่สามารถถอดรหัสไฟล์เสียง AI ได้ กรุณาลองกดปุ่มฟังอีกครั้ง';
         showAiVoiceErrorBanner(msg);
@@ -5453,7 +5560,9 @@
         a.playbackRate = baseRate;
       }
       a.onplay = () => { if (onStartCb) onStartCb(); };
-      a.onended = done;
+      a.onplaying = () => { startRealLipSync(a); };
+      a.onpause = () => { stopRealLipSync(); };
+      a.onended = () => { stopRealLipSync(); done(); };
       a.onerror = () => {
         showAiVoiceErrorBanner('ไม่สามารถเล่นไฟล์เสียงจาก /api/tts ได้ กรุณาลองกดปุ่มฟังอีกครั้ง');
         if (onErrCb) onErrCb('Audio decode error');
@@ -6183,7 +6292,7 @@
       if (!store.track) {
         app.innerHTML = `<div class="welcome anim-in">
           <div class="brand-logo"><img src="./icon-192.png" alt="Meow Lang Academy" /></div>
-          <h1>Meow Lang Academy<span class="v-badge">V14.2 PRO</span></h1>
+          <h1>Meow Lang Academy<span class="v-badge">V14.4 PRO</span></h1>
           <div class="sub">รวม 4 สายการเรียน • 125 บท • 1,875 คำหลัก • 24 ฉากคุยโต้ตอบยาว (B1–B2) แยกหน้าเรียน ดาว และ SRS ขาดกัน 100% ครับ</div>
           <div class="profile-grid">
             <button class="profile-card ev" id="pickEv">
@@ -9373,9 +9482,9 @@
       m2:   { slot: 'm2',   name: 'Milo',          role: 'เพื่อนชาย 3D ขี้เล่น',     voiceSlot: 'm2', isOrb: false, style: 'fun, casual male buddy named Milo who loves movies, gaming, and real English slang' }
     };
     const SPICE_LEVELS = {
-      mild:      { id: 'mild',      label: '😇 ใจดี',       col: '#34d399', bg: 'rgba(52,211,153,0.22)', prompt: 'Gentle, friendly, encouraging Thai tutor with very light playful teasing, never harsh.' },
-      sarcastic: { id: 'sarcastic', label: '😏 จิกกัด',      col: '#f59e0b', bg: 'rgba(245,158,11,0.24)', prompt: 'Sassy, sarcastic close-friend Thai tutor who rolls eyes, sighs dramatically, teases English mistakes hilariously in Thai (no harsh profanity), then explains the exact grammar clearly in Thai.' },
-      angry:     { id: 'angry',     label: '🤬 หัวร้อนสุด',  col: '#ef4444', bg: 'rgba(239,68,68,0.28)',  prompt: 'Comedically furious, over-the-top dramatic angry Thai tutor (like Tooter) who loses their mind humorously in Thai over grammar/wording mistakes (fun, witty, zero abusive profanity), roasts hard, then forces the user to repeat the exact correct English sentence.' }
+      mild:      { id: 'mild',      label: '😇 สายใจดี',     col: '#34d399', bg: 'rgba(52,211,153,0.22)', prompt: 'Warm, cheerful, super-encouraging Thai best friend who hypes you up, praises generously, and only teases very lightly.' },
+      sarcastic: { id: 'sarcastic', label: '😎 สายฮาแซวเก่ง', col: '#f59e0b', bg: 'rgba(245,158,11,0.24)', prompt: 'Hilarious, witty Bangkok close friend who mixes playful teasing, dramatic nagging, cheeky jokes, gossip-style tips, and warm praise (zero harsh profanity) so every turn feels super fun and alive.' },
+      angry:     { id: 'angry',     label: '🌶️ ปากแจ๋วสุด', col: '#ef4444', bg: 'rgba(239,68,68,0.28)',  prompt: 'Comedically fiery, sharp-tongued, dramatic Thai friend who roasts hard, nags hilariously, gasps in disbelief, and gives reluctant tsundere praise (fun & witty, zero abusive profanity) to challenge you to speak better English.' }
     };
 
     // Pillar 3: 60-Second Survival Missions linked to the 4 existing track artworks
@@ -9992,7 +10101,11 @@
       const p = AI_CALL_PERSONAS[aiCallState.charKey] || AI_CALL_PERSONAS.orb;
       const sp = SPICE_LEVELS[aiCallState.spice] || SPICE_LEVELS.sarcastic;
       const m = SURVIVAL_MISSIONS[aiCallState.missionId] || SURVIVAL_MISSIONS.free;
-      const histSimple = aiCallState.messages.slice(-4).map(x => ({
+      // Exclude the just-pushed current user message (last item if who==='user') so Gemini NEVER sees userText twice!
+      const prevMsgs = (aiCallState.messages.length && aiCallState.messages[aiCallState.messages.length - 1].who === 'user')
+        ? aiCallState.messages.slice(0, -1)
+        : aiCallState.messages;
+      const histSimple = prevMsgs.slice(-4).map(x => ({
         role: x.who === 'user' ? 'user' : 'model',
         text: (x.th_roast ? x.th_roast + ' ' : '') + (x.en || '')
       }));
@@ -10715,7 +10828,7 @@ Reply ONLY with valid JSON:
       // CRITICAL FIX: switch status out of 'thinking' BEFORE rendering so the new AI reply text displays immediately!
       aiCallState.status = 'speaking';
       renderAiCallScreen(document.getElementById('app'), true);
-      playAiVoiceOnly(reply.audioBase64, reply.audioMime, reply.audioError, reply.orb_expr || 'smirk', reply.recommendedRate, reply.audioEngine, reply.speechText || reply.displayText || reply.th_roast, reply.englishExample || reply.en || '');
+      playAiVoiceOnly(reply.audioBase64, reply.audioMime, reply.audioError, reply.voiceEmotion || reply.orb_expr || 'smirk', reply.recommendedRate, reply.audioEngine, reply.speechText || reply.displayText || reply.th_roast, reply.englishExample || reply.en || '');
     }
 
     function isClientGibberish(raw) {
@@ -11787,6 +11900,7 @@ Reply ONLY with valid JSON:
           <div style="display:flex;align-items:center;gap:6px;">
             ${m.timed ? `<span class="hud-timer ${aiCallState.timerSec <= 15 ? 'urgent' : ''}" id="hudTimerVal">⏱️ ${aiCallState.timerSec}s</span>` : ''}
             <span class="aicall-status" style="border-color:${rageCol}66;color:${rageCol};">🔥 ${aiCallState.rage}%</span>
+            <button type="button" class="aicall-status" id="aiCallQuickSpice" style="cursor:pointer;border-color:${(SPICE_LEVELS[aiCallState.spice]||SPICE_LEVELS.sarcastic).col}88;color:${(SPICE_LEVELS[aiCallState.spice]||SPICE_LEVELS.sarcastic).col};background:${(SPICE_LEVELS[aiCallState.spice]||SPICE_LEVELS.sarcastic).bg};" title="แตะเพื่อสลับระดับความแสบของบอท">${(SPICE_LEVELS[aiCallState.spice]||SPICE_LEVELS.sarcastic).label}</button>
           </div>
           <button class="sd-btn" id="aiCallHamburger" style="padding:7px 13px;font-size:16px;font-weight:900;" aria-label="เมนูเพิ่มเติม">☰</button>
         </div>
@@ -11833,6 +11947,15 @@ Reply ONLY with valid JSON:
         render();
       };
       document.getElementById('aiCallHamburger').onclick = () => openCallHamburgerMenu();
+      const qsBtn = document.getElementById('aiCallQuickSpice');
+      if (qsBtn) qsBtn.onclick = () => {
+        const order = ['mild', 'sarcastic', 'angry'];
+        const nextId = order[(order.indexOf(aiCallState.spice) + 1) % order.length];
+        aiCallState.spice = nextId;
+        haptic('tap');
+        toast('สลับโหมดเป็น ' + SPICE_LEVELS[nextId].label + ' แล้วครับ');
+        renderAiCallScreen(app, true);
+      };
 
       const btnEnSpk = document.getElementById('btnSubEnSpeak');
       if (btnEnSpk && lastAi && (lastAi.englishExample || lastAi.en)) {
@@ -11944,11 +12067,15 @@ Reply ONLY with valid JSON:
           if (orbEl) orbEl.setAttribute('data-expr', isGib ? 'eyeroll' : 'smirk');
         };
       }
+      let _lastSendTs = 0;
       const sendNow = (ev) => {
         if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
+        const nowTs = Date.now();
+        if (nowTs - _lastSendTs < 380) return;
         unlockMobileAudioOnce(true);
         const inp = document.getElementById('aiCallInput');
         if (!inp || !inp.value.trim()) return;
+        _lastSendTs = nowTs;
         const txt = inp.value.trim();
         inp.value = '';
         if (livePrev) { livePrev.classList.remove('show', 'gibberish-warn'); livePrev.innerHTML = ''; }
@@ -11962,8 +12089,6 @@ Reply ONLY with valid JSON:
       };
       const _typeFormEl = document.getElementById('aiCallTypeForm');
       if (_typeFormEl) _typeFormEl.onsubmit = sendNow;
-      const _sendBtnEl = document.getElementById('aiCallSendBtn');
-      if (_sendBtnEl) _sendBtnEl.onclick = sendNow;
       if (inpEl) inpEl.onkeydown = (e) => { if (e.key === 'Enter' || e.keyCode === 13) { e.preventDefault(); sendNow(); } };
 
       // Tap any word in English subtitle for instant smart dictionary!

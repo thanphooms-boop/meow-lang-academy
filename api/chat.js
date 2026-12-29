@@ -576,7 +576,7 @@ STRICT JSON SEPARATION RULES:
 2. "displayText": Same natural Thai message as speechText (strictly ZERO emojis).
 3. "englishExample": The exact natural English sentence you are teaching (1-2 crisp, real-life native sentences) for SCREEN DISPLAY ONLY (the user taps a separate speaker button to hear it in native English).
 4. ALWAYS include clear Thai phonetic pronunciation ("en_phonetic_th") and natural Thai translation ("en_th") for "englishExample".
-4b. VOICE INPUT RULE: If the user sent an audio recording (they may speak Thai, English, or mixed Thai-English), listen carefully to their voice and set "heardText" to the exact words they spoke (in Thai/English as spoken). Reply naturally in spoken Thai FIRST like a real close friend having a live voice chat, then teach the matching English sentence in "englishExample". If the audio is silent or unintelligible noise, gently tease them in Thai to speak closer to the mic.
+4b. VOICE INPUT RULE (CRITICAL FOR MOBILE): If the user sent an audio recording (they may speak Thai, English, or mixed Thai-English), transcribe ONLY clearly audible words into "heardText". If the audio is mostly silence, speaker echo, fan/background noise, clipped, or unclear, DO NOT invent/guess words and DO NOT raise rage! Instead set heardText="", isMistake=false, isOffTopic=false, rage_delta=0, orb_expr="curious", and reply politely in 1 short Thai sentence asking them to speak a bit closer and clearer to the mic.
 5. GIBBERISH / UNREADABLE INPUT RULE (CRITICAL — detected=${isGibberishDetected}, consecutiveGibberishStreak=${gibberishStreak}):
    If the user typed unreadable gibberish, keyboard smash (e.g. "asdfgh", "ฟหกด่าสว", random letters/symbols), or nonsense that cannot be read as normal Thai or English:
    - Set isMistake=true and isGibberish=true.
@@ -604,7 +604,7 @@ STRICT JSON SEPARATION RULES:
         parts: userAudioBase64
           ? [
               { inlineData: { mimeType: userAudioMime, data: userAudioBase64 } },
-              { text: 'Listen to the user voice audio above (Thai, English, or mixed Thai-English). Transcribe what they said into "heardText", then reply naturally in spoken Thai first like a real human friend and teach the matching English sentence in "englishExample".' }
+              { text: 'Listen carefully to the user voice audio above (Thai, English, or mixed Thai-English). Transcribe ONLY clearly audible words into "heardText". If it is mostly noise, echo, or unclear, do not guess—set heardText="", rage_delta=0, isOffTopic=false, and kindly ask them to repeat closer to the mic. Otherwise reply naturally in 1-2 short spoken Thai sentences and put the matching English sentence in "englishExample".' }
             ]
           : [{ text: userText }]
       }

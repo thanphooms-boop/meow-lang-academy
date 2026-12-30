@@ -4560,6 +4560,35 @@
 
 
 
+
+    .sprint-scene-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 0 12px 6px;
+      scrollbar-width: none;
+      flex-shrink: 0;
+    }
+    .sprint-scene-row::-webkit-scrollbar { display: none; }
+    .sprint-scene-chip {
+      flex-shrink: 0;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(15, 23, 42, 0.55);
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .sprint-scene-chip.active {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.20);
+      color: #e0f2fe;
+    }
+
     /* === V16.6 TURBO PREMIUM: NATIVE APP CARD POLISH + SMOOTH FADE-IN === */
     @keyframes v166MsgFade {
       0% { opacity: 0; transform: translate3d(0, 6px, 0); }
@@ -7879,65 +7908,6 @@
         <span>${'❤️'.repeat(p.hearts)}${'🖤'.repeat(3 - p.hearts)}</span>
       </div>`;
 
-      const srsCard = due.length ? `<div class="srs-banner">
-        <div>
-          <strong>🔥 ทบทวนตามรอบวันนี้ (${due.length} คำ)</strong>
-          <div class="sub">คำที่ใกล้ลืมหรือเคยตอบพลาดในภาษา${langMeta(code).name}</div>
-        </div>
-        <button class="btn-secondary" id="goDueBtn" style="border-color:var(--warn);color:var(--warn);white-space:nowrap;">เริ่ม ▶</button>
-      </div>` : '';
-
-      const extraQd = curTrack() === 'market'
-        ? `<button class="qd-btn" id="qdCounter"><span class="qd-ico">🏪</span><span class="qd-t">โหมดหน้าร้าน</span><span class="qd-s">คิดราคา + QR</span></button>`
-        : (curTrack() === 'gaming'
-          ? `<button class="qd-btn" id="qdComms"><span class="qd-ico">🎯</span><span class="qd-t">บอร์ดคอลเกม</span><span class="qd-s">กดพูด 3 ภาษา</span></button>`
-          : '');
-      const quickDock = `<div class="quick-dock ${extraQd ? 'four' : ''}">
-        <button class="qd-btn" id="qdQuick3">
-          <span class="qd-ico">⚡</span>
-          <span class="qd-t">ทบทวน 3 นาที</span>
-          <span class="qd-s">10 คำใกล้ลืม</span>
-        </button>
-        <button class="qd-btn" id="qdPlaylist">
-          <span class="qd-ico">🎧</span>
-          <span class="qd-t">ฟังวนต่อเนื่อง</span>
-          <span class="qd-s">ขับรถ/ก่อนนอน</span>
-        </button>
-        <button class="qd-btn ${store.blindRead ? 'active' : ''}" id="qdBlind">
-          <span class="qd-ico">${store.blindRead ? '🙈' : '👁️'}</span>
-          <span class="qd-t">ซ่อนคำอ่าน</span>
-          <span class="qd-s">${store.blindRead ? 'เปิดอยู่' : 'ปิดอยู่'}</span>
-        </button>
-        ${extraQd}
-      </div>
-      <button type="button" class="sprint-launch-banner" id="btnOpenSpeakSprint">
-        <div class="sprint-lb-left">
-          <span class="sprint-lb-pill">⚡ 1 นาที · 2 รอบ</span>
-          <div class="sprint-lb-title">ฝึกพูดโต้ตอบ 1 นาที (มีตัวช่วย → ปิดตัวช่วย)</div>
-          <div class="sprint-lb-sub">AI ฟังเสียงจริง ไฮไลต์คำผิดสีแดง • ครบ 4 หมวด 3 ภาษา</div>
-        </div>
-        <span class="sprint-lb-go">เริ่ม ▶</span>
-      </button>`;
-
-      const trConvs = CONV_DATA[curTrack()] || [];
-      const convDoneCnt = trConvs.filter(c => (p.convDone || []).includes(c.id)).length;
-      const convBanner = `${getWeakWords(code).length > 0 ? `<button class="smart-rev-card" id="goSmartRevToday">
-          <div>
-            <div style="font-size:14px;font-weight:900;">🧠 ทบทวนคำที่ใกล้ลืมวันนี้ (${Math.min(12, getWeakWords(code).length)} คำ)</div>
-            <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">รวมคำที่เคยพลาด/ไม่ได้ทบทวนนาน กดจบใน 2 นาที ช่วยจำแม่นขึ้นหลายเท่า</div>
-          </div>
-          <span style="font-size:12.5px;font-weight:900;color:#fbbf24;white-space:nowrap;">ทบทวนเลย →</span>
-        </button>` : ''}
-        <button class="conv-banner" id="goConvBanner">
-        <div style="display:flex;align-items:center;gap:12px;min-width:0;">
-          <div class="conv-ico" style="background:rgba(168,85,247,0.18);border-color:rgba(168,85,247,0.4);">💬</div>
-          <div style="min-width:0;">
-            <div style="font-size:14px;font-weight:900;">ฝึกคุยโต้ตอบยาว (Conversation Lab • B1–B2)</div>
-            <div style="font-size:12px;color:var(--muted);margin-top:2px;">เลือกทางตอบเอง ฟังก่อนเฉลย พร้อมคำเชื่อม • ผ่านแล้ว ${convDoneCnt}/${trConvs.length} ฉาก</div>
-          </div>
-        </div>
-        <span style="font-size:18px;font-weight:900;color:var(--accent);flex-shrink:0;">→</span>
-      </button>`;
       const activeProf = getActiveFamilyProfile();
       const hrNow = new Date().getHours();
       const greetText = hrNow < 11 ? 'อรุณสวัสดิ์ครับ' : hrNow < 16 ? 'สวัสดีตอนบ่ายครับ' : hrNow < 20 ? 'สวัสดีตอนเย็นครับ' : 'เรียนชิลๆ ก่อนนอนครับ';
@@ -7947,56 +7917,6 @@
       const dailyPct = Math.min(100, Math.round((todayLog / dailyGoalTarget) * 100));
       const ringCirc = 2 * Math.PI * 19;
       const ringDash = ringCirc - (dailyPct / 100) * ringCirc;
-      const coachCard = `<div class="coach-card">
-        <div class="coach-left">
-          ${renderCartoonAvatar(activeProf.avatar || 'meow', { size: 50, mood: dailyPct >= 100 ? 'cheer' : 'warm' })}
-          <div style="min-width:0;">
-            <div class="coach-greet">${greetText} · ${esc(activeProf.name)}</div>
-            <div class="coach-sub">${dailyPct >= 100 ? '🎉 เป้าหมายวันนี้ครบแล้ว เยี่ยมมากครับ!' : `เป้าหมายวันนี้ ${todayLog}/${dailyGoalTarget} กิจกรรม · กดไปต่อได้เลย`}</div>
-          </div>
-        </div>
-        <div class="coach-right">
-          <div class="goal-ring-wrap" title="เป้าหมายรายวัน ${dailyPct}%">
-            <svg viewBox="0 0 46 46">
-              <circle cx="23" cy="23" r="19" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="4.2"/>
-              <circle cx="23" cy="23" r="19" fill="none" stroke="${dailyPct >= 100 ? '#22c55e' : '#38bdf8'}" stroke-width="4.2" stroke-linecap="round" stroke-dasharray="${ringCirc.toFixed(1)}" stroke-dashoffset="${ringDash.toFixed(1)}"/>
-            </svg>
-            <span class="goal-ring-txt">${dailyPct}%</span>
-          </div>
-          <button class="fam-pill" id="btnFamSwitch" title="สลับโปรไฟล์คนในครอบครัว">👨‍👩‍👧‍👦 สลับคน</button>
-        </div>
-      </div>`;
-
-      const home3dDock = `<section class="pingo-home-hero">
-        <div class="pingo-hero-orb-wrap" id="homeHeroOrbTap" title="แตะเพื่อคุยกับตัวกลม AI">
-          <div class="pingo-hero-orb-ring"></div>
-          <div class="pingo-hero-orb">
-            <div class="pingo-hero-eyes">
-              <div class="pingo-hero-eye"><div class="pingo-hero-pupil"></div></div>
-              <div class="pingo-hero-eye"><div class="pingo-hero-pupil"></div></div>
-            </div>
-            <div class="pingo-hero-smile"></div>
-          </div>
-        </div>
-        <div class="pingo-hero-status"><span class="pingo-hero-dot"></span> พร้อมคุยสด • ไทย-อังกฤษ</div>
-        <h2 class="pingo-hero-title">คุยกับตัวกลม AI</h2>
-        <div class="pingo-hero-sub">พูดไทยหรืออังกฤษปนกันได้เลย บอทคุยโต้ตอบเหมือนเพื่อนแล้วสอนประโยคฝรั่งให้ทันที</div>
-        <div class="pingo-hero-actions">
-          <button type="button" class="pingo-cta-primary" id="btnLaunchAiLiveCall">🎙️ Start Talking</button>
-          <button type="button" class="pingo-cta-secondary" id="btnLaunchAiCall">💬 แชต / ฝึกพูด</button>
-        </div>
-        <button type="button" class="pingo-theater-strip" id="btnLaunchTheater3d">
-          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-            ${renderCartoonAvatar('f1', { size: 36, mood: 'warm' })}
-            <div style="min-width:0;">
-              <div style="font-size:13px;font-weight:900;color:#f8fafc;">🎭 สตูดิโอสนทนา 3D (Emma &amp; Liam)</div>
-              <div style="font-size:11px;color:rgba(203,213,225,0.75);">24 สถานการณ์จริง • ฝึกฟัง-สวมบทบาทโต้ตอบ</div>
-            </div>
-          </div>
-          <span style="font-size:15px;opacity:0.7;">→</span>
-        </button>
-      </section>`;
-
       const cleanHomeTop = `<div class="v165-home-top">
         <div style="display:flex;align-items:center;gap:10px;min-width:0;">
           ${renderCartoonAvatar(activeProf.avatar || 'meow', { size: 40, mood: dailyPct >= 100 ? 'cheer' : 'warm' })}
@@ -12364,6 +12284,7 @@ Reply ONLY with valid JSON:
       aiCallState.suggestions = reply.suggestions || [];
       aiCallState.messages.push({
         who: 'ai',
+        isMistake: !!reply.isMistake,
         speechText: reply.speechText || reply.th_roast || '',
         displayText: reply.displayText || reply.th_roast || '',
         englishExample: reply.englishExample || reply.en || '',
@@ -16021,62 +15942,262 @@ Reply ONLY with valid JSON:
       const SPRINT_DECKS = {
         everyday: {
           label: '🌍 ท่องเที่ยว',
-          en: [
-            { q: "What's your name?", read: 'ว็อทส ยัวร์ เนม?', th: 'คุณชื่ออะไร?', say: 'My name is Phoom.', sayRead: 'มาย เนม อิส ...', sayTh: 'ฉันชื่อ...' },
-            { q: 'Where are you from?', read: 'แวร์ อาร์ ยู ฟรอม?', th: 'คุณมาจากที่ไหน?', say: 'I am from Thailand.', sayRead: 'ไอ แอม ฟรอม ไทยแลนด์', sayTh: 'ฉันมาจากประเทศไทย' }
-          ],
-          zh: [
-            { q: '你叫什么名字？', read: 'Nǐ jiào shénme míngzi?', th: 'คุณชื่ออะไร?', say: '我叫小明。', sayRead: 'Wǒ jiào ... (ใส่ชื่อตัวเองได้)', sayTh: 'ฉันชื่อ...' },
-            { q: '你是哪国人？', read: 'Nǐ shì nǎ guórén?', th: 'คุณเป็นคนประเทศไหน?', say: '我是泰国人。', sayRead: 'Wǒ shì Tàiguórén.', sayTh: 'ฉันเป็นคนไทย' }
-          ],
-          ja: [
-            { q: 'お名前は何ですか？', read: 'Onamae wa nan desu ka?', th: 'คุณชื่ออะไรครับ?', say: '私の名前はプームです。', sayRead: 'Watashi no namae wa ... desu.', sayTh: 'ชื่อของฉันคือ...' },
-            { q: 'どこから来ましたか？', read: 'Doko kara kimashita ka?', th: 'มาจากที่ไหนครับ?', say: 'タイから来ました。', sayRead: 'Tai kara kimashita.', sayTh: 'มาจากประเทศไทยครับ' }
+          scenes: [
+            {
+              id: 'intro', title: '👋 แนะนำตัว',
+              en: [
+                { q: "What's your name?", read: 'ว็อทส ยัวร์ เนม?', th: 'คุณชื่ออะไร?', say: 'My name is Phoom.', sayRead: 'มาย เนม อิส ...', sayTh: 'ฉันชื่อ...' },
+                { q: 'Where are you from?', read: 'แวร์ อาร์ ยู ฟรอม?', th: 'คุณมาจากที่ไหน?', say: 'I am from Thailand.', sayRead: 'ไอ แอม ฟรอม ไทยแลนด์', sayTh: 'ฉันมาจากประเทศไทย' }
+              ],
+              zh: [
+                { q: '你叫什么名字？', read: 'Nǐ jiào shénme míngzi?', th: 'คุณชื่ออะไร?', say: '我叫小明。', sayRead: 'Wǒ jiào ...', sayTh: 'ฉันชื่อ...' },
+                { q: '你是哪国人？', read: 'Nǐ shì nǎ guórén?', th: 'คุณเป็นคนประเทศไหน?', say: '我是泰国人。', sayRead: 'Wǒ shì Tàiguórén.', sayTh: 'ฉันเป็นคนไทย' }
+              ],
+              ja: [
+                { q: 'お名前は何ですか？', read: 'Onamae wa nan desu ka?', th: 'คุณชื่ออะไรครับ?', say: '私の名前はプームです。', sayRead: 'Watashi no namae wa ... desu.', sayTh: 'ชื่อของฉันคือ...' },
+                { q: 'どこから来ましたか？', read: 'Doko kara kimashita ka?', th: 'มาจากที่ไหนครับ?', say: 'タイから来ました。', sayRead: 'Tai kara kimashita.', sayTh: 'มาจากประเทศไทยครับ' }
+              ]
+            },
+            {
+              id: 'cafe', title: '☕ สั่งกาแฟ',
+              en: [
+                { q: 'What would you like to drink?', read: 'ว็อท วูด ยู ไลค์ ทู ดริงก์?', th: 'รับเครื่องดื่มอะไรดีครับ?', say: 'I would like an iced latte.', sayRead: 'ไอ วูด ไลค์ แอน ไอซ์ ลาเต้', sayTh: 'ขอลาเต้เย็นแก้วนึงครับ' },
+                { q: 'How sweet would you like it?', read: 'ฮาว สวีท วูด ยู ไลค์ อิท?', th: 'รับความหวานระดับไหนดีครับ?', say: 'Less sweet, please.', sayRead: 'เลส สวีท พลีส', sayTh: 'ขอหวานน้อยครับ' }
+              ],
+              zh: [
+                { q: '您想喝点什么？', read: 'Nín xiǎng hē diǎn shénme?', th: 'รับเครื่องดื่มอะไรดีครับ?', say: '我要一杯冰拿铁。', sayRead: 'Wǒ yào yī bēi bīng nátiě.', sayTh: 'ขอลาเต้เย็นหนึ่งแก้วครับ' },
+                { q: '要几分糖？', read: 'Yào jǐ fēn táng?', th: 'รับความหวานกี่เปอร์เซ็นต์?', say: '少糖，谢谢。', sayRead: 'Shǎo táng, xièxie.', sayTh: 'หวานน้อยครับ ขอบคุณ' }
+              ],
+              ja: [
+                { q: 'ご注文はお決まりですか？', read: 'Go-chūmon wa okimari desu ka?', th: 'รับอะไรดีครับ?', say: 'アイスラテを一つください。', sayRead: 'Aisu rate o hitotsu kudasai.', sayTh: 'ขอไอซ์ลาเต้หนึ่งแก้วครับ' },
+                { q: '甘さはいかがですか？', read: 'Amasa wa ikaga desu ka?', th: 'รับหวานแค่ไหนครับ?', say: '甘さ控えめでお願いします。', sayRead: 'Amasa hikaeme de onegaishimasu.', sayTh: 'ขอหวานน้อยครับ' }
+              ]
+            },
+            {
+              id: 'taxi', title: '🚕 เรียกรถ/ถามทาง',
+              en: [
+                { q: 'Where are you heading today?', read: 'แวร์ อาร์ ยู เฮดดิ้ง ทูเดย์?', th: 'วันนี้จะไปไหนครับ?', say: 'Please take me to the airport.', sayRead: 'พลีส เทค มี ทู ดิ แอร์พอร์ต', sayTh: 'ช่วยไปส่งสนามบินหน่อยครับ' },
+                { q: 'Is there any rush?', read: 'อิส แดร์ เอนี่ รัช?', th: 'รีบไหมครับ?', say: 'How long will it take?', sayRead: 'ฮาว ลอง วิล อิท เทค?', sayTh: 'ใช้เวลาประมาณกี่นาทีครับ?' }
+              ],
+              zh: [
+                { q: '请问您去哪里？', read: 'Qǐngwèn nín qù nǎlǐ?', th: 'จะไปไหนครับ?', say: '请送我去机场。', sayRead: 'Qǐng sòng wǒ qù jīchǎng.', sayTh: 'ช่วยไปส่งสนามบินครับ' },
+                { q: '现在有点堵车。', read: 'Xiànzài yǒudiǎn dǔchē.', th: 'ตอนนี้รถติดนิดหน่อยครับ', say: '大概要多久？', sayRead: 'Dàgài yào duōjiǔ?', sayTh: 'ประมาณนานแค่ไหนครับ?' }
+              ],
+              ja: [
+                { q: 'どちらまで行きますか？', read: 'Dochira made ikimasu ka?', th: 'ไปที่ไหนครับ?', say: '空港までお願いします。', sayRead: 'Kūkō made onegaishimasu.', sayTh: 'ไปสนามบินครับ' },
+                { q: '少し混んでいます。', read: 'Sukoshi konde imasu.', th: 'รถติดนิดหน่อยครับ', say: 'どのくらいかかりますか？', sayRead: 'Dono kurai kakarimasu ka?', sayTh: 'ใช้เวลาประมาณเท่าไหร่ครับ?' }
+              ]
+            },
+            {
+              id: 'hotel', title: '🏨 เช็กอินโรงแรม',
+              en: [
+                { q: 'Welcome! How can I help you?', read: 'เวลคัม! ฮาว แคน ไอ เฮลป์ ยู?', th: 'ยินดีต้อนรับ มีอะไรให้ช่วยไหมครับ?', say: 'I have a reservation.', sayRead: 'ไอ แฮฟ อะ เรสเซอร์เวชั่น', sayTh: 'ผมจองห้องไว้ครับ' },
+                { q: 'Here is your room key.', read: 'เฮียร์ อิส ยัวร์ รูม คีย์', th: 'นี่คีย์การ์ดห้องครับ', say: 'What is the Wi-Fi password?', sayRead: 'ว็อท อิส เดอะ ไวไฟ พาสเวิร์ด?', sayTh: 'รหัสไวไฟอะไรครับ?' }
+              ],
+              zh: [
+                { q: '欢迎光临，请问办理入住吗？', read: 'Huānyíng guānglín, bànlǐ rùzhù ma?', th: 'ยินดีต้อนรับ เช็กอินไหมครับ?', say: '我有预订房间。', sayRead: 'Wǒ yǒu yùdìng fángjiān.', sayTh: 'ผมจองห้องไว้ครับ' },
+                { q: '这是您的房卡。', read: 'Zhè shì nín de fángkǎ.', th: 'นี่คีย์การ์ดครับ', say: 'Wi-Fi密码是多少？', sayRead: 'Wi-Fi mìmǎ shì duōshǎo?', sayTh: 'รหัสไวไฟอะไรครับ?' }
+              ],
+              ja: [
+                { q: 'いらっしゃいませ。', read: 'Irasshaimase.', th: 'ยินดีต้อนรับครับ', say: '予約しています。', sayRead: 'Yoyaku shite imasu.', sayTh: 'จองไว้แล้วครับ' },
+                { q: 'こちらが鍵です。', read: 'Kochira ga kagi desu.', th: 'นี่กุญแจห้องครับ', say: 'Wi-Fiのパスワードは何ですか？', sayRead: 'Wi-Fi no pasuwādo wa nan desu ka?', sayTh: 'รหัสไวไฟคืออะไรครับ?' }
+              ]
+            }
           ]
         },
         account: {
           label: '📊 สายบัญชี',
-          en: [
-            { q: 'Is the invoice ready?', read: 'อิส เดอะ อินวอยซ์ เรดี้?', th: 'ใบแจ้งหนี้พร้อมหรือยัง?', say: 'Yes, the invoice is ready.', sayRead: 'เยส เดอะ อินวอยซ์ อิส เรดี้', sayTh: 'ครับ ใบแจ้งหนี้พร้อมแล้ว' },
-            { q: 'When is the payment due?', read: 'เว็น อิส เดอะ เพย์เมนต์ ดิว?', th: 'ครบกำหนดชำระเงินเมื่อไหร่?', say: 'The payment is due Friday.', sayRead: 'เดอะ เพย์เมนต์ อิส ดิว ฟรายเดย์', sayTh: 'ครบกำหนดชำระวันศุกร์ครับ' }
-          ],
-          zh: [
-            { q: '发票准备好了吗？', read: 'Fāpiào zhǔnbèi hǎo le ma?', th: 'ใบแจ้งหนี้/ใบกำกับภาษีพร้อมหรือยัง?', say: '是的，发票准备好了。', sayRead: 'Shì de, fāpiào zhǔnbèi hǎo le.', sayTh: 'ครับ พร้อมเรียบร้อยแล้ว' },
-            { q: '什么时候付款？', read: 'Shénme shíhou fùkuǎn?', th: 'ชำระเงินเมื่อไหร่?', say: '星期五之前付款。', sayRead: 'Xīngqīwǔ zhīqián fùkuǎn.', sayTh: 'ชำระก่อนวันศุกร์ครับ' }
-          ],
-          ja: [
-            { q: '請求書はできていますか？', read: 'Seikyūsho wa dekite imasu ka?', th: 'ใบแจ้งหนี้เสร็จหรือยังครับ?', say: 'はい、請求書はできています。', sayRead: 'Hai, seikyūsho wa dekite imasu.', sayTh: 'ครับ เสร็จเรียบร้อยแล้ว' },
-            { q: '支払期限はいつですか？', read: 'Shiharai kigen wa itsu desu ka?', th: 'กำหนดชำระเงินเมื่อไหร่ครับ?', say: '金曜日が期限です。', sayRead: 'Kinyōbi ga kigen desu.', sayTh: 'กำหนดคือวันศุกร์ครับ' }
+          scenes: [
+            {
+              id: 'invoice', title: '📄 ใบแจ้งหนี้',
+              en: [
+                { q: 'Is the invoice ready?', read: 'อิส เดอะ อินวอยซ์ เรดี้?', th: 'ใบแจ้งหนี้พร้อมหรือยัง?', say: 'Yes, the invoice is ready.', sayRead: 'เยส เดอะ อินวอยซ์ อิส เรดี้', sayTh: 'ครับ ใบแจ้งหนี้พร้อมแล้ว' },
+                { q: 'When is the payment due?', read: 'เว็น อิส เดอะ เพย์เมนต์ ดิว?', th: 'ครบกำหนดชำระเงินเมื่อไหร่?', say: 'The payment is due Friday.', sayRead: 'เดอะ เพย์เมนต์ อิส ดิว ฟรายเดย์', sayTh: 'ครบกำหนดชำระวันศุกร์ครับ' }
+              ],
+              zh: [
+                { q: '发票准备好了吗？', read: 'Fāpiào zhǔnbèi hǎo le ma?', th: 'ใบแจ้งหนี้พร้อมหรือยัง?', say: '是的，发票准备好了。', sayRead: 'Shì de, fāpiào zhǔnbèi hǎo le.', sayTh: 'ครับ พร้อมเรียบร้อยแล้ว' },
+                { q: '什么时候付款？', read: 'Shénme shíhou fùkuǎn?', th: 'ชำระเงินเมื่อไหร่?', say: '星期五之前付款。', sayRead: 'Xīngqīwǔ zhīqián fùkuǎn.', sayTh: 'ชำระก่อนวันศุกร์ครับ' }
+              ],
+              ja: [
+                { q: '請求書はできていますか？', read: 'Seikyūsho wa dekite imasu ka?', th: 'ใบแจ้งหนี้เสร็จหรือยังครับ?', say: 'はい、請求書はできています。', sayRead: 'Hai, seikyūsho wa dekite imasu.', sayTh: 'ครับ เสร็จเรียบร้อยแล้ว' },
+                { q: '支払期限はいつですか？', read: 'Shiharai kigen wa itsu desu ka?', th: 'กำหนดชำระเงินเมื่อไหร่ครับ?', say: '金曜日が期限です。', sayRead: 'Kinyōbi ga kigen desu.', sayTh: 'กำหนดคือวันศุกร์ครับ' }
+              ]
+            },
+            {
+              id: 'tax', title: '🧾 ใบกำกับภาษี',
+              en: [
+                { q: 'Do you need a tax invoice?', read: 'ดู ยู นีด อะ แท็กซ์ อินวอยซ์?', th: 'ต้องการใบกำกับภาษีไหมครับ?', say: 'Yes, please send it by email.', sayRead: 'เยส พลีส เซนด์ อิท บาย อีเมล', sayTh: 'ครับ รบกวนส่งทางอีเมลให้หน่อย' },
+                { q: 'Please confirm the company name.', read: 'พลีส คอนเฟิร์ม เดอะ คอมพานี เนม', th: 'ช่วยยืนยันชื่อบริษัทด้วยครับ', say: 'I will send the details now.', sayRead: 'ไอ วิล เซนด์ เดอะ ดีเทลส์ นาว', sayTh: 'เดี๋ยวส่งรายละเอียดให้ตอนนี้เลยครับ' }
+              ],
+              zh: [
+                { q: '您需要税务发票吗？', read: 'Nín xūyào shuìwù fāpiào ma?', th: 'ต้องการใบกำกับภาษีไหมครับ?', say: '需要，请发到我的邮箱。', sayRead: 'Xūyào, qǐng fā dào wǒ de yóuxiāng.', sayTh: 'ต้องการครับ ส่งเข้าอีเมลได้เลย' },
+                { q: '请确认公司名称。', read: 'Qǐng quèrèn gōngsī míngchēng.', th: 'ช่วยยืนยันชื่อบริษัทครับ', say: '我现在发给您资料。', sayRead: 'Wǒ xiànzài fā gěi nín zīliào.', sayTh: 'เดี๋ยวส่งข้อมูลให้ตอนนี้ครับ' }
+              ],
+              ja: [
+                { q: '領収書は必要ですか？', read: 'Ryōshūsho wa hitsuyō desu ka?', th: 'ต้องการใบเสร็จ/ใบกำกับไหมครับ?', say: 'はい、メールで送ってください。', sayRead: 'Hai, mēru de okutte kudasai.', sayTh: 'ครับ ช่วยส่งทางอีเมลหน่อย' },
+                { q: '会社名を確認できますか？', read: 'Kaishamei o kakunin dekimasu ka?', th: 'ยืนยันชื่อบริษัทได้ไหมครับ?', say: '今すぐ詳細を送ります。', sayRead: 'Ima sugu shōsai o okurimasu.', sayTh: 'เดี๋ยวส่งรายละเอียดให้ทันทีครับ' }
+              ]
+            },
+            {
+              id: 'transfer', title: '💳 ตรวจยอดโอน',
+              en: [
+                { q: 'Did you receive our transfer?', read: 'ดิด ยู รีซีฟ เอาเวอร์ ทรานส์เฟอร์?', th: 'ได้รับยอดโอนของเราหรือยัง?', say: 'Yes, we received the payment.', sayRead: 'เยส วี รีซีฟด์ เดอะ เพย์เมนต์', sayTh: 'ครับ ได้รับยอดโอนเรียบร้อยแล้ว' },
+                { q: 'Can you issue a receipt?', read: 'แคน ยู อิชชู่ อะ รีซีท?', th: 'ออกใบเสร็จให้หน่อยได้ไหม?', say: 'I will send the receipt today.', sayRead: 'ไอ วิล เซนด์ เดอะ รีซีท ทูเดย์', sayTh: 'เดี๋ยวส่งใบเสร็จให้ภายในวันนี้ครับ' }
+              ],
+              zh: [
+                { q: '收到我们的转账了吗？', read: 'Shōudào wǒmen de zhuǎnzhàng le ma?', th: 'ได้รับยอดโอนหรือยัง?', say: '收到了，款项已经到账。', sayRead: 'Shōudào le, kuǎnxiàng yǐjīng dàozhàng.', sayTh: 'ได้รับแล้วครับ ยอดเข้าแล้ว' },
+                { q: '可以开收据吗？', read: 'Kěyǐ kāi shōujù ma?', th: 'ออกใบเสร็จได้ไหม?', say: '我今天发收据给您。', sayRead: 'Wǒ jīntiān fā shōujù gěi nín.', sayTh: 'วันนี้ส่งใบเสร็จให้ครับ' }
+              ],
+              ja: [
+                { q: '振り込みは届きましたか？', read: 'Furikomi wa todokimashita ka?', th: 'ยอดโอนเข้าหรือยังครับ?', say: 'はい、入金を確認しました。', sayRead: 'Hai, nyūkin o kakunin shimashita.', sayTh: 'ครับ ตรวจรับยอดโอนเรียบร้อยแล้ว' },
+                { q: '領収書を発行できますか？', read: 'Ryōshūsho o hakkō dekimasu ka?', th: 'ออกใบเสร็จได้ไหมครับ?', say: '今日中に送ります。', sayRead: 'Kyōjū ni okurimasu.', sayTh: 'จะส่งให้ภายในวันนี้ครับ' }
+              ]
+            },
+            {
+              id: 'closing', title: '📊 ปิดงบรายเดือน',
+              en: [
+                { q: 'Are the monthly numbers final?', read: 'อาร์ เดอะ มันธลี่ นัมเบอร์ส ไฟนอล?', th: 'ตัวเลขรายเดือนสรุปจบหรือยัง?', say: 'We are double checking the report.', sayRead: 'วี อาร์ ดับเบิล เช็กกิ้ง เดอะ รีพอร์ต', sayTh: 'กำลังตรวจทานรายงานอีกรอบครับ' },
+                { q: 'Are we within budget?', read: 'อาร์ วี วิทอิน บัดเจ็ต?', th: 'อยู่ในงบประมาณไหม?', say: 'Yes, everything is on budget.', sayRead: 'เยส เอฟวรีธิง อิส ออน บัดเจ็ต', sayTh: 'ครับ ทุกอย่างอยู่ในงบเรียบร้อย' }
+              ],
+              zh: [
+                { q: '月度报表完成了吗？', read: 'Yuèdù bàobiǎo wánchéng le ma?', th: 'งบรายเดือนเสร็จหรือยัง?', say: '我们正在核对数据。', sayRead: 'Wǒmen zhèngzài héduì shùjù.', sayTh: 'กำลังตรวจสอบตัวเลขครับ' },
+                { q: '没有超预算吧？', read: 'Méiyǒu chāo yùsuàn ba?', th: 'ไม่เกินงบใช่ไหม?', say: '是的，都在预算内。', sayRead: 'Shì de, dōu zài yùsuàn nèi.', sayTh: 'ครับ อยู่ในงบทั้งหมด' }
+              ],
+              ja: [
+                { q: '月次レポートは終わりましたか？', read: 'Getsuji repōto wa owarimashita ka?', th: 'รายงานรายเดือนเสร็จหรือยัง?', say: '今データを確認しています。', sayRead: 'Ima dēta o kakunin shite imasu.', sayTh: 'กำลังตรวจเช็กข้อมูลอยู่ครับ' },
+                { q: '予算内ですか？', read: 'Yosannai desu ka?', th: 'อยู่ในงบไหมครับ?', say: 'はい、予算内です。', sayRead: 'Hai, yosannai desu.', sayTh: 'ครับ อยู่ในงบครับ' }
+              ]
+            }
           ]
         },
         market: {
           label: '🏪 ขายของ',
-          en: [
-            { q: 'How much is this one?', read: 'ฮาว มัช อิส ดิส วัน?', th: 'อันนี้ราคาเท่าไหร่?', say: 'It is two hundred baht.', sayRead: 'อิท อิส ทู ฮันเดรด บาท', sayTh: 'ราคาสองร้อยบาทครับ' },
-            { q: 'Can I get a discount?', read: 'แคน ไอ เก็ท อะ ดิสเคานต์?', th: 'ลดราคาหน่อยได้ไหม?', say: 'I can give you ten percent off.', sayRead: 'ไอ แคน กิฟ ยู เทน เปอร์เซ็นต์ ออฟ', sayTh: 'ลดให้สิบเปอร์เซ็นต์ได้ครับ' }
-          ],
-          zh: [
-            { q: '这个多少钱？', read: 'Zhège duōshǎo qián?', th: 'อันนี้ราคาเท่าไหร่?', say: '这个两百泰铢。', sayRead: 'Zhège liǎngbǎi Tàizhū.', sayTh: 'อันนี้สองร้อยบาทครับ' },
-            { q: '可以便宜一点吗？', read: 'Kěyǐ piányi yīdiǎn ma?', th: 'ลดราคาหน่อยได้ไหม?', say: '可以给你打九折。', sayRead: 'Kěyǐ gěi nǐ dǎ jiǔ zhé.', sayTh: 'ลดให้สิบเปอร์เซ็นต์ได้ครับ' }
-          ],
-          ja: [
-            { q: 'これはいくらですか？', read: 'Kore wa ikura desu ka?', th: 'อันนี้ราคาเท่าไหร่ครับ?', say: '二百バーツです。', sayRead: 'Nihyaku bātsu desu.', sayTh: 'สองร้อยบาทครับ' },
-            { q: '少し安くなりますか？', read: 'Sukoshi yasuku narimasu ka?', th: 'ลดราคาหน่อยได้ไหมครับ?', say: '十パーセント割引できます。', sayRead: 'Jippāsento waribiki dekimasu.', sayTh: 'ลดให้สิบเปอร์เซ็นต์ได้ครับ' }
+          scenes: [
+            {
+              id: 'price', title: '💰 ถามราคา-ต่อรอง',
+              en: [
+                { q: 'How much is this one?', read: 'ฮาว มัช อิส ดิส วัน?', th: 'อันนี้ราคาเท่าไหร่?', say: 'It is two hundred baht.', sayRead: 'อิท อิส ทู ฮันเดรด บาท', sayTh: 'ราคาสองร้อยบาทครับ' },
+                { q: 'Can I get a discount?', read: 'แคน ไอ เก็ท อะ ดิสเคานต์?', th: 'ลดราคาหน่อยได้ไหม?', say: 'I can give you ten percent off.', sayRead: 'ไอ แคน กิฟ ยู เทน เปอร์เซ็นต์ ออฟ', sayTh: 'ลดให้สิบเปอร์เซ็นต์ได้ครับ' }
+              ],
+              zh: [
+                { q: '这个多少钱？', read: 'Zhège duōshǎo qián?', th: 'อันนี้ราคาเท่าไหร่?', say: '这个两百泰铢。', sayRead: 'Zhège liǎngbǎi Tàizhū.', sayTh: 'อันนี้สองร้อยบาทครับ' },
+                { q: '可以便宜一点吗？', read: 'Kěyǐ piányi yīdiǎn ma?', th: 'ลดราคาหน่อยได้ไหม?', say: '可以给你打九折。', sayRead: 'Kěyǐ gěi nǐ dǎ jiǔ zhé.', sayTh: 'ลดให้สิบเปอร์เซ็นต์ได้ครับ' }
+              ],
+              ja: [
+                { q: 'これはいくらですか？', read: 'Kore wa ikura desu ka?', th: 'อันนี้ราคาเท่าไหร่ครับ?', say: '二百バーツです。', sayRead: 'Nihyaku bātsu desu.', sayTh: 'สองร้อยบาทครับ' },
+                { q: '少し安くなりますか？', read: 'Sukoshi yasuku narimasu ka?', th: 'ลดราคาหน่อยได้ไหมครับ?', say: '十パーセント割引できます。', sayRead: 'Jippāsento waribiki dekimasu.', sayTh: 'ลดให้สิบเปอร์เซ็นต์ได้ครับ' }
+              ]
+            },
+            {
+              id: 'stock', title: '📦 เช็กสต็อก-สี',
+              en: [
+                { q: 'Do you have this in black?', read: 'ดู ยู แฮฟ ดิส อิน แบล็ก?', th: 'มีสีดำไหมครับ?', say: 'Yes, it is in stock right now.', sayRead: 'เยส อิท อิส อิน สต็อก ไรท์ นาว', sayTh: 'มีครับ พร้อมส่งเลยตอนนี้' },
+                { q: 'Can I try it on?', read: 'แคน ไอ ทาย อิท ออน?', th: 'ขอลองได้ไหม?', say: 'Sure, please go ahead.', sayRead: 'ชัวร์ พลีส โก อะเฮด', sayTh: 'ได้เลยครับ เชิญลองได้เลย' }
+              ],
+              zh: [
+                { q: '这个有黑色的吗？', read: 'Zhège yǒu hēisè de ma?', th: 'อันนี้มีสีดำไหม?', say: '有的，现在有现货。', sayRead: 'Yǒu de, xiànzài yǒu xiànhuò.', sayTh: 'มีครับ มีของพร้อมส่งเลย' },
+                { q: '可以试一下吗？', read: 'Kěyǐ shì yīxià ma?', th: 'ขอลองหน่อยได้ไหม?', say: '当然可以，请便。', sayRead: 'Dāngrán kěyǐ, qǐngbiàn.', sayTh: 'ได้เลยครับ เชิญเลย' }
+              ],
+              ja: [
+                { q: '黒はありますか？', read: 'Kuro wa arimasu ka?', th: 'มีสีดำไหมครับ?', say: 'はい、在庫があります。', sayRead: 'Hai, zaiko ga arimasu.', sayTh: 'มีครับ มีของพร้อมเลย' },
+                { q: '試してもいいですか？', read: 'Tameshite mo ii desu ka?', th: 'ขอลองได้ไหมครับ?', say: 'はい、どうぞ。', sayRead: 'Hai, dōzo.', sayTh: 'เชิญได้เลยครับ' }
+              ]
+            },
+            {
+              id: 'pay', title: '🚚 สแกนจ่าย-ส่งของ',
+              en: [
+                { q: 'Can I pay by QR code?', read: 'แคน ไอ เพย์ บาย คิวอาร์ โค้ด?', th: 'สแกนจ่าย QR ได้ไหม?', say: 'Yes, you can scan here.', sayRead: 'เยส ยู แคน สแกน เฮียร์', sayTh: 'ได้ครับ สแกนตรงนี้ได้เลย' },
+                { q: 'Do you offer delivery?', read: 'ดู ยู ออฟเฟอร์ ดีลิเวอรี่?', th: 'มีบริการส่งไหม?', say: 'We deliver nationwide.', sayRead: 'วี ดีลิเวอร์ เนชั่นไวด์', sayTh: 'เรามีส่งทั่วประเทศครับ' }
+              ],
+              zh: [
+                { q: '可以扫码付款吗？', read: 'Kěyǐ sǎomǎ fùkuǎn ma?', th: 'สแกนจ่ายได้ไหม?', say: '可以，请扫这里。', sayRead: 'Kěyǐ, qǐng sǎo zhèlǐ.', sayTh: 'ได้ครับ สแกนตรงนี้เลย' },
+                { q: '可以寄快递吗？', read: 'Kěyǐ jì kuàidì ma?', th: 'ส่งพัสดุได้ไหม?', say: '我们全国发货。', sayRead: 'Wǒmen quánguó fāhuò.', sayTh: 'ส่งทั่วประเทศครับ' }
+              ],
+              ja: [
+                { q: 'QR決済は使えますか？', read: 'QR kessai wa tsukaemasu ka?', th: 'จ่ายผ่าน QR ได้ไหม?', say: 'はい、こちらでどうぞ。', sayRead: 'Hai, kochira de dōzo.', sayTh: 'ได้ครับ สแกนตรงนี้เลย' },
+                { q: '配送はできますか？', read: 'Haisō wa dekimasu ka?', th: 'ส่งของได้ไหม?', say: '全国配送できます。', sayRead: 'Zenkoku haisō dekimasu.', sayTh: 'ส่งทั่วประเทศครับ' }
+              ]
+            },
+            {
+              id: 'bestseller', title: '🎁 แนะนำตัวขายดี',
+              en: [
+                { q: 'Which one is your best seller?', read: 'วิช วัน อิส ยัวร์ เบสต์ เซลเลอร์?', th: 'ตัวไหนขายดีสุดครับ?', say: 'This model is our most popular.', sayRead: 'ดิส โมเดล อิส เอาเวอร์ โมสต์ ป๊อปปูลาร์', sayTh: 'รุ่นนี้ขายดีที่สุดของร้านครับ' },
+                { q: 'Thank you so much!', read: 'แธงก์ ยู โซ มัช!', th: 'ขอบคุณมากครับ!', say: 'Thank you, see you again!', sayRead: 'แธงก์ ยู ซี ยู อะเกน!', sayTh: 'ขอบคุณครับ โอกาสหน้าเชิญใหม่นะ!' }
+              ],
+              zh: [
+                { q: '哪款卖得最好？', read: 'Nǎ kuǎn mài de zuì hǎo?', th: 'รุ่นไหนขายดีที่สุด?', say: '这款最受欢迎。', sayRead: 'Zhè kuǎn zuì shòu huānyíng.', sayTh: 'รุ่นนี้ฮิตที่สุดเลยครับ' },
+                { q: '非常感谢！', read: 'Fēicháng gǎnxiè!', th: 'ขอบคุณมากครับ!', say: '谢谢，欢迎下次光临！', sayRead: 'Xièxie, huānyíng xiàcì guānglín!', sayTh: 'ขอบคุณครับ โอกาสหน้าเชิญใหม่!' }
+              ],
+              ja: [
+                { q: '一番人気はどれですか？', read: 'Ichiban ninki wa dore desu ka?', th: 'อันไหนขายดีที่สุดครับ?', say: 'こちらが一番人気です。', sayRead: 'Kochira ga ichiban ninki desu.', sayTh: 'อันนี้ขายดีที่สุดครับ' },
+                { q: 'ありがとうございます！', read: 'Arigatō gozaimasu!', th: 'ขอบคุณมากครับ!', say: 'またお越しください！', sayRead: 'Mata okoshi kudasai!', sayTh: 'โอกาสหน้าเชิญใหม่นะครับ!' }
+              ]
+            }
           ]
         },
         gaming: {
           label: '🎮 เกมมิ่ง',
-          en: [
-            { q: 'Where is the enemy?', read: 'แวร์ อิส ดิ เอเนมี?', th: 'ศัตรูอยู่ตรงไหน?', say: 'Two enemies on site B.', sayRead: 'ทู เอเนมีส ออน ไซต์ บี', sayTh: 'ศัตรูสองตัวที่ไซต์ B' },
-            { q: 'Do you need healing?', read: 'ดู ยู นีด ฮีลลิ่ง?', th: 'ต้องการฮีลไหม?', say: 'Yes, heal me please.', sayRead: 'เยส ฮีล มี พลีส', sayTh: 'ใช่ ฮีลให้หน่อย!' }
-          ],
-          zh: [
-            { q: '敌人在哪里？', read: 'Dírén zài nǎlǐ?', th: 'ศัตรูอยู่ไหน?', say: 'B点有两个敌人。', sayRead: 'B diǎn yǒu liǎng gè dírén.', sayTh: 'ไซต์ B มีศัตรูสองตัว' },
-            { q: '需要加血吗？', read: 'Xūyào jiāxuè ma?', th: 'ต้องการเติมเลือดไหม?', say: '需要，请帮我加血。', sayRead: 'Xūyào, qǐng bāng wǒ jiāxuè.', sayTh: 'ต้องการ ช่วยฮีลหน่อย' }
-          ],
-          ja: [
-            { q: '敵はどこですか？', read: 'Teki wa doko desu ka?', th: 'ศัตรูอยู่ไหน?', say: 'Bサイトに敵が二人います。', sayRead: 'B saito ni teki ga futari imasu.', sayTh: 'มีศัตรูสองคนที่ไซต์ B' },
-            { q: '回復が必要ですか？', read: 'Kaifuku ga hitsuyō desu ka?', th: 'ต้องการฮีลไหม?', say: 'はい、回復をお願いします。', sayRead: 'Hai, kaifuku o onegaishimasu.', sayTh: 'ครับ ขอฮีลหน่อยครับ' }
+          scenes: [
+            {
+              id: 'callout', title: '🎯 บอกจุด-ขอฮีล',
+              en: [
+                { q: 'Where is the enemy?', read: 'แวร์ อิส ดิ เอเนมี?', th: 'ศัตรูอยู่ตรงไหน?', say: 'Two enemies on site B.', sayRead: 'ทู เอเนมีส ออน ไซต์ บี', sayTh: 'ศัตรูสองตัวที่ไซต์ B' },
+                { q: 'Do you need healing?', read: 'ดู ยู นีด ฮีลลิ่ง?', th: 'ต้องการฮีลไหม?', say: 'Yes, heal me please.', sayRead: 'เยส ฮีล มี พลีส', sayTh: 'ใช่ ฮีลให้หน่อย!' }
+              ],
+              zh: [
+                { q: '敌人在哪里？', read: 'Dírén zài nǎlǐ?', th: 'ศัตรูอยู่ไหน?', say: 'B点有两个敌人。', sayRead: 'B diǎn yǒu liǎng gè dírén.', sayTh: 'ไซต์ B มีศัตรูสองตัว' },
+                { q: '需要加血吗？', read: 'Xūyào jiāxuè ma?', th: 'ต้องการเติมเลือดไหม?', say: '需要，请帮我加血。', sayRead: 'Xūyào, qǐng bāng wǒ jiāxuè.', sayTh: 'ต้องการ ช่วยฮีลหน่อย' }
+              ],
+              ja: [
+                { q: '敵はどこですか？', read: 'Teki wa doko desu ka?', th: 'ศัตรูอยู่ไหน?', say: 'Bサイトに敵が二人います。', sayRead: 'B saito ni teki ga futari imasu.', sayTh: 'มีศัตรูสองคนที่ไซต์ B' },
+                { q: '回復が必要ですか？', read: 'Kaifuku ga hitsuyō desu ka?', th: 'ต้องการฮีลไหม?', say: 'はい、回復をお願いします。', sayRead: 'Hai, kaifuku o onegaishimasu.', sayTh: 'ครับ ขอฮีลหน่อยครับ' }
+              ]
+            },
+            {
+              id: 'push', title: '🛡️ บุกพร้อมกัน-ถอย',
+              en: [
+                { q: 'Should we push now?', read: 'ชูด วี พุช นาว?', th: 'บุกเลยไหม?', say: 'Wait for me, push together.', sayRead: 'เวท ฟอร์ มี พุช ทูเก็ตเธอร์', sayTh: 'รอผมด้วย บุกพร้อมกัน' },
+                { q: 'Too many enemies here!', read: 'ทู เมนี่ เอเนมีส เฮียร์!', th: 'ศัตรูเยอะเกินตรงนี้!', say: 'Fall back and regroup!', sayRead: 'ฟอล แบ็ก แอนด์ รีกรุ๊ป!', sayTh: 'ถอยมารวมตัวก่อน!' }
+              ],
+              zh: [
+                { q: '现在冲吗？', read: 'Xiànzài chōng ma?', th: 'บุกเลยไหม?', say: '等等我，一起冲。', sayRead: 'Děngděng wǒ, yīqǐ chōng.', sayTh: 'รอด้วย บุกพร้อมกัน' },
+                { q: '这里敌人太多了！', read: 'Zhèlǐ dírén tài duō le!', th: 'ศัตรูเยอะเกิน!', say: '先撤退集合！', sayRead: 'Xiān chètuì jíhé!', sayTh: 'ถอยมารวมกันก่อน!' }
+              ],
+              ja: [
+                { q: '今攻めますか？', read: 'Ima sememasu ka?', th: 'บุกเลยไหม?', say: '待って、一緒に攻めよう。', sayRead: 'Matte, issho ni semeyō.', sayTh: 'รอด้วย บุกพร้อมกัน' },
+                { q: '敵が多すぎる！', read: 'Teki ga ōsugiru!', th: 'ศัตรูเยอะเกิน!', say: '下がって集合しよう！', sayRead: 'Sagatte shūgō shiyō!', sayTh: 'ถอยมารวมตัวกัน!' }
+              ]
+            },
+            {
+              id: 'drop', title: '💎 ขอปืน-รอบประหยัด',
+              en: [
+                { q: 'Can you buy this round?', read: 'แคน ยู บาย ดิส ราวด์?', th: 'รอบนี้ซื้อไหวไหม?', say: 'Can you drop me a rifle?', sayRead: 'แคน ยู ดรอป มี อะ ไรเฟิล?', sayTh: 'โยนปืนให้ผมกระบอกนึงได้ไหม?' },
+                { q: 'Sure, here you go!', read: 'ชัวร์ เฮียร์ ยู โก!', th: 'ได้เลย เอานี่ไป!', say: 'Thanks bro, I got your back.', sayRead: 'แธงค์ส โบร ไอ กอท ยัวร์ แบ็ก', sayTh: 'ขอบใจเพื่อน เดี๋ยวระวังหลังให้' }
+              ],
+              zh: [
+                { q: '这局能起枪吗？', read: 'Zhè jú néng qǐ qiāng ma?', th: 'รอบนี้ซื้อปืนไหวไหม?', say: '能给我发把枪吗？', sayRead: 'Néng gěi wǒ fā bǎ qiāng ma?', sayTh: 'โยนปืนให้หน่อยได้ไหม?' },
+                { q: '给你！', read: 'Gěi nǐ!', th: 'เอาไปเลย!', say: '谢了兄弟，我掩护你。', sayRead: 'Xièle xiōngdì, wǒ yǎnhù nǐ.', sayTh: 'ขอบใจเพื่อน เดี๋ยวคุ้มกันให้' }
+              ],
+              ja: [
+                { q: 'このラウンド買える？', read: 'Kono raundo kaeru?', th: 'รอบนี้ซื้อไหวไหม?', say: '武器を落としてくれる？', sayRead: 'Buki o otoshite kureru?', sayTh: 'โยนปืนให้หน่อยได้ไหม?' },
+                { q: 'いいよ、どうぞ！', read: 'Ii yo, dōzo!', th: 'ได้เลย เอาไป!', say: 'ありがとう、カバーするよ。', sayRead: 'Arigatō, kabā suru yo.', sayTh: 'ขอบคุณ เดี๋ยวคัฟเวอร์ให้' }
+              ]
+            },
+            {
+              id: 'gg', title: '🏆 ชนะสวย-ชวนต่อ',
+              en: [
+                { q: 'Whoa, nice clutch!', read: 'โว้ว ไนซ์ คลัทช์!', th: 'โห พลิกชนะสวยมาก!', say: 'Good game, great teamwork!', sayRead: 'กู๊ด เกม เกรท ทีมเวิร์ก!', sayTh: 'เล่นดีมาก ทีมเวิร์กสุดยอด!' },
+                { q: 'Want to play one more?', read: 'วอนท์ ทู เพลย์ วัน มอร์?', th: 'เล่นอีกตาไหม?', say: 'Yes, let us queue again!', sayRead: 'เยส เลท อัส คิว อะเกน!', sayTh: 'เอาสิ กดเริ่มตาใหม่เลย!' }
+              ],
+              zh: [
+                { q: '哇，残局打得真漂亮！', read: 'Wa, cánjú dǎ de zhēn piàoliang!', th: 'โห พลิกชนะสวยมาก!', say: '打得好，配合很棒！', sayRead: 'Dǎ de hǎo, pèihé hěn bàng!', sayTh: 'เล่นดีมาก ทีมเวิร์กสุดยอด!' },
+                { q: '再来一局吗？', read: 'Zài lái yī jú ma?', th: 'อีกตาไหม?', say: '好啊，继续匹配！', sayRead: 'Hǎo a, jìxù pǐpèi!', sayTh: 'เอาเลย กดต่อเลย!' }
+              ],
+              ja: [
+                { q: 'すごいクラッチだったね！', read: 'Sugoi kuratchi datta ne!', th: 'พลิกชนะสุดยอดมาก!', say: 'ナイスゲーム、いい連携だった！', sayRead: 'Naisu gēmu, ii renkei datta!', sayTh: 'เกมดีมาก ทีมเวิร์กเยี่ยม!' },
+                { q: 'もう一戦やる？', read: 'Mō issen yaru?', th: 'เล่นอีกตาไหม?', say: 'うん、もう一回行こう！', sayRead: 'Un, mō ikkai ikō!', sayTh: 'เอาสิ ลุยต่ออีกตา!' }
+              ]
+            }
           ]
         }
       };
@@ -16100,6 +16221,7 @@ Reply ONLY with valid JSON:
           <button type="button" class="sprint-cat-btn" data-cat="gaming">🎮 เกมมิ่ง</button>
           <button type="button" class="sprint-lang-btn" id="sprintLangBtn">🇬🇧 EN</button>
         </div>
+        <div class="sprint-scene-row" id="sprintSceneRow"></div>
         <div class="sprint-orb-stage">
           <div class="sprint-mini-orb" id="sprintMiniOrb">🤖</div>
           <div class="sprint-status-txt" id="sprintStatusTxt">พร้อมฝึกพูดโต้ตอบ 1 นาทีแล้วครับ</div>
@@ -16122,6 +16244,7 @@ Reply ONLY with valid JSON:
       const sp = {
         open: false,
         cat: 'everyday',
+        sceneIdx: 0,
         lang: 'en',
         started: false,
         phase: 1, // 1 = guided with hints, 2 = solo without help!
@@ -16142,9 +16265,14 @@ Reply ONLY with valid JSON:
       const langBtn = document.getElementById('sprintLangBtn');
       const pttBtn = document.getElementById('sprintPttBtn');
 
-      function getDeck() {
+      function getCurrentScene() {
         const d = SPRINT_DECKS[sp.cat] || SPRINT_DECKS.everyday;
-        return d[sp.lang] || d.en;
+        const scs = d.scenes || [];
+        return scs[sp.sceneIdx] || scs[0];
+      }
+      function getDeck() {
+        const sc = getCurrentScene();
+        return (sc && (sc[sp.lang] || sc.en)) || [];
       }
 
       function currentItem() {
@@ -16201,6 +16329,24 @@ Reply ONLY with valid JSON:
         langBtn.textContent = LANG_LABELS[sp.lang] || '🇬🇧 EN';
         phaseEl.textContent = sp.phase === 2 ? '🔥 รอบ 2: ปิดตัวช่วย!' : 'รอบ 1: มีตัวช่วย';
         phaseEl.classList.toggle('solo', sp.phase === 2);
+        const sRow = document.getElementById('sprintSceneRow');
+        if (sRow) {
+          const d = SPRINT_DECKS[sp.cat] || SPRINT_DECKS.everyday;
+          const scs = d.scenes || [];
+          sRow.innerHTML = scs.map((sc, i) => `<button type="button" class="sprint-scene-chip ${i === sp.sceneIdx ? 'active' : ''}" data-sc-idx="${i}">${sc.title}</button>`).join('');
+          sRow.querySelectorAll('[data-sc-idx]').forEach(btn => {
+            btn.onclick = () => {
+              sp.sceneIdx = Number(btn.dataset.scIdx || 0);
+              sp.started = false;
+              sp.phase = 1;
+              sp.stepIdx = 0;
+              sp.msgs = [];
+              stopTimer();
+              syncHeaderUI();
+              renderSprintMsgs();
+            };
+          });
+        }
       }
 
       function renderSprintMsgs() {
@@ -16209,7 +16355,7 @@ Reply ONLY with valid JSON:
           const catInfo = SPRINT_DECKS[sp.cat] || SPRINT_DECKS.everyday;
           chatEl.innerHTML = `
             <div class="sprint-start-card">
-              <span class="sprint-lb-pill">${catInfo.label} · ${LANG_LABELS[sp.lang]}</span>
+              <span class="sprint-lb-pill">${catInfo.label} · ${getCurrentScene().title} · ${LANG_LABELS[sp.lang]}</span>
               <div style="font-size:20px;font-weight:900;color:#f8fafc;">⚡ ฝึกพูดโต้ตอบ 1 นาที</div>
               <div style="font-size:13px;color:#94a3b8;line-height:1.5;">
                 <b>รอบที่ 1:</b> มีตัวช่วย + ไฮไลต์คำผิดสีแดง ❌ ให้พูดตามจนถูก<br/>
@@ -16285,17 +16431,32 @@ Reply ONLY with valid JSON:
       function finishSprintCelebration() {
         stopTimer();
         const avg = sp.scores.length ? Math.round(sp.scores.reduce((a, b) => a + b, 0) / sp.scores.length) : 100;
-        setOrbState('good', `🎉 จบภารกิจใน ${sp.secElapsed} วินาที · ความเป๊ะ ${avg}%!`);
+        const xpGain = avg >= 90 ? 50 : 35;
+        try {
+          const pCur = prog(sp.lang || curLang());
+          pCur.xp = Number(pCur.xp || 0) + xpGain;
+          const tk = todayStr();
+          if (!store.studyDays || typeof store.studyDays !== 'object') store.studyDays = {};
+          store.studyDays[tk] = Number(store.studyDays[tk] || 0) + 1;
+          if (pCur.lastDay !== tk) {
+            pCur.streak = Number(pCur.streak || 0) + 1;
+            pCur.lastDay = tk;
+          }
+          save();
+        } catch (e) {}
+        const d = SPRINT_DECKS[sp.cat] || SPRINT_DECKS.everyday;
+        const hasNextScene = (d.scenes && sp.sceneIdx + 1 < d.scenes.length);
+        setOrbState('good', `🎉 จบฉาก "${getCurrentScene().title}" ใน ${sp.secElapsed} วิ · +${xpGain} XP!`);
         sp.msgs.push({
           who: 'bot',
           isHint: true,
-          prefix: '🏆 ภารกิจ 1 นาทีสำเร็จ!',
-          text: `🎉 Perfect! คุณทำได้ ${avg}% ใน ${sp.secElapsed} วินาที!`,
-          sub: 'แตะเปลี่ยนหมวดด้านบนเพื่อฝึกฉากต่อไปได้เลยครับ'
+          prefix: `🏆 ภารกิจสำเร็จ · +${xpGain} XP 🔥`,
+          text: `🎉 ยอดเยี่ยม! ความเป๊ะ ${avg}% ใน ${sp.secElapsed} วินาที (นับเข้าเป้าหมายวันนี้แล้ว!)`,
+          sub: hasNextScene ? 'แตะเลือกฉากถัดไปด้านบนเพื่อลุยต่อได้เลยครับ' : 'ครบทุกฉากในหมวดนี้แล้ว ลองสลับหมวดอื่นดูได้เลยครับ'
         });
         renderSprintMsgs();
         try { if (typeof launchConfetti === 'function') launchConfetti(); } catch (e) {}
-        speakSprintLine('Perfect! เยี่ยมมากครับ พูดได้เป๊ะเลย!', 'th');
+        speakSprintLine('เยี่ยมมากครับ พูดได้เป๊ะเลย รับโบนัสเอ็กซ์พีเรียบร้อยครับ!', 'th');
       }
 
       function advanceSprintStep() {
@@ -16367,7 +16528,17 @@ Reply ONLY with valid JSON:
             sp.busy = false;
             advanceSprintStep();
           } else {
-            setOrbState('warn', '💡 เกือบถูกแล้ว ลองพูดตามประโยคด้านล่างนะ');
+            try {
+              if (typeof saveToMistakeDeck === 'function') {
+                saveToMistakeDeck({
+                  spoken: heard,
+                  correctEn: it.say,
+                  roastTh: '⚡ ฝึกพูด 1 นาที (' + getCurrentScene().title + ')' + (missing.length ? ' · ตกคำ: ' + missing.join(', ') : ''),
+                  grammarTh: it.sayTh || it.th || ''
+                });
+              }
+            } catch (e) {}
+            setOrbState('warn', '💡 เกือบถูกแล้ว บันทึกลงคลังคำผิดแล้ว ลองพูดตามประโยคด้านล่างนะ');
             const missHtml = missing.length
               ? ' ' + missing.map(tok => `<span class="sp-miss-tok">❌ ${esc(tok)}</span>`).join(' ')
               : '';

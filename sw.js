@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meow-lang-v16-6-turbo-premium-idb-cache';
+const CACHE_NAME = 'meow-lang-v16-7-sprint-16-scenes-xp-mistake-deck';
 const CORE_ASSETS = [
   './',
   './index.html',

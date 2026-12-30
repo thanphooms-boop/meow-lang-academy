@@ -4558,6 +4558,99 @@
     }
 
 
+
+    /* === V16.5 CLEAN 3-ZONE MOBILE HOME LAYOUT (ZERO CLUTTER) === */
+    .v165-home-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 13px;
+      border-radius: 18px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+    .v165-hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .v165-hero-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 14px 13px;
+      border-radius: 20px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: linear-gradient(145deg, rgba(14, 165, 233, 0.22), rgba(99, 102, 241, 0.16));
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      min-height: 102px;
+    }
+    .v165-hero-btn.sprint {
+      border-color: rgba(251, 191, 36, 0.40);
+      background: linear-gradient(145deg, rgba(245, 158, 11, 0.22), rgba(234, 88, 12, 0.15));
+    }
+    body.light .v165-hero-btn {
+      background: linear-gradient(145deg, rgba(14, 165, 233, 0.12), rgba(99, 102, 241, 0.08));
+    }
+    body.light .v165-hero-btn.sprint {
+      background: linear-gradient(145deg, rgba(245, 158, 11, 0.14), rgba(234, 88, 12, 0.09));
+    }
+    .v165-hero-ico {
+      font-size: 24px;
+      line-height: 1;
+    }
+    .v165-hero-title {
+      font-size: 15px;
+      font-weight: 900;
+      line-height: 1.25;
+    }
+    .v165-hero-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+    .v165-tools-strip {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 2px 1px 10px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .v165-tools-strip::-webkit-scrollbar { display: none; }
+    .v165-tool-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .v165-tool-pill.active {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .v165-tool-pill.warn {
+      border-color: rgba(251, 191, 36, 0.55);
+      color: #fbbf24;
+    }
+    body.light .v165-tool-pill.warn { color: #b45309; }
+
     /* === V16.4 MINIMAL FLAGSHIP MOBILE AI CALL (3-BTN HEADER + COLLAPSIBLE DETAIL + 1-ROW COMPOSER) === */
     .aicall-top.v164-top {
       display: flex !important;
@@ -6453,6 +6546,10 @@
     function ensureLipSyncAnalyser(audioEl) {
       try {
         if (!audioEl) return null;
+        try { audioEl.volume = 1.0; audioEl.muted = false; } catch (e) {}
+        // V16.5 iOS/Mobile Loud Audio Fix: NEVER route <audio> through createMediaElementSource on mobile!
+        // Routing through WebAudio after getUserMedia causes iOS Safari to drop speaker volume drastically.
+        if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '')) return null;
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return null;
         if (!window._viralAudioCtx || window._viralAudioCtx.state === 'closed') {
@@ -6495,6 +6592,11 @@
             sumSq += v * v;
           }
           rms = Math.sqrt(sumSq / _lipDataArr.length);
+        } else {
+          // Natural syllable-cadence envelope on mobile/iOS (zero WebAudio volume attenuation!)
+          const t = Number(audioEl.currentTime || 0);
+          const wave = Math.abs(Math.sin(t * 11.5) * Math.cos(t * 4.3 + 0.6));
+          rms = 0.03 + wave * 0.14;
         }
 
         // Smooth amplitude envelope for lifelike syllable opening & closing
@@ -7750,13 +7852,59 @@
         </button>
       </section>`;
 
-      let leftHtml = home3dDock + coachCard + langBar + mobileStrip + quickDock + convBanner + srsCard + `<div class="hero-next">
-        <div style="position:relative;z-index:1;">
-          <div style="font-size:11.5px;font-weight:800;opacity:0.92;">${langMeta(code).flag} ผ่าน ${passedCount}/${ls.length} บท • ต่อเนื่อง 🔥 ${p.streak || 0} วัน</div>
-          <div style="font-size:17.5px;font-weight:900;margin-top:3px;">${lessonIcon(target)} บทที่ ${target.num}: ${esc(target.title)}</div>
+      const cleanHomeTop = `<div class="v165-home-top">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+          ${renderCartoonAvatar(activeProf.avatar || 'meow', { size: 40, mood: dailyPct >= 100 ? 'cheer' : 'warm' })}
+          <div style="min-width:0;">
+            <div style="font-size:14px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(activeProf.name)} · 🔥 ${p.streak || 0} วัน</div>
+            <div style="font-size:11.5px;color:var(--muted);">วันนี้ ${todayLog}/${dailyGoalTarget} • ผ่าน ${passedCount}/${ls.length} บท</div>
+          </div>
         </div>
-        <button class="hn-btn" style="position:relative;z-index:1;" data-start="${target.id}">เรียนต่อ ▶</button>
+        <button class="fam-pill" id="btnFamSwitch" title="สลับโปรไฟล์">👨‍👩‍👧‍👦 สลับคน</button>
       </div>`;
+
+      const cleanHeroPair = `<div class="v165-hero-grid">
+        <button type="button" class="v165-hero-btn" id="btnLaunchAiCall">
+          <span class="v165-hero-ico">🗣️</span>
+          <div>
+            <div class="v165-hero-title">คุยกับตัวกลม AI</div>
+            <div class="v165-hero-sub">พูดหรือพิมพ์โต้ตอบได้ทันที</div>
+          </div>
+        </button>
+        <button type="button" class="v165-hero-btn sprint" id="btnOpenSpeakSprint">
+          <span class="v165-hero-ico">⚡</span>
+          <div>
+            <div class="v165-hero-title">ฝึกพูด 1 นาที</div>
+            <div class="v165-hero-sub">AI ฟังเสียง ไฮไลต์คำผิด</div>
+          </div>
+        </button>
+      </div>`;
+
+      const cleanResumeCard = `<div class="hero-next" style="margin-bottom:10px;">
+        <div style="position:relative;z-index:1;min-width:0;">
+          <div style="font-size:11.5px;font-weight:800;opacity:0.92;">${langMeta(code).flag} เรียนต่อจากเดิม</div>
+          <div style="font-size:16.5px;font-weight:900;margin-top:3px;">${lessonIcon(target)} บทที่ ${target.num}: ${esc(target.title)}</div>
+        </div>
+        <button class="hn-btn" style="position:relative;z-index:1;flex-shrink:0;" data-start="${target.id}">เริ่มเลย ▶</button>
+      </div>`;
+
+      const extraToolPill = curTrack() === 'market'
+        ? `<button type="button" class="v165-tool-pill" id="qdCounter">🏪 โหมดหน้าร้าน</button>`
+        : (curTrack() === 'gaming'
+          ? `<button type="button" class="v165-tool-pill" id="qdComms">🎯 คอลเกม</button>`
+          : '');
+      const cleanToolsStrip = `<div class="v165-tools-strip">
+        ${due.length ? `<button type="button" class="v165-tool-pill warn" id="goDueBtn">🔥 ทบทวนวันนี้ (${due.length})</button>` : ''}
+        ${getWeakWords(code).length > 0 ? `<button type="button" class="v165-tool-pill warn" id="goSmartRevToday">🧠 คำใกล้ลืม (${Math.min(12, getWeakWords(code).length)})</button>` : ''}
+        <button type="button" class="v165-tool-pill" id="goConvBanner">💬 บทสนทนา</button>
+        <button type="button" class="v165-tool-pill" id="btnLaunchTheater3d">🎭 สตูดิโอ 3D</button>
+        <button type="button" class="v165-tool-pill" id="qdQuick3">⚡ ทบทวน 3 นาที</button>
+        <button type="button" class="v165-tool-pill" id="qdPlaylist">🎧 ฟังวน</button>
+        <button type="button" class="v165-tool-pill ${store.blindRead ? 'active' : ''}" id="qdBlind">${store.blindRead ? '🙈 ซ่อนคำอ่าน' : '👁️ แสดงคำอ่าน'}</button>
+        ${extraToolPill}
+      </div>`;
+
+      let leftHtml = cleanHomeTop + langBar + cleanHeroPair + cleanResumeCard + cleanToolsStrip;
 
       phases.forEach(ph => {
         const group = ls.filter(l => l.phase === ph);
@@ -15411,9 +15559,52 @@ Reply ONLY with valid JSON:
           });
           const j = await r.json().catch(() => ({}));
           const ans = String(j && j.reply || '').trim();
+          const act = String(j && j.action || 'none').trim();
+          const arg = String(j && j.arg || '').trim();
+          if (act && act !== 'none') {
+            if (act === 'open_lesson' && arg) {
+              const n = parseInt(arg, 10);
+              if (n > 0) {
+                const code = curLang();
+                const ls = getTrackLessons(curTrack());
+                const idx = ls.findIndex(x => x.num === n);
+                if (idx >= 0) {
+                  if (isUnlocked(idx, code)) {
+                    scrollAndHighlightLesson(ls[idx].id);
+                  } else {
+                    setSiriReply('🔒 บทที่ ' + n + ' ยังล็อกอยู่ครับ ลองผ่านบทก่อนหน้าก่อนนะ', 'sighs', true);
+                    return;
+                  }
+                }
+              }
+            } else if (act === 'open_latest') {
+              const code = curLang();
+              const ls = getTrackLessons(curTrack());
+              const p = prog(code);
+              let nextIdx = ls.findIndex((l, i) => isUnlocked(i, code) && (p.stars[l.id] || 0) === 0);
+              if (nextIdx < 0) nextIdx = Math.max(0, ls.length - 1);
+              if (ls[nextIdx]) scrollAndHighlightLesson(ls[nextIdx].id);
+            } else if (act === 'open_sprint') {
+              closeSiriDock();
+              if (typeof openSpeakSprintModal === 'function') openSpeakSprintModal();
+            } else if (act === 'open_aicall') {
+              closeSiriDock();
+              openAiCallScreen(false);
+            } else if (act === 'open_vocab') {
+              ui.screen = 'home'; ui.tab = 'vocab'; render();
+            } else if (act === 'open_conv') {
+              ui.screen = 'home'; ui.tab = 'conv'; render();
+            } else if (act === 'open_review') {
+              ui.screen = 'home'; ui.tab = 'review'; render();
+            } else if (act === 'open_stats') {
+              ui.screen = 'home'; ui.tab = 'stats'; render();
+            } else if (act === 'toggle_theme') {
+              store.light = !store.light; applyTheme(); save();
+            }
+          }
           if (ans) {
             siriState.chatHistory.push({ role: 'user', text: clean }, { role: 'model', text: ans });
-            if (siriState.chatHistory.length > 8) siriState.chatHistory = siriState.chatHistory.slice(-8);
+            if (siriState.chatHistory.length > 10) siriState.chatHistory = siriState.chatHistory.slice(-10);
             setSiriReply(naggingPrefix + '✦ ' + ans, speakMoodOk, true);
           } else {
             setSiriReply('😅 สมิตฟังไม่ทันครับ ลองถามใหม่อีกทีนะครับ', 'happily', true);

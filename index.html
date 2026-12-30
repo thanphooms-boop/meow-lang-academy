@@ -5457,6 +5457,194 @@
       border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
       box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.4) !important;
     }
+  
+    /* === V17.0 PURE-GPU 3D FLAGSHIP ORB HERO & UNIFIED TAB POLISH (60FPS, ZERO BLUR LAG) === */
+    .v17-flagship-stage {
+      position: relative;
+      overflow: hidden;
+      border-radius: 24px;
+      padding: 18px 16px 16px;
+      margin-bottom: 12px;
+      background:
+        radial-gradient(120% 90% at 12% 0%, rgba(56, 189, 248, 0.22) 0%, transparent 58%),
+        radial-gradient(100% 90% at 92% 100%, rgba(139, 92, 246, 0.22) 0%, transparent 55%),
+        linear-gradient(155deg, rgba(15, 23, 42, 0.96), rgba(9, 14, 29, 0.98));
+      border: 1px solid rgba(56, 189, 248, 0.30);
+      box-shadow: 0 14px 34px rgba(2, 6, 23, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      contain: layout paint style;
+    }
+    body.light .v17-flagship-stage {
+      background:
+        radial-gradient(120% 90% at 12% 0%, rgba(14, 165, 233, 0.15) 0%, transparent 58%),
+        radial-gradient(100% 90% at 92% 100%, rgba(99, 102, 241, 0.13) 0%, transparent 55%),
+        linear-gradient(155deg, #ffffff, #f0f9ff);
+      border: 1px solid rgba(14, 165, 233, 0.28);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+    .v17-flagship-top {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 14px;
+    }
+    .v17-orb3d-wrap {
+      position: relative;
+      width: 76px;
+      height: 76px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 260px;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .v17-orb3d-ring {
+      position: absolute;
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      border: 2px solid rgba(56, 189, 248, 0.55);
+      border-top-color: rgba(167, 139, 250, 0.92);
+      border-right-color: transparent;
+      transform: rotateX(70deg) rotateZ(0deg);
+      animation: v17RingSpin 6.5s linear infinite;
+      will-change: transform;
+      pointer-events: none;
+    }
+    .v17-orb3d-sphere {
+      position: relative;
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.92) 0%, rgba(186, 230, 253, 0.65) 14%, transparent 34%),
+        radial-gradient(circle at 68% 76%, rgba(124, 58, 237, 0.85) 0%, transparent 55%),
+        radial-gradient(circle at 42% 45%, #38bdf8 0%, #2563eb 52%, #1e1b4b 100%);
+      box-shadow:
+        inset -7px -9px 16px rgba(15, 23, 42, 0.55),
+        inset 4px 5px 10px rgba(255, 255, 255, 0.35),
+        0 10px 22px rgba(37, 99, 235, 0.45);
+      animation: v17OrbFloat 3.4s ease-in-out infinite;
+      will-change: transform;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .v17-orb3d-eyes {
+      display: flex;
+      gap: 11px;
+      transform: translateY(-2px);
+    }
+    .v17-orb3d-eye {
+      width: 8px;
+      height: 11px;
+      border-radius: 999px;
+      background: #ffffff;
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.9);
+      animation: v17EyeBlink 4.6s ease-in-out infinite;
+    }
+    @keyframes v17OrbFloat {
+      0%, 100% { transform: translate3d(0, 0px, 0) scale(1); }
+      50% { transform: translate3d(0, -5px, 0) scale(1.03); }
+    }
+    @keyframes v17RingSpin {
+      0% { transform: rotateX(70deg) rotateZ(0deg); }
+      100% { transform: rotateX(70deg) rotateZ(360deg); }
+    }
+    @keyframes v17EyeBlink {
+      0%, 44%, 48%, 100% { transform: scaleY(1); }
+      46% { transform: scaleY(0.12); }
+    }
+    .v17-flagship-info { min-width: 0; flex: 1; }
+    .v17-flagship-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.34);
+      margin-bottom: 5px;
+    }
+    body.light .v17-flagship-badge {
+      background: rgba(14, 165, 233, 0.12);
+      color: #0369a1;
+      border-color: rgba(14, 165, 233, 0.30);
+    }
+    .v17-flagship-title {
+      font-size: 18.5px;
+      font-weight: 900;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+    .v17-flagship-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 3px;
+      line-height: 1.4;
+    }
+    .v17-flagship-actions {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 9px;
+    }
+    .v17-cta-primary {
+      min-height: 48px;
+      padding: 11px 14px;
+      border-radius: 15px;
+      border: none;
+      background: linear-gradient(135deg, #0ea5e9 0%, #3b82f6 55%, #6366f1 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(37, 99, 235, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      transition: transform 0.12s ease;
+    }
+    .v17-cta-primary:active { transform: scale(0.97); }
+    .v17-cta-secondary {
+      min-height: 48px;
+      padding: 11px 12px;
+      border-radius: 15px;
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      transition: transform 0.12s ease;
+    }
+    body.light .v17-cta-secondary {
+      background: #ffffff;
+      border-color: rgba(14, 165, 233, 0.28);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+    .v17-cta-secondary:active { transform: scale(0.97); }
+    /* Unified clean card depth across Vocab / Review / Stats tabs */
+    .vocab-card, .rev-card, .stat-card, .focus-card {
+      border-radius: 18px;
+      box-shadow: 0 6px 18px rgba(2, 6, 23, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    }
+    body.light .vocab-card, body.light .rev-card, body.light .stat-card, body.light .focus-card {
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
   </style>
 </head>
 <body>
@@ -8164,21 +8352,28 @@
         <button class="fam-pill" id="btnFamSwitch" title="สลับโปรไฟล์">👨‍👩‍👧‍👦 สลับคน</button>
       </div>`;
 
-      const cleanHeroPair = `<div class="v165-hero-grid">
-        <button type="button" class="v165-hero-btn" id="btnLaunchAiCall">
-          <span class="v165-hero-ico">🗣️</span>
-          <div>
-            <div class="v165-hero-title">คุยกับตัวกลม AI</div>
-            <div class="v165-hero-sub">พูดหรือพิมพ์โต้ตอบได้ทันที</div>
+      const aiLangTag = code === 'zh' ? '🇨🇳 โค้ชจีน 3D · มีคำอ่านไทย' : (code === 'ja' ? '🇯🇵 โค้ชญี่ปุ่น 3D · มีคำอ่านไทย' : '🇬🇧 โค้ชอังกฤษ 3D · พูดเหมือนคนจริง');
+      const cleanHeroPair = `<div class="v17-flagship-stage">
+        <div class="v17-flagship-top">
+          <div class="v17-orb3d-wrap" id="homeHeroOrbTap" role="button" aria-label="คุยกับตัวกลม AI 3D">
+            <div class="v17-orb3d-ring"></div>
+            <div class="v17-orb3d-sphere">
+              <div class="v17-orb3d-eyes">
+                <span class="v17-orb3d-eye"></span>
+                <span class="v17-orb3d-eye"></span>
+              </div>
+            </div>
           </div>
-        </button>
-        <button type="button" class="v165-hero-btn sprint" id="btnOpenSpeakSprint">
-          <span class="v165-hero-ico">⚡</span>
-          <div>
-            <div class="v165-hero-title">ฝึกพูด 1 นาที</div>
-            <div class="v165-hero-sub">AI ฟังเสียง ไฮไลต์คำผิด</div>
+          <div class="v17-flagship-info">
+            <div class="v17-flagship-badge">${aiLangTag}</div>
+            <div class="v17-flagship-title">ตัวกลม AI เพื่อนฝึกพูด 3 ภาษา</div>
+            <div class="v17-flagship-sub">เปิดปุ๊บพูดปั๊บ ไม่ค้าง · จำคุณได้ข้ามวัน</div>
           </div>
-        </button>
+        </div>
+        <div class="v17-flagship-actions">
+          <button type="button" class="v17-cta-primary" id="btnLaunchAiCall">🗣️ คุยกับตัวกลม AI</button>
+          <button type="button" class="v17-cta-secondary" id="btnOpenSpeakSprint">⚡ ฝึกพูด 1 นาที</button>
+        </div>
       </div>`;
 
       const cleanResumeCard = `<div class="hero-next" style="margin-bottom:10px;">
@@ -11495,8 +11690,24 @@
       </div>`;
     }
 
+    function getAiCrossDayMemory() {
+      if (!Array.isArray(store.aiCrossDayNotes)) store.aiCrossDayNotes = [];
+      return store.aiCrossDayNotes.slice(-6);
+    }
+    function saveAiCrossDayNote(noteStr) {
+      const clean = String(noteStr || '').replace(/\s+/g, ' ').trim().slice(0, 90);
+      if (!clean) return;
+      if (!Array.isArray(store.aiCrossDayNotes)) store.aiCrossDayNotes = [];
+      if (!store.aiCrossDayNotes.includes(clean)) {
+        store.aiCrossDayNotes.push(clean);
+        if (store.aiCrossDayNotes.length > 8) store.aiCrossDayNotes = store.aiCrossDayNotes.slice(-8);
+        save();
+      }
+    }
     function initAiCallGreeting(forceReset) {
-      if (!forceReset && aiCallState.messages.length > 0) return;
+      const activeLang = curLang();
+      if (!forceReset && aiCallState.messages.length > 0 && aiCallState._initLang === activeLang) return;
+      aiCallState._initLang = activeLang;
       const m = SURVIVAL_MISSIONS[aiCallState.missionId] || SURVIVAL_MISSIONS.free;
       aiCallState.rage = m.timed ? 20 : 15;
       aiCallState.maxRage = aiCallState.rage;
@@ -11508,8 +11719,22 @@
       aiCallState.rescueOpen = false;
       aiCallState.rageExploding = false;
       aiCallState.mood = aiCallState.spice === 'angry' ? 'annoyed' : 'smirk';
-      aiCallState.messages = [{ who: 'ai', th_roast: m.openerTh, en: m.openerEn, en_phonetic_th: m.openerPh || '', en_th: m.openerEnTh || '', grammar_th: m.goalTh, mood: aiCallState.mood }];
-      aiCallState.suggestions = (m.hints || []).map(h => h.en);
+      let opTh = m.openerTh, opEx = m.openerEn, opPh = m.openerPh || '', opEnTh = m.openerEnTh || '', sugs = (m.hints || []).map(h => h.en);
+      if (m.id === 'free' && activeLang === 'zh') {
+        opTh = 'วันนี้มาฝึกภาษาจีนกันหน่อย! ไม่ต้องเกร็งนะ พิมพ์หรือพูดไทยถามมาได้เลย หรือลองทักว่า หนีห่าว ดูสิ';
+        opEx = '你好！今天过得怎么样？';
+        opPh = 'หนี ห่าว! จิน เทียน กั้ว เตอะ เจิ่น เมอะ ย่าง? (nǐ hǎo! jīn tiān guò de zěn me yàng?)';
+        opEnTh = 'สวัสดี! วันนี้เป็นยังไงบ้าง?';
+        sugs = ['你好 (หนีห่าว)', '谢谢 (เซี่ยเซี่ย)', 'คำว่าอร่อยภาษาจีนพูดยังไง'];
+      } else if (m.id === 'free' && activeLang === 'ja') {
+        opTh = 'พร้อมลุยภาษาญี่ปุ่นแล้วใช่ไหม ลองทักทายหรือถามประโยคญี่ปุ่นที่ใช้จริงมาได้เลย เดี๋ยวช่วยตบสำเนียงให้!';
+        opEx = 'こんにちは！今日はどうですか？';
+        opPh = 'คนนิจิวะ! เคียว วะ โด เดส กะ? (konnichiwa! kyou wa dou desu ka?)';
+        opEnTh = 'สวัสดี! วันนี้เป็นยังไงบ้าง?';
+        sugs = ['こんにちは (คนนิจิวะ)', 'ありがとうございます', 'ขอสั่งกาแฟเป็นภาษาญี่ปุ่น'];
+      }
+      aiCallState.messages = [{ who: 'ai', th_roast: opTh, en: opEx, en_phonetic_th: opPh, en_th: opEnTh, grammar_th: m.goalTh, mood: aiCallState.mood }];
+      aiCallState.suggestions = sugs;
       aiCallState.status = 'idle';
       if (m.timed) startMissionTimer(); else stopMissionTimer();
     }
@@ -11840,6 +12065,8 @@
         charKey: aiCallState.charKey,
         wantAudio: false,
         aiSpeedMode: _spdMode,
+        targetLang: curLang(),
+        userMemoryNotes: getAiCrossDayMemory(),
         gibberishStreak: Number(aiCallState.gibberishStreak || 0),
         offTopicStreak: Number(aiCallState.offTopicStreak || 0),
         interruptedByUser: !!aiCallState._turnWasInterrupt,
@@ -12573,6 +12800,9 @@ Reply ONLY with valid JSON:
         good_words: reply.good_words || [],
         mood: aiCallState.mood
       });
+        if (reply.englishExample && String(reply.englishExample).trim()) {
+          saveAiCrossDayNote(`[${curLang().toUpperCase()}] ฝึก: ${String(reply.englishExample).trim().slice(0, 40)} (${String(reply.en_th || '').trim().slice(0, 30)})`);
+        }
 
       // Update Pout / Interrupt state cleanly
       const _poutApology = /\b(sorry|forgive|apologize|my bad|coffee|ice cream|treat|go ahead|please)\b/i.test((clean + ' ' + String(reply.heardText || '')).trim());
@@ -13696,18 +13926,19 @@ Reply ONLY with valid JSON:
         const pSorry2 = document.getElementById('btnPoutSorry2');
         if (pSorry2) pSorry2.onclick = () => { unlockMobileAudioOnce(true); handleAiCallSend("Sorry! I'll buy you iced coffee!"); };
 
+        const _teachLang = curLang();
         const btnEnSpk = document.getElementById('btnSubEnSpeak');
         if (btnEnSpk && lastAi && (lastAi.englishExample || lastAi.en)) {
           btnEnSpk.onclick = () => {
             unlockMobileAudioOnce(true);
-            requestAndPlayAiVoice(lastAi.englishExample || lastAi.en, 'en', 1.0, aiCallState.charKey);
+            requestAndPlayAiVoice(lastAi.englishExample || lastAi.en, _teachLang, 1.0, aiCallState.charKey);
           };
         }
         const btnSlow = document.getElementById('btnSubSlow');
         if (btnSlow && lastAi && (lastAi.englishExample || lastAi.en)) {
           btnSlow.onclick = () => {
             unlockMobileAudioOnce(true);
-            requestAndPlayAiVoice(lastAi.englishExample || lastAi.en, 'en', 0.75, aiCallState.charKey);
+            requestAndPlayAiVoice(lastAi.englishExample || lastAi.en, _teachLang, 0.75, aiCallState.charKey);
           };
         }
         const btnToggleDet = document.getElementById('btnToggleAiDetail');

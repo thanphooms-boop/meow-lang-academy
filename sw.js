@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meow-lang-v16-9-instant-voice-zero-freeze-anti-repeat';
+const CACHE_NAME = 'meow-lang-v17-0-3d-orb-flagship-3lang-memory';
 const CORE_ASSETS = [
   './',
   './index.html',

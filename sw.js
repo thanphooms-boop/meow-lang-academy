@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meow-lang-v15-6-ios-audio-decode-fix';
+const CACHE_NAME = 'meow-lang-v16-1-speak-sprint-1min';
 const CORE_ASSETS = [
   './',
   './index.html',

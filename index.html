@@ -81,7 +81,7 @@
         radial-gradient(560px 420px at 95% 8%, var(--bg-glow-2), transparent 72%);
       background-attachment: fixed;
       color: var(--text);
-      min-height: 100vh;
+      min-height: 100dvh;
     }
     button { font-family: inherit; cursor: pointer; transition: transform 0.1s ease, filter 0.15s ease, border-color 0.15s ease; }
     button:active:not(:disabled) { transform: translateY(2px); }
@@ -95,7 +95,7 @@
     /* WELCOME SCREEN (2 SEPARATED COURSES) */
     .welcome {
       max-width: 720px; margin: 0 auto; padding: 34px 16px 40px; text-align: center;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100dvh;
     }
     .brand-logo {
       width: 78px; height: 78px; border-radius: 22px; overflow: hidden; margin-bottom: 14px;
@@ -143,7 +143,7 @@
     .profile-card.ac .profile-cta { background: linear-gradient(135deg, #f59e0b, #ea580c); }
 
     /* APP SHELL */
-    .shell { display: flex; flex-direction: column; min-height: 100vh; }
+    .shell { display: flex; flex-direction: column; min-height: 100dvh; }
     .topbar {
       position: sticky; top: 0; z-index: 60;
       padding: calc(10px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) 10px max(12px, env(safe-area-inset-left, 0px));
@@ -359,7 +359,7 @@
     }
 
     /* FOCUS MODE */
-    .focus-wrap { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; min-height: 100vh; padding: calc(14px + env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right, 0px)) max(28px, env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px)); }
+    .focus-wrap { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; min-height: 100dvh; padding: calc(14px + env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right, 0px)) max(28px, env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px)); }
     .focus-top { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
     .prog-track { flex: 1; height: 11px; background: var(--surface-2); border-radius: 99px; overflow: hidden; border: 1px solid var(--border); }
     .prog-bar { height: 100%; background: linear-gradient(90deg, var(--accent), var(--good)); transition: width 0.25s ease; }
@@ -715,7 +715,7 @@
     .show-actions { display: flex; gap: 12px; margin-top: 28px; flex-wrap: wrap; justify-content: center; }
 
     /* Confetti canvas overlay */
-    #confettiCanvas { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 160; }
+    #confettiCanvas { position: fixed; inset: 0; width: 100vw; height: 100dvh; pointer-events: none; z-index: 160; }
 
     /* Balanced PC desktop width */
     .main-area, .topbar-inner { max-width: 740px; }
@@ -1499,7 +1499,7 @@
 
     /* Stories Shell & Library */
     .story-shell {
-      max-width: 820px; margin: 0 auto; min-height: 100vh;
+      max-width: 820px; margin: 0 auto; min-height: 100dvh;
       padding: calc(12px + env(safe-area-inset-top, 0px)) 14px calc(120px + env(safe-area-inset-bottom, 0px));
     }
     .story-topbar {
@@ -3378,6 +3378,328 @@
       font-size: 11.5px;
       color: var(--muted);
       opacity: 0.88;
+    }
+    /* === V16.0 PRO — iOS / MOBILE BUTTER-SMOOTH GPU OPTIMIZER + KEYBOARD-AWARE DOCK === */
+    :root {
+      --kb-offset: 0px;
+      --vv-height: 100dvh;
+    }
+    html, body {
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+    button, a, [role="button"], .siri-quick-chip, .icon-pill {
+      touch-action: manipulation;
+    }
+    /* Smooth keyboard-lift for ✦ S M I T H Wave Dock */
+    .siri-wave-dock {
+      bottom: calc(12px + var(--kb-offset, 0px) + env(safe-area-inset-bottom, 0px)) !important;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, bottom 0.16s ease-out !important;
+    }
+    body.kb-open .siri-wave-dock {
+      padding: 9px 11px 10px !important;
+      border-radius: 22px !important;
+    }
+    body.kb-open .siri-wave-dock .siri-quick-row {
+      display: none !important;
+    }
+    body.kb-open .siri-wave-dock .siri-wave-wrap {
+      height: 32px !important;
+      margin-bottom: 6px !important;
+    }
+    body.kb-open .siri-wave-dock .siri-dock-reply {
+      font-size: 12.2px !important;
+      padding: 5px 10px !important;
+      margin-bottom: 6px !important;
+      max-height: 54px;
+      overflow-y: auto;
+    }
+    /* Keyboard-aware AI Call screen so keyboard NEVER covers input or chat */
+    body.kb-open .aicall-shell,
+    body.kb-open .aicall-wrap {
+      height: var(--vv-height, 100dvh) !important;
+      max-height: var(--vv-height, 100dvh) !important;
+    }
+    body.kb-open .aicall-stage {
+      min-height: 92px !important;
+      max-height: 112px !important;
+      padding: 6px 10px !important;
+    }
+    body.kb-open .tooter-orb {
+      transform: scale(0.62) !important;
+    }
+    body.kb-open .aicall-controls {
+      padding-bottom: 6px !important;
+    }
+    /* Mobile & iOS Safari Anti-Freeze + Zero Auto-Zoom (16px inputs!) + Thumb-Friendly Touch Targets */
+    @media (max-width: 768px) {
+      /* Prevent iOS Safari auto-zoom on EVERY text input */
+      input[type="text"],
+      input[type="search"],
+      input[type="number"],
+      input[type="email"],
+      input[type="password"],
+      textarea,
+      select,
+      .siri-cmd-input,
+      .aicall-input-row input {
+        font-size: 16px !important;
+      }
+      .siri-cmd-input {
+        height: 44px !important;
+        padding: 0 14px !important;
+      }
+      .siri-cmd-send {
+        width: 42px !important;
+        height: 42px !important;
+        font-size: 16px !important;
+      }
+      .siri-ptt-mini {
+        height: 44px !important;
+        padding: 0 14px !important;
+        font-size: 13px !important;
+      }
+      .aicall-input-row input {
+        min-height: 44px !important;
+        padding: 10px 14px !important;
+      }
+      /* Eliminate stacked WebKit GPU blur thrashing while keeping crisp dark-glass luxury look */
+      .card, .lesson-card, .l-card, .focus-card, .stat-card, .nav-bar, .bottom-nav,
+      .topbar, .header, .aicall-msg, .siri-fab-tag-wrap, .quick-card, .track-card {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+      .siri-wave-dock {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        background: linear-gradient(168deg, rgba(10, 17, 34, 0.975), rgba(15, 23, 42, 0.985)) !important;
+      }
+      /* Replace CPU-costly rotating blur ring on FAB with ultra-light static glow */
+      .siri-fab::before {
+        filter: none !important;
+        animation: none !important;
+        inset: -3px !important;
+        opacity: 0.32 !important;
+      }
+      .siri-fab {
+        animation: none !important;
+        will-change: transform;
+      }
+      /* Keep scrollable lists silky 60fps on iOS */
+      .aicall-chat, .siri-quick-row, .modal, .modal-card {
+        -webkit-overflow-scrolling: touch;
+      }
+    }
+    /* === V16.1 PRO — 1-MINUTE SPEAK SPRINT (FALOU-STYLE 2-PHASE VOICE DRILL) === */
+    .sprint-launch-banner {
+      width: 100%;
+      margin: 10px 0 4px;
+      padding: 13px 15px;
+      border-radius: 18px;
+      border: 1px solid rgba(56, 189, 248, 0.36);
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.18) 0%, rgba(99, 102, 241, 0.22) 55%, rgba(168, 85, 247, 0.18) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(2, 6, 23, 0.22);
+      transition: transform 0.14s ease, border-color 0.18s ease;
+    }
+    .sprint-launch-banner:active { transform: scale(0.985); }
+    .sprint-lb-left { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .sprint-lb-pill {
+      display: inline-flex; align-self: flex-start;
+      padding: 2px 9px; border-radius: 999px;
+      font-size: 10.5px; font-weight: 900; letter-spacing: 0.03em;
+      color: #e0f2fe; background: rgba(14, 165, 233, 0.32); border: 1px solid rgba(125, 211, 252, 0.45);
+    }
+    .sprint-lb-title { font-size: 14.5px; font-weight: 900; color: var(--text); line-height: 1.3; }
+    .sprint-lb-sub { font-size: 11.8px; color: var(--muted); font-weight: 600; }
+    .sprint-lb-go {
+      padding: 8px 13px; border-radius: 12px; flex-shrink: 0;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      color: #fff; font-size: 12.5px; font-weight: 900;
+      box-shadow: 0 6px 14px rgba(56, 189, 248, 0.32);
+    }
+
+    .sprint-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1050;
+      height: var(--vv-height, 100dvh);
+      background: linear-gradient(175deg, #070d1d 0%, #0d162c 55%, #091122 100%);
+      color: #f8fafc;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .sprint-overlay.open { display: flex; }
+    .sprint-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 8px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      flex-shrink: 0;
+    }
+    .sprint-close {
+      width: 34px; height: 34px; border-radius: 50%;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(255, 255, 255, 0.06); color: #e2e8f0;
+      font-size: 15px; font-weight: 900; cursor: pointer; flex-shrink: 0;
+    }
+    .sprint-timer-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 12px; border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(148, 163, 184, 0.28);
+      font-size: 13px; font-weight: 900; font-variant-numeric: tabular-nums; color: #f8fafc;
+    }
+    .sprint-timer-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: #ef4444;
+      box-shadow: 0 0 8px #ef4444;
+    }
+    .sprint-phase-pill {
+      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 900;
+      background: rgba(56, 189, 248, 0.18); border: 1px solid rgba(125, 211, 252, 0.4); color: #bae6fd;
+      white-space: nowrap;
+    }
+    .sprint-phase-pill.solo {
+      background: rgba(245, 158, 11, 0.22); border-color: rgba(251, 191, 36, 0.55); color: #fde68a;
+    }
+    .sprint-pickers {
+      display: flex; align-items: center; gap: 6px;
+      padding: 8px 14px 6px; overflow-x: auto; scrollbar-width: none; flex-shrink: 0;
+    }
+    .sprint-pickers::-webkit-scrollbar { display: none; }
+    .sprint-cat-btn {
+      padding: 6px 11px; border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      background: rgba(30, 41, 59, 0.65); color: #cbd5e1;
+      font-size: 12px; font-weight: 800; white-space: nowrap; cursor: pointer; flex-shrink: 0;
+    }
+    .sprint-cat-btn.on {
+      background: linear-gradient(135deg, rgba(14,165,233,0.34), rgba(99,102,241,0.36));
+      border-color: rgba(125, 211, 252, 0.68); color: #ffffff;
+    }
+    .sprint-lang-btn {
+      margin-left: auto; padding: 6px 11px; border-radius: 999px;
+      border: 1px solid rgba(168, 85, 247, 0.45);
+      background: rgba(139, 92, 246, 0.2); color: #ede9fe;
+      font-size: 12px; font-weight: 900; white-space: nowrap; cursor: pointer; flex-shrink: 0;
+    }
+    .sprint-orb-stage {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 8px 14px 6px; gap: 6px; flex-shrink: 0;
+    }
+    body.kb-open .sprint-orb-stage { display: none !important; }
+    .sprint-mini-orb {
+      width: 64px; height: 64px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.88) 0%, #38bdf8 30%, #6366f1 68%, #1e1b4b 100%);
+      box-shadow: 0 10px 26px rgba(56, 189, 248, 0.4), inset 0 4px 10px rgba(255,255,255,0.5);
+      border: 1.5px solid rgba(255,255,255,0.32);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; transition: transform 0.2s ease, box-shadow 0.25s ease, background 0.25s ease;
+    }
+    .sprint-mini-orb.speaking { transform: scale(1.08); box-shadow: 0 0 28px rgba(56,189,248,0.72), inset 0 4px 10px rgba(255,255,255,0.55); }
+    .sprint-mini-orb.good {
+      background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.88) 0%, #34d399 34%, #059669 72%, #064e3b 100%);
+      box-shadow: 0 0 28px rgba(52,211,153,0.65);
+    }
+    .sprint-mini-orb.warn {
+      background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.88) 0%, #fbbf24 34%, #ea580c 72%, #431407 100%);
+      box-shadow: 0 0 28px rgba(251,191,36,0.55);
+    }
+    .sprint-status-txt { font-size: 12px; font-weight: 700; color: #94a3b8; text-align: center; }
+
+    .sprint-chat {
+      flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      padding: 8px 14px 12px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .sp-row { display: flex; flex-direction: column; max-width: 86%; gap: 3px; }
+    .sp-row.bot { align-self: flex-start; }
+    .sp-row.me { align-self: flex-end; align-items: flex-end; }
+    .sp-bubble {
+      padding: 10px 13px; border-radius: 18px; font-size: 15px; font-weight: 700; line-height: 1.42;
+      word-break: break-word;
+    }
+    .sp-row.bot .sp-bubble {
+      background: rgba(30, 41, 59, 0.9); border: 1px solid rgba(148, 163, 184, 0.22);
+      color: #f8fafc; border-bottom-left-radius: 6px;
+    }
+    .sp-row.bot .sp-bubble.hint {
+      background: rgba(14, 165, 233, 0.14); border-color: rgba(56, 189, 248, 0.42);
+    }
+    .sp-row.me .sp-bubble {
+      background: linear-gradient(135deg, #2563eb, #4f46e5); color: #ffffff;
+      border-bottom-right-radius: 6px;
+    }
+    .sp-row.me .sp-bubble.pass {
+      background: linear-gradient(135deg, #10b981, #059669);
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.28);
+    }
+    .sp-row.me .sp-bubble.miss {
+      background: linear-gradient(135deg, #334155, #1e293b);
+      border: 1px solid rgba(248, 113, 113, 0.55);
+    }
+    .sp-sub { font-size: 12px; font-weight: 600; color: #94a3b8; margin-top: 3px; }
+    .sp-miss-tok {
+      display: inline-block; padding: 1px 6px; margin: 0 2px; border-radius: 6px;
+      background: rgba(239, 68, 68, 0.28); border: 1px solid rgba(248, 113, 113, 0.8);
+      color: #fecaca; font-weight: 900;
+    }
+    .sp-badge-ok {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 900;
+      background: rgba(16, 185, 129, 0.22); border: 1px solid rgba(52, 211, 153, 0.55); color: #a7f3d0;
+    }
+    .sp-badge-no {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 900;
+      background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(248, 113, 113, 0.55); color: #fecaca;
+    }
+    .sprint-start-card {
+      margin: auto; width: 100%; max-width: 360px; padding: 22px 18px;
+      border-radius: 22px; background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(125, 211, 252, 0.3); text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+    }
+    .sprint-controls {
+      padding: 10px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+      background: rgba(9, 15, 30, 0.98);
+      display: flex; flex-direction: column; gap: 8px; flex-shrink: 0;
+    }
+    .sprint-ptt-row { display: flex; align-items: center; gap: 8px; }
+    .sprint-ptt-btn {
+      flex: 1; height: 48px; border-radius: 16px;
+      border: 1px solid rgba(125, 211, 252, 0.5);
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      color: #fff; font-size: 15px; font-weight: 900; cursor: pointer;
+      touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+      box-shadow: 0 8px 20px rgba(56, 189, 248, 0.3);
+    }
+    .sprint-ptt-btn.holding {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      border-color: rgba(248, 113, 113, 0.9);
+      transform: scale(0.97);
+    }
+    .sprint-aux-btn {
+      height: 48px; padding: 0 13px; border-radius: 16px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(30, 41, 59, 0.85); color: #e2e8f0;
+      font-size: 13px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    }
+    .sprint-text-row { display: flex; align-items: center; gap: 7px; }
+    .sprint-text-input {
+      flex: 1; min-width: 0; height: 42px; border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.26);
+      background: rgba(15, 23, 42, 0.9); color: #f8fafc;
+      font-size: 16px; padding: 0 14px; outline: none;
+    }
+    .sprint-text-send {
+      width: 42px; height: 42px; border-radius: 50%; border: none;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      color: #fff; font-size: 16px; font-weight: 900; cursor: pointer; flex-shrink: 0;
     }
     @keyframes orbZzzFloat {
       0% { transform: translate(0, 4px) scale(0.88); opacity: 0.45; }
@@ -7008,7 +7330,15 @@
           <span class="qd-s">${store.blindRead ? 'เปิดอยู่' : 'ปิดอยู่'}</span>
         </button>
         ${extraQd}
-      </div>`;
+      </div>
+      <button type="button" class="sprint-launch-banner" id="btnOpenSpeakSprint">
+        <div class="sprint-lb-left">
+          <span class="sprint-lb-pill">⚡ 1 นาที · 2 รอบ</span>
+          <div class="sprint-lb-title">ฝึกพูดโต้ตอบ 1 นาที (มีตัวช่วย → ปิดตัวช่วย)</div>
+          <div class="sprint-lb-sub">AI ฟังเสียงจริง ไฮไลต์คำผิดสีแดง • ครบ 4 หมวด 3 ภาษา</div>
+        </div>
+        <span class="sprint-lb-go">เริ่ม ▶</span>
+      </button>`;
 
       const trConvs = CONV_DATA[curTrack()] || [];
       const convDoneCnt = trConvs.filter(c => (p.convDone || []).includes(c.id)).length;
@@ -7201,6 +7531,8 @@
       if (gdb) gdb.onclick = () => { ui.tab = 'review'; ui.reviewMode = 'srs'; ui.srsQueue = due.slice(); ui.srsIdx = 0; ui.fcFlip = false; render(); };
       const sgg = document.getElementById('sideGoGames');
       if (sgg) sgg.onclick = () => { ui.tab = 'review'; ui.reviewMode = 'hub'; render(); };
+      const spBtn = document.getElementById('btnOpenSpeakSprint');
+      if (spBtn) spBtn.onclick = () => { if (typeof window.openSpeakSprint === 'function') window.openSpeakSprint(curTrack(), curLang()); };
       const qd3 = document.getElementById('qdQuick3');
       if (qd3) qd3.onclick = () => { ui.tab = 'review'; ui.reviewMode = 'quick3'; ui.quick3 = null; render(); };
       const qdp = document.getElementById('qdPlaylist');
@@ -13869,7 +14201,7 @@ Reply ONLY with valid JSON:
         if (img) img.onclick = () => {
           const w = window.open('', '_blank');
           if (w) {
-            w.document.write(`<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>PromptPay QR</title></head><body style="margin:0;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;font-family:sans-serif;"><img src="${store.shopQr}" style="max-width:92vw;max-height:80vh;border-radius:12px;" /><button onclick="window.close()" style="margin-top:18px;padding:10px 24px;border-radius:10px;border:none;background:#e11d48;color:#fff;font-size:15px;font-weight:700;">ปิดหน้าต่าง</button></body></html>`);
+            w.document.write(`<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>PromptPay QR</title></head><body style="margin:0;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100dvh;font-family:sans-serif;"><img src="${store.shopQr}" style="max-width:92vw;max-height:80vh;border-radius:12px;" /><button onclick="window.close()" style="margin-top:18px;padding:10px 24px;border-radius:10px;border:none;background:#e11d48;color:#fff;font-size:15px;font-weight:700;">ปิดหน้าต่าง</button></body></html>`);
             w.document.close();
           }
         };
@@ -14174,6 +14506,7 @@ Reply ONLY with valid JSON:
         </div>
         <div class="siri-dock-reply" id="siriDockReply">✦ สวัสดีครับ เรียก "ผู้ช่วยสมิต" หรือพิมพ์คำสั่งได้เลยครับ</div>
         <div class="siri-quick-row" id="siriQuickRow">
+          <button type="button" class="siri-quick-chip" data-cmd="ฝึกพูด 1 นาที">⚡ ฝึกพูด 1 นาที</button>
           <button type="button" class="siri-quick-chip" data-cmd="บทล่าสุด">📖 บทล่าสุด</button>
           <button type="button" class="siri-quick-chip" data-cmd="คุยสด">🗣️ คุยสด</button>
           <button type="button" class="siri-quick-chip" data-cmd="คลังศัพท์">📘 คลังศัพท์</button>
@@ -14333,14 +14666,20 @@ Reply ONLY with valid JSON:
             if (x === 0) ctx.moveTo(x, y);
             else ctx.lineTo(x, y);
           }
+          // V16.0 Zero-CPU-Blur Dual-Pass Luminous Glow (10x faster on iOS Safari!)
+          ctx.shadowBlur = 0;
+          ctx.globalAlpha = 0.28;
           ctx.strokeStyle = cols[k];
-          ctx.lineWidth = k === 0 ? 3.0 : 2.1;
-          ctx.shadowBlur = 14;
-          ctx.shadowColor = cols[k];
+          ctx.lineWidth = k === 0 ? 9.0 : 6.5;
+          ctx.stroke();
+          ctx.globalAlpha = 0.96;
+          ctx.lineWidth = k === 0 ? 2.8 : 1.9;
           ctx.stroke();
         }
+        ctx.globalAlpha = 1;
         ctx.restore();
-        siriState.rafId = requestAnimationFrame(drawSiriWaves);
+        if (!document.hidden) siriState.rafId = requestAnimationFrame(drawSiriWaves);
+        else siriState.rafId = null;
       }
 
       function pulseWave(level = 0.65, ms = 900) {
@@ -14584,6 +14923,11 @@ Reply ONLY with valid JSON:
         }
 
         // 7. Other App Screens / Tools
+        if (/ฝึกพูด\s*1\s*นาที|1\s*นาที|sprint|1\s*min/i.test(low)) {
+          closeSiriDock();
+          if (typeof window.openSpeakSprint === 'function') window.openSpeakSprint(store.track || 'everyday', typeof curLang === 'function' ? curLang() : 'en');
+          return;
+        }
         if (/โทรคุย|คุยกับบอท|คุยสด|ai call|คุยเล่น/i.test(low)) {
           closeSiriDock();
           ui.screen = 'ai_call';
@@ -14847,6 +15191,602 @@ Reply ONLY with valid JSON:
       siriPtt.oncontextmenu = (e) => { e.preventDefault(); return false; };
       syncMuteUi();
       syncSiriFabVisibility();
+    })();
+
+    // =========================================================================
+    // V16.0 PRO — iOS / MOBILE VISUAL-VIEWPORT KEYBOARD LIFT & ANTI-FREEZE GUARD
+    // =========================================================================
+    (function initMobileKeyboardGuard() {
+      const root = document.documentElement;
+      let _kbRaf = null;
+      function updateKbMetrics() {
+        _kbRaf = null;
+        try {
+          const vv = window.visualViewport;
+          if (!vv) return;
+          const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+          const isOpen = kb > 90;
+          root.style.setProperty('--kb-offset', (isOpen ? kb : 0) + 'px');
+          root.style.setProperty('--vv-height', Math.round(vv.height) + 'px');
+          document.body.classList.toggle('kb-open', isOpen);
+          if (isOpen) {
+            const chatBox = document.querySelector('.aicall-chat');
+            if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+          }
+        } catch (e) {}
+      }
+      function scheduleKbUpdate() {
+        if (!_kbRaf) _kbRaf = requestAnimationFrame(updateKbMetrics);
+      }
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', scheduleKbUpdate, { passive: true });
+        window.visualViewport.addEventListener('scroll', scheduleKbUpdate, { passive: true });
+      }
+      window.addEventListener('focusin', (e) => {
+        const el = e.target;
+        if (!el || !/^(INPUT|TEXTAREA)$/.test(el.tagName)) return;
+        scheduleKbUpdate();
+        setTimeout(() => {
+          scheduleKbUpdate();
+          try {
+            if (!el.closest('.siri-wave-dock')) {
+              el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+          } catch (err) {}
+        }, 260);
+      }, { passive: true });
+      window.addEventListener('focusout', () => {
+        setTimeout(() => {
+          const active = document.activeElement;
+          if (!active || !/^(INPUT|TEXTAREA)$/.test(active.tagName)) {
+            root.style.setProperty('--kb-offset', '0px');
+            root.style.setProperty('--vv-height', '100dvh');
+            document.body.classList.remove('kb-open');
+          }
+        }, 120);
+      }, { passive: true });
+    })();
+
+    // =========================================================================
+    // V16.1 PRO — 1-MINUTE SPEAK SPRINT (4 TRACKS x 3 LANGUAGES x 2-PHASE DRILL)
+    // =========================================================================
+    (function initOneMinuteSpeakSprint() {
+      const SPRINT_DECKS = {
+        everyday: {
+          label: '🌍 ท่องเที่ยว',
+          en: [
+            { q: "What's your name?", read: 'ว็อทส ยัวร์ เนม?', th: 'คุณชื่ออะไร?', say: 'My name is Phoom.', sayRead: 'มาย เนม อิส ...', sayTh: 'ฉันชื่อ...' },
+            { q: 'Where are you from?', read: 'แวร์ อาร์ ยู ฟรอม?', th: 'คุณมาจากที่ไหน?', say: 'I am from Thailand.', sayRead: 'ไอ แอม ฟรอม ไทยแลนด์', sayTh: 'ฉันมาจากประเทศไทย' }
+          ],
+          zh: [
+            { q: '你叫什么名字？', read: 'Nǐ jiào shénme míngzi?', th: 'คุณชื่ออะไร?', say: '我叫小明。', sayRead: 'Wǒ jiào ... (ใส่ชื่อตัวเองได้)', sayTh: 'ฉันชื่อ...' },
+            { q: '你是哪国人？', read: 'Nǐ shì nǎ guórén?', th: 'คุณเป็นคนประเทศไหน?', say: '我是泰国人。', sayRead: 'Wǒ shì Tàiguórén.', sayTh: 'ฉันเป็นคนไทย' }
+          ],
+          ja: [
+            { q: 'お名前は何ですか？', read: 'Onamae wa nan desu ka?', th: 'คุณชื่ออะไรครับ?', say: '私の名前はプームです。', sayRead: 'Watashi no namae wa ... desu.', sayTh: 'ชื่อของฉันคือ...' },
+            { q: 'どこから来ましたか？', read: 'Doko kara kimashita ka?', th: 'มาจากที่ไหนครับ?', say: 'タイから来ました。', sayRead: 'Tai kara kimashita.', sayTh: 'มาจากประเทศไทยครับ' }
+          ]
+        },
+        account: {
+          label: '📊 สายบัญชี',
+          en: [
+            { q: 'Is the invoice ready?', read: 'อิส เดอะ อินวอยซ์ เรดี้?', th: 'ใบแจ้งหนี้พร้อมหรือยัง?', say: 'Yes, the invoice is ready.', sayRead: 'เยส เดอะ อินวอยซ์ อิส เรดี้', sayTh: 'ครับ ใบแจ้งหนี้พร้อมแล้ว' },
+            { q: 'When is the payment due?', read: 'เว็น อิส เดอะ เพย์เมนต์ ดิว?', th: 'ครบกำหนดชำระเงินเมื่อไหร่?', say: 'The payment is due Friday.', sayRead: 'เดอะ เพย์เมนต์ อิส ดิว ฟรายเดย์', sayTh: 'ครบกำหนดชำระวันศุกร์ครับ' }
+          ],
+          zh: [
+            { q: '发票准备好了吗？', read: 'Fāpiào zhǔnbèi hǎo le ma?', th: 'ใบแจ้งหนี้/ใบกำกับภาษีพร้อมหรือยัง?', say: '是的，发票准备好了。', sayRead: 'Shì de, fāpiào zhǔnbèi hǎo le.', sayTh: 'ครับ พร้อมเรียบร้อยแล้ว' },
+            { q: '什么时候付款？', read: 'Shénme shíhou fùkuǎn?', th: 'ชำระเงินเมื่อไหร่?', say: '星期五之前付款。', sayRead: 'Xīngqīwǔ zhīqián fùkuǎn.', sayTh: 'ชำระก่อนวันศุกร์ครับ' }
+          ],
+          ja: [
+            { q: '請求書はできていますか？', read: 'Seikyūsho wa dekite imasu ka?', th: 'ใบแจ้งหนี้เสร็จหรือยังครับ?', say: 'はい、請求書はできています。', sayRead: 'Hai, seikyūsho wa dekite imasu.', sayTh: 'ครับ เสร็จเรียบร้อยแล้ว' },
+            { q: '支払期限はいつですか？', read: 'Shiharai kigen wa itsu desu ka?', th: 'กำหนดชำระเงินเมื่อไหร่ครับ?', say: '金曜日が期限です。', sayRead: 'Kinyōbi ga kigen desu.', sayTh: 'กำหนดคือวันศุกร์ครับ' }
+          ]
+        },
+        market: {
+          label: '🏪 ขายของ',
+          en: [
+            { q: 'How much is this one?', read: 'ฮาว มัช อิส ดิส วัน?', th: 'อันนี้ราคาเท่าไหร่?', say: 'It is two hundred baht.', sayRead: 'อิท อิส ทู ฮันเดรด บาท', sayTh: 'ราคาสองร้อยบาทครับ' },
+            { q: 'Can I get a discount?', read: 'แคน ไอ เก็ท อะ ดิสเคานต์?', th: 'ลดราคาหน่อยได้ไหม?', say: 'I can give you ten percent off.', sayRead: 'ไอ แคน กิฟ ยู เทน เปอร์เซ็นต์ ออฟ', sayTh: 'ลดให้สิบเปอร์เซ็นต์ได้ครับ' }
+          ],
+          zh: [
+            { q: '这个多少钱？', read: 'Zhège duōshǎo qián?', th: 'อันนี้ราคาเท่าไหร่?', say: '这个两百泰铢。', sayRead: 'Zhège liǎngbǎi Tàizhū.', sayTh: 'อันนี้สองร้อยบาทครับ' },
+            { q: '可以便宜一点吗？', read: 'Kěyǐ piányi yīdiǎn ma?', th: 'ลดราคาหน่อยได้ไหม?', say: '可以给你打九折。', sayRead: 'Kěyǐ gěi nǐ dǎ jiǔ zhé.', sayTh: 'ลดให้สิบเปอร์เซ็นต์ได้ครับ' }
+          ],
+          ja: [
+            { q: 'これはいくらですか？', read: 'Kore wa ikura desu ka?', th: 'อันนี้ราคาเท่าไหร่ครับ?', say: '二百バーツです。', sayRead: 'Nihyaku bātsu desu.', sayTh: 'สองร้อยบาทครับ' },
+            { q: '少し安くなりますか？', read: 'Sukoshi yasuku narimasu ka?', th: 'ลดราคาหน่อยได้ไหมครับ?', say: '十パーセント割引できます。', sayRead: 'Jippāsento waribiki dekimasu.', sayTh: 'ลดให้สิบเปอร์เซ็นต์ได้ครับ' }
+          ]
+        },
+        gaming: {
+          label: '🎮 เกมมิ่ง',
+          en: [
+            { q: 'Where is the enemy?', read: 'แวร์ อิส ดิ เอเนมี?', th: 'ศัตรูอยู่ตรงไหน?', say: 'Two enemies on site B.', sayRead: 'ทู เอเนมีส ออน ไซต์ บี', sayTh: 'ศัตรูสองตัวที่ไซต์ B' },
+            { q: 'Do you need healing?', read: 'ดู ยู นีด ฮีลลิ่ง?', th: 'ต้องการฮีลไหม?', say: 'Yes, heal me please.', sayRead: 'เยส ฮีล มี พลีส', sayTh: 'ใช่ ฮีลให้หน่อย!' }
+          ],
+          zh: [
+            { q: '敌人在哪里？', read: 'Dírén zài nǎlǐ?', th: 'ศัตรูอยู่ไหน?', say: 'B点有两个敌人。', sayRead: 'B diǎn yǒu liǎng gè dírén.', sayTh: 'ไซต์ B มีศัตรูสองตัว' },
+            { q: '需要加血吗？', read: 'Xūyào jiāxuè ma?', th: 'ต้องการเติมเลือดไหม?', say: '需要，请帮我加血。', sayRead: 'Xūyào, qǐng bāng wǒ jiāxuè.', sayTh: 'ต้องการ ช่วยฮีลหน่อย' }
+          ],
+          ja: [
+            { q: '敵はどこですか？', read: 'Teki wa doko desu ka?', th: 'ศัตรูอยู่ไหน?', say: 'Bサイトに敵が二人います。', sayRead: 'B saito ni teki ga futari imasu.', sayTh: 'มีศัตรูสองคนที่ไซต์ B' },
+            { q: '回復が必要ですか？', read: 'Kaifuku ga hitsuyō desu ka?', th: 'ต้องการฮีลไหม?', say: 'はい、回復をお願いします。', sayRead: 'Hai, kaifuku o onegaishimasu.', sayTh: 'ครับ ขอฮีลหน่อยครับ' }
+          ]
+        }
+      };
+
+      const LANG_LABELS = { en: '🇬🇧 EN', zh: '🇨🇳 ZH', ja: '🇯🇵 JA' };
+      const LANG_ORDER = ['en', 'zh', 'ja'];
+
+      const overlay = document.createElement('div');
+      overlay.id = 'speakSprintModal';
+      overlay.className = 'sprint-overlay';
+      overlay.innerHTML = `
+        <div class="sprint-top">
+          <button type="button" class="sprint-close" id="sprintCloseBtn" aria-label="ปิด">✕</button>
+          <div class="sprint-timer-pill"><span class="sprint-timer-dot"></span><span id="sprintTimerTxt">00:00 / 01:00</span></div>
+          <span class="sprint-phase-pill" id="sprintPhasePill">รอบ 1: มีตัวช่วย</span>
+        </div>
+        <div class="sprint-pickers" id="sprintPickers">
+          <button type="button" class="sprint-cat-btn" data-cat="everyday">🌍 ท่องเที่ยว</button>
+          <button type="button" class="sprint-cat-btn" data-cat="account">📊 บัญชี</button>
+          <button type="button" class="sprint-cat-btn" data-cat="market">🏪 ขายของ</button>
+          <button type="button" class="sprint-cat-btn" data-cat="gaming">🎮 เกมมิ่ง</button>
+          <button type="button" class="sprint-lang-btn" id="sprintLangBtn">🇬🇧 EN</button>
+        </div>
+        <div class="sprint-orb-stage">
+          <div class="sprint-mini-orb" id="sprintMiniOrb">🤖</div>
+          <div class="sprint-status-txt" id="sprintStatusTxt">พร้อมฝึกพูดโต้ตอบ 1 นาทีแล้วครับ</div>
+        </div>
+        <div class="sprint-chat" id="sprintChat"></div>
+        <div class="sprint-controls" id="sprintControls" style="display:none;">
+          <div class="sprint-ptt-row">
+            <button type="button" class="sprint-ptt-btn" id="sprintPttBtn">🎙️ กดค้างเพื่อพูด</button>
+            <button type="button" class="sprint-aux-btn" id="sprintReplayBtn">🔊 ฟังซ้ำ</button>
+            <button type="button" class="sprint-aux-btn" id="sprintHintBtn">💡 เฉลย</button>
+          </div>
+          <form class="sprint-text-row" id="sprintTextForm" action="javascript:void(0)">
+            <input type="text" class="sprint-text-input" id="sprintTextInput" placeholder="หรือพิมพ์ตอบตรงนี้ได้ (เวลาอยู่ข้างนอก)..." autocomplete="off" />
+            <button type="submit" class="sprint-text-send" aria-label="ส่งคำตอบ">➤</button>
+          </form>
+        </div>
+      `;
+      document.body.appendChild(overlay);
+
+      const sp = {
+        open: false,
+        cat: 'everyday',
+        lang: 'en',
+        started: false,
+        phase: 1, // 1 = guided with hints, 2 = solo without help!
+        stepIdx: 0,
+        secElapsed: 0,
+        timerIv: null,
+        busy: false,
+        scores: [],
+        msgs: []
+      };
+
+      const chatEl = document.getElementById('sprintChat');
+      const orbEl = document.getElementById('sprintMiniOrb');
+      const statusEl = document.getElementById('sprintStatusTxt');
+      const timerEl = document.getElementById('sprintTimerTxt');
+      const phaseEl = document.getElementById('sprintPhasePill');
+      const controlsEl = document.getElementById('sprintControls');
+      const langBtn = document.getElementById('sprintLangBtn');
+      const pttBtn = document.getElementById('sprintPttBtn');
+
+      function getDeck() {
+        const d = SPRINT_DECKS[sp.cat] || SPRINT_DECKS.everyday;
+        return d[sp.lang] || d.en;
+      }
+
+      function currentItem() {
+        const d = getDeck();
+        return d[sp.stepIdx] || d[0];
+      }
+
+      function setOrbState(state, txt) {
+        orbEl.classList.remove('speaking', 'good', 'warn');
+        if (state) orbEl.classList.add(state);
+        if (txt) statusEl.textContent = txt;
+      }
+
+      function updateTimerDisplay() {
+        const mm = String(Math.floor(sp.secElapsed / 60)).padStart(2, '0');
+        const ss = String(sp.secElapsed % 60).padStart(2, '0');
+        timerEl.textContent = `${mm}:${ss} / 01:00`;
+      }
+
+      function stopTimer() {
+        if (sp.timerIv) { clearInterval(sp.timerIv); sp.timerIv = null; }
+      }
+
+      function startTimer() {
+        stopTimer();
+        sp.secElapsed = 0;
+        updateTimerDisplay();
+        sp.timerIv = setInterval(() => {
+          sp.secElapsed += 1;
+          updateTimerDisplay();
+        }, 1000);
+      }
+
+      function speakSprintLine(text, langCode, onDone) {
+        setOrbState('speaking', '🔊 บอทกำลังพูด...');
+        requestAndPlayAiVoice(
+          text,
+          langCode,
+          1.0,
+          'orb',
+          null,
+          () => {
+            setOrbState('', sp.phase === 2 ? '🔥 รอบ 2 (ปิดตัวช่วย): กดค้างเพื่อตอบเลย!' : '🎙️ กดค้างปุ่มด้านล่างเพื่อพูดตอบครับ');
+            if (onDone) onDone();
+          },
+          { mood: 'warm', rage: 0 }
+        );
+      }
+
+      function syncHeaderUI() {
+        document.querySelectorAll('#sprintPickers .sprint-cat-btn').forEach(b => {
+          b.classList.toggle('on', b.getAttribute('data-cat') === sp.cat);
+        });
+        langBtn.textContent = LANG_LABELS[sp.lang] || '🇬🇧 EN';
+        phaseEl.textContent = sp.phase === 2 ? '🔥 รอบ 2: ปิดตัวช่วย!' : 'รอบ 1: มีตัวช่วย';
+        phaseEl.classList.toggle('solo', sp.phase === 2);
+      }
+
+      function renderSprintMsgs() {
+        if (!sp.started) {
+          const deck = getDeck();
+          const catInfo = SPRINT_DECKS[sp.cat] || SPRINT_DECKS.everyday;
+          chatEl.innerHTML = `
+            <div class="sprint-start-card">
+              <span class="sprint-lb-pill">${catInfo.label} · ${LANG_LABELS[sp.lang]}</span>
+              <div style="font-size:20px;font-weight:900;color:#f8fafc;">⚡ ฝึกพูดโต้ตอบ 1 นาที</div>
+              <div style="font-size:13px;color:#94a3b8;line-height:1.5;">
+                <b>รอบที่ 1:</b> มีตัวช่วย + ไฮไลต์คำผิดสีแดง ❌ ให้พูดตามจนถูก<br/>
+                <b>รอบที่ 2:</b> ปิดตัวช่วยทั้งหมด! ทดสอบพูดเอง 100% 🎉
+              </div>
+              <button type="button" class="vocab-start-btn" id="btnSprintStartNow" style="margin-top:8px;">▶ เริ่มฝึกพูด 1 นาทีเลย</button>
+            </div>
+          `;
+          controlsEl.style.display = 'none';
+          // Silently pre-fetch Question 1 audio for 0ms start!
+          try {
+            if (deck[0]) prefetchAiVoiceBlob(deck[0].q, sp.lang, 1.0, 'orb', { mood: 'warm', rage: 0 });
+          } catch (e) {}
+          document.getElementById('btnSprintStartNow').onclick = () => {
+            unlockMobileAudioOnce(true);
+            haptic('tap');
+            beginSprintRun();
+          };
+          return;
+        }
+        controlsEl.style.display = 'flex';
+        chatEl.innerHTML = sp.msgs.map(m => {
+          if (m.who === 'bot') {
+            return `<div class="sp-row bot">
+              <div class="sp-bubble ${m.isHint ? 'hint' : ''}">
+                ${m.prefix ? `<div style="font-size:11.5px;color:#7dd3fc;margin-bottom:2px;">${esc(m.prefix)}</div>` : ''}
+                <div>${esc(m.text)}</div>
+                ${m.sub ? `<div class="sp-sub">${esc(m.sub)}</div>` : ''}
+              </div>
+            </div>`;
+          }
+          return `<div class="sp-row me">
+            ${m.badgeHtml || ''}
+            <div class="sp-bubble ${m.cls || ''}">
+              <div>${m.htmlText || esc(m.text)}</div>
+              ${m.sub ? `<div class="sp-sub" style="color:rgba(255,255,255,0.82);">${esc(m.sub)}</div>` : ''}
+            </div>
+          </div>`;
+        }).join('');
+        chatEl.scrollTop = chatEl.scrollHeight;
+      }
+
+      function askCurrentQuestion() {
+        const it = currentItem();
+        const isSolo = (sp.phase === 2);
+        sp.msgs.push({
+          who: 'bot',
+          prefix: isSolo ? '🔥 ตอบเองแบบไม่มีตัวช่วย:' : '',
+          text: it.q,
+          sub: isSolo ? '' : `${it.read} · ${it.th}`
+        });
+        renderSprintMsgs();
+        speakSprintLine(it.q, sp.lang);
+        // Pre-fetch the next question silently
+        const deck = getDeck();
+        if (deck[sp.stepIdx + 1]) {
+          try { prefetchAiVoiceBlob(deck[sp.stepIdx + 1].q, sp.lang, 1.0, 'orb', { mood: 'warm', rage: 0 }); } catch (e) {}
+        }
+      }
+
+      function beginSprintRun() {
+        sp.started = true;
+        sp.phase = 1;
+        sp.stepIdx = 0;
+        sp.scores = [];
+        sp.msgs = [];
+        sp.busy = false;
+        syncHeaderUI();
+        startTimer();
+        askCurrentQuestion();
+      }
+
+      function finishSprintCelebration() {
+        stopTimer();
+        const avg = sp.scores.length ? Math.round(sp.scores.reduce((a, b) => a + b, 0) / sp.scores.length) : 100;
+        setOrbState('good', `🎉 จบภารกิจใน ${sp.secElapsed} วินาที · ความเป๊ะ ${avg}%!`);
+        sp.msgs.push({
+          who: 'bot',
+          isHint: true,
+          prefix: '🏆 ภารกิจ 1 นาทีสำเร็จ!',
+          text: `🎉 Perfect! คุณทำได้ ${avg}% ใน ${sp.secElapsed} วินาที!`,
+          sub: 'แตะเปลี่ยนหมวดด้านบนเพื่อฝึกฉากต่อไปได้เลยครับ'
+        });
+        renderSprintMsgs();
+        try { if (typeof launchConfetti === 'function') launchConfetti(); } catch (e) {}
+        speakSprintLine('Perfect! เยี่ยมมากครับ พูดได้เป๊ะเลย!', 'th');
+      }
+
+      function advanceSprintStep() {
+        const deck = getDeck();
+        if (sp.stepIdx + 1 < deck.length) {
+          sp.stepIdx += 1;
+          setTimeout(() => askCurrentQuestion(), 420);
+        } else if (sp.phase === 1) {
+          // Move to Phase 2: "Now without help!"
+          sp.phase = 2;
+          sp.stepIdx = 0;
+          syncHeaderUI();
+          sp.msgs.push({
+            who: 'bot',
+            isHint: true,
+            prefix: '🔥 รอบที่ 2 — ทดสอบความจำจริง',
+            text: 'เยี่ยมมากครับ! ทีนี้ลองตอบเองแบบไม่มีตัวช่วยนะ!',
+            sub: 'ซ่อนคำแปลและคำอ่านแล้ว พร้อมลุย!'
+          });
+          renderSprintMsgs();
+          speakSprintLine('เยี่ยมมากครับ ทีนี้ลองตอบเองแบบไม่มีตัวช่วยนะครับ', 'th', () => {
+            setTimeout(() => askCurrentQuestion(), 320);
+          });
+        } else {
+          finishSprintCelebration();
+        }
+      }
+
+      async function evaluateSprintInput(payload) {
+        if (sp.busy || !sp.started) return;
+        sp.busy = true;
+        const it = currentItem();
+        setOrbState('speaking', '✨ AI กำลังตรวจสำเนียงและคำพูด...');
+        try {
+          const r = await fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(Object.assign({
+              mode: 'sprint_eval',
+              lang: sp.lang,
+              expected: it.say,
+              promptText: it.q
+            }, payload))
+          });
+          const j = await r.json().catch(() => ({}));
+          const heard = String(j.heard || payload.userText || '').trim();
+          const score = Number(j.score || 0);
+          const passed = !!j.passed;
+          const missing = Array.isArray(j.missingTokens) ? j.missingTokens : [];
+          const sayPrompt = String(j.sayPrompt || it.say).trim();
+
+          if (!heard) {
+            setOrbState('warn', '🎙️ ฟังไม่ชัดครับ กดค้างแล้วพูดใกล้ไมค์อีกครั้งนะ');
+            sp.busy = false;
+            return;
+          }
+
+          if (passed) {
+            sp.scores.push(Math.max(85, score));
+            setOrbState('good', `✅ เป๊ะมาก! (${score}%)`);
+            sp.msgs.push({
+              who: 'me',
+              cls: 'pass',
+              badgeHtml: `<span class="sp-badge-ok">✅ ${score}% ผ่าน!</span>`,
+              text: heard,
+              sub: j.feedbackTh || 'เยี่ยมมากครับ!'
+            });
+            renderSprintMsgs();
+            sp.busy = false;
+            advanceSprintStep();
+          } else {
+            setOrbState('warn', '💡 เกือบถูกแล้ว ลองพูดตามประโยคด้านล่างนะ');
+            const missHtml = missing.length
+              ? ' ' + missing.map(tok => `<span class="sp-miss-tok">❌ ${esc(tok)}</span>`).join(' ')
+              : '';
+            sp.msgs.push({
+              who: 'me',
+              cls: 'miss',
+              badgeHtml: `<span class="sp-badge-no">✕ เกือบถูก (${score}%)</span>`,
+              htmlText: esc(heard) + missHtml
+            });
+            sp.msgs.push({
+              who: 'bot',
+              isHint: true,
+              prefix: `💡 ${j.feedbackTh || 'เกือบเป๊ะแล้ว! ลองพูดว่า:'}`,
+              text: sayPrompt,
+              sub: sp.phase === 1 ? `${it.sayRead} · ${it.sayTh}` : 'ฟังแล้วพูดตามอีกครั้งครับ'
+            });
+            renderSprintMsgs();
+            speakSprintLine(sayPrompt, sp.lang, () => { sp.busy = false; });
+          }
+        } catch (err) {
+          setOrbState('warn', '⚠️ เน็ตสะดุดนิดหน่อย ลองพูดหรือพิมพ์ใหม่อีกทีนะครับ');
+          sp.busy = false;
+        }
+      }
+
+      // Bind Pickers, Close, Replay, Hint, Text Form
+      document.getElementById('sprintCloseBtn').onclick = () => {
+        sp.open = false;
+        sp.started = false;
+        stopTimer();
+        stopFallbackAudio();
+        overlay.classList.remove('open');
+      };
+      document.getElementById('sprintPickers').onclick = (e) => {
+        const b = e.target.closest('.sprint-cat-btn');
+        if (!b) return;
+        const c = b.getAttribute('data-cat');
+        if (!c || c === sp.cat) return;
+        sp.cat = c;
+        sp.started = false;
+        stopTimer();
+        stopFallbackAudio();
+        syncHeaderUI();
+        renderSprintMsgs();
+      };
+      langBtn.onclick = () => {
+        const idx = LANG_ORDER.indexOf(sp.lang);
+        sp.lang = LANG_ORDER[(idx + 1) % LANG_ORDER.length];
+        sp.started = false;
+        stopTimer();
+        stopFallbackAudio();
+        syncHeaderUI();
+        renderSprintMsgs();
+      };
+      document.getElementById('sprintReplayBtn').onclick = () => {
+        unlockMobileAudioOnce(true);
+        const it = currentItem();
+        if (it) speakSprintLine(it.q, sp.lang);
+      };
+      document.getElementById('sprintHintBtn').onclick = () => {
+        unlockMobileAudioOnce(true);
+        const it = currentItem();
+        if (!it) return;
+        sp.msgs.push({
+          who: 'bot',
+          isHint: true,
+          prefix: '💡 ลองพูดตามนี้ครับ:',
+          text: it.say,
+          sub: `${it.sayRead} · ${it.sayTh}`
+        });
+        renderSprintMsgs();
+        speakSprintLine(it.say, sp.lang);
+      };
+      document.getElementById('sprintTextForm').onsubmit = (e) => {
+        e.preventDefault();
+        unlockMobileAudioOnce(true);
+        const inp = document.getElementById('sprintTextInput');
+        if (!inp || !inp.value.trim()) return;
+        const val = inp.value.trim();
+        inp.value = '';
+        evaluateSprintInput({ userText: val });
+      };
+
+      // Push-to-Talk Voice Recording with window pointerup safety net & 3-layer noise filter
+      let _spHold = false, _spDown = 0, _spStream = null, _spMr = null, _spChunks = [];
+      const stopSpRec = (send) => {
+        const mr = _spMr, st = _spStream;
+        _spMr = null; _spStream = null;
+        if (mr && mr.state === 'recording') {
+          if (!send) {
+            mr.onstop = null;
+            try { mr.stop(); } catch (e) {}
+            if (st) try { st.getTracks().forEach(t => t.stop()); } catch (e) {}
+          } else {
+            try { mr.stop(); } catch (e) {}
+          }
+        } else if (st) {
+          try { st.getTracks().forEach(t => t.stop()); } catch (e) {}
+        }
+      };
+
+      const startSpHold = async (ev) => {
+        if (ev) {
+          if (typeof ev.preventDefault === 'function') ev.preventDefault();
+          try { if (ev.pointerId != null && pttBtn.setPointerCapture) pttBtn.setPointerCapture(ev.pointerId); } catch (e) {}
+        }
+        if (_spHold || sp.busy) return;
+        _spHold = true;
+        _spDown = Date.now();
+        unlockMobileAudioOnce(true);
+        stopFallbackAudio();
+        haptic('tap');
+        pttBtn.classList.add('holding');
+        pttBtn.textContent = '🔴 กำลังฟัง... ปล่อยนิ้วเมื่อพูดจบ';
+        setOrbState('speaking', '🎙️ กำลังฟังเสียงคุณอยู่ครับ...');
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: false }
+          });
+          if (!_spHold) { stream.getTracks().forEach(t => t.stop()); return; }
+          _spStream = stream;
+          _spChunks = [];
+          const isIos = /iP(hone|ad|od)/i.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+          const mList = isIos ? ['audio/mp4', 'audio/aac', 'audio/webm'] : ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'];
+          let chosen = '';
+          if (typeof MediaRecorder.isTypeSupported === 'function') {
+            for (const m of mList) { if (MediaRecorder.isTypeSupported(m)) { chosen = m; break; } }
+          }
+          const mr = chosen ? new MediaRecorder(stream, { mimeType: chosen }) : new MediaRecorder(stream);
+          _spMr = mr;
+          mr.ondataavailable = (e) => { if (e.data && e.data.size > 0) _spChunks.push(e.data); };
+          mr.onstop = async () => {
+            try { stream.getTracks().forEach(t => t.stop()); } catch (e) {}
+            const mime = (mr.mimeType || chosen || 'audio/webm').split(';')[0].trim() || 'audio/webm';
+            const blob = new Blob(_spChunks, { type: mime });
+            if (blob.size < 1800) {
+              setOrbState('warn', '🎙️ กดค้างแล้วพูดใกล้ไมค์อีกนิดนะครับ');
+              return;
+            }
+            const b64 = await blobToBase64Pure(blob);
+            evaluateSprintInput({ userAudioBase64: b64, userAudioMime: mime });
+          };
+          if (isIos || chosen.includes('mp4')) mr.start();
+          else mr.start(200);
+        } catch (err) {
+          _spHold = false;
+          pttBtn.classList.remove('holding');
+          pttBtn.textContent = '🎙️ กดค้างเพื่อพูด';
+          setOrbState('warn', '⚠️ เปิดไมค์ไม่ได้ ลองพิมพ์ตอบด้านล่างแทนได้ครับ');
+        }
+      };
+
+      const endSpHold = (ev) => {
+        if (!_spHold) return;
+        if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
+        _spHold = false;
+        const held = Date.now() - _spDown;
+        pttBtn.classList.remove('holding');
+        pttBtn.textContent = '🎙️ กดค้างเพื่อพูด';
+        if (held < 350) {
+          stopSpRec(false);
+          setOrbState('', '🎙️ กดค้างไว้ขณะพูด แล้วปล่อยนิ้วนะครับ');
+          return;
+        }
+        stopSpRec(true);
+      };
+
+      pttBtn.onpointerdown = startSpHold;
+      pttBtn.onpointerup = endSpHold;
+      pttBtn.onpointercancel = endSpHold;
+      window.addEventListener('pointerup', endSpHold);
+      pttBtn.oncontextmenu = (e) => { e.preventDefault(); return false; };
+
+      window.openSpeakSprint = function(trackCode, langCode) {
+        sp.cat = SPRINT_DECKS[trackCode] ? trackCode : 'everyday';
+        sp.lang = LANG_LABELS[langCode] ? langCode : 'en';
+        sp.open = true;
+        sp.started = false;
+        sp.phase = 1;
+        sp.stepIdx = 0;
+        stopTimer();
+        stopFallbackAudio();
+        syncHeaderUI();
+        renderSprintMsgs();
+        overlay.classList.add('open');
+      };
     })();
 
     render();

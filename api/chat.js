@@ -602,6 +602,88 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ reply: 'ตอนนี้สัญญาณสมิตสะดุดนิดหน่อยครับ ลองถามใหม่อีกทีนะครับ' });
     }
 
+    // MODE 0C (V16.1): Ultra-Fast 1-Minute Speak Sprint Evaluator (Falou-style word-level diff & personal-answer aware!)
+    if (mode === 'sprint_eval') {
+      if (!apiKey) return res.status(500).json({ error: 'GEMINI_API_KEY_NOT_SET' });
+      const lang = String(body.lang || 'en').toLowerCase();
+      const expected = String(body.expected || '').trim().slice(0, 260);
+      const promptText = String(body.promptText || '').trim().slice(0, 260);
+      const userText = String(body.userText || '').trim().slice(0, 260);
+      const userAudio = String(body.userAudioBase64 || '').trim();
+      const userMime = String(body.userAudioMime || 'audio/webm').split(';')[0].trim() || 'audio/webm';
+      if (!expected || (!userText && !userAudio)) {
+        return res.status(400).json({ error: 'Missing expected or user input' });
+      }
+      const langName = lang === 'zh' ? 'Mandarin Chinese' : (lang === 'ja' ? 'Japanese' : 'English');
+      const evalPrompt = [
+        `You are a friendly, natural ${langName} speaking coach running a 1-minute speaking drill.`,
+        `Bot asked: "${promptText}"`,
+        `Target answer pattern: "${expected}"`,
+        'Listen carefully to ONLY the primary speaker (ignore background noise) OR read the typed answer.',
+        'Evaluate if the learner answered naturally and accurately in ' + langName + '.',
+        'IMPORTANT: If the target has a name/placeholder (like Hank, 小明, ภูมิ, or a name slot), ACCEPT any real name the learner says as 100% correct!',
+        'Return STRICT JSON ONLY with keys:',
+        '- "heard": string (what the user actually said in ' + langName + '; empty string if silent/unclear)',
+        '- "score": integer 0-100',
+        '- "passed": boolean (true if score >= 75)',
+        '- "missingTokens": array of 0-3 short missing or mispronounced words from the target sentence (empty array if passed)',
+        '- "feedbackTh": short warm Thai feedback <= 45 chars (e.g. "เยี่ยมมากครับ เป๊ะเลย!" or "เกือบถูกแล้ว ขาดคำนี้นิดนึงครับ")',
+        '- "sayPrompt": string (clean target sentence for the user to repeat, using their own name if they gave one)'
+      ].join('\n');
+
+      const parts = [];
+      if (userAudio) parts.push({ inlineData: { mimeType: userMime, data: userAudio } });
+      parts.push({ text: evalPrompt + (userText ? `\nLearner typed: "${userText}"` : '') });
+
+      const sModels = [...new Set([process.env.GEMINI_CHAT_MODEL, 'gemini-2.5-flash-lite', 'gemini-3.5-flash-lite'].filter(Boolean))];
+      const sKeys = collectGeminiApiKeys(apiKey);
+      for (const k of sKeys) {
+        for (const mName of sModels) {
+          const ctrl = new AbortController();
+          const tmr = setTimeout(() => ctrl.abort(), 8500);
+          try {
+            const gCfg = { maxOutputTokens: 200, temperature: 0.1, responseMimeType: 'application/json' };
+            if (mName.includes('2.5-flash')) gCfg.thinkingConfig = { thinkingBudget: 0 };
+            const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mName)}:generateContent`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'x-goog-api-key': k },
+              signal: ctrl.signal,
+              body: JSON.stringify({
+                contents: [{ role: 'user', parts }],
+                generationConfig: gCfg
+              })
+            });
+            clearTimeout(tmr);
+            if (r.ok) {
+              const j = await r.json();
+              const rawTxt = String(j?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
+              try {
+                const parsed = JSON.parse(rawTxt.replace(/^```json\s*|\s*```$/g, ''));
+                return res.status(200).json({
+                  heard: String(parsed.heard || userText || '').trim(),
+                  score: Math.max(0, Math.min(100, Number(parsed.score || 0))),
+                  passed: Boolean(parsed.passed || Number(parsed.score || 0) >= 75),
+                  missingTokens: Array.isArray(parsed.missingTokens) ? parsed.missingTokens.slice(0, 3).map(String) : [],
+                  feedbackTh: String(parsed.feedbackTh || '').trim() || (Number(parsed.score || 0) >= 75 ? 'เยี่ยมมากครับ!' : 'เกือบเป๊ะแล้ว ลองพูดตามอีกครั้งนะครับ'),
+                  sayPrompt: String(parsed.sayPrompt || expected).trim()
+                });
+              } catch (pe) {}
+            }
+          } catch (e) {
+            clearTimeout(tmr);
+          }
+        }
+      }
+      return res.status(200).json({
+        heard: userText || '',
+        score: 0,
+        passed: false,
+        missingTokens: [],
+        feedbackTh: 'ฟังไม่ชัดครับ ลองกดค้างพูดใกล้ไมค์อีกครั้งนะ',
+        sayPrompt: expected
+      });
+    }
+
     // MODE 1: On-Demand High-Quality AI Voice Synthesis (for separate English speaker button, 0.75x slow, lessons, theater, stories)
     if (mode === 'tts') {
       const text = String(body.text || '').trim().slice(0, 500);

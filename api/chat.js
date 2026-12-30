@@ -815,16 +815,51 @@ module.exports = async function handler(req, res) {
     const pickedVibe = activePool[Math.floor(Math.random() * activePool.length)];
     const wordCount = userText ? userText.split(/\s+/).filter(Boolean).length : 0;
     const isUltraShortText = !userAudioBase64 && wordCount > 0 && wordCount <= 2 && !isGibberishDetected;
-    const lastModelMsg = [...history].reverse().find(m => m && m.role !== 'user' && m.text);
-    const prevStarter = lastModelMsg ? String(lastModelMsg.text).trim().split(/\s+/).slice(0, 2).join(' ') : '';
+    const recentModelMsgs = history.filter(m => m && m.role !== 'user' && m.text).slice(-5);
+    const recentAiOpenings = [...new Set(recentModelMsgs.map(m => String(m.text).trim().split(/\s+/).slice(0, 2).join(' ')).filter(Boolean))];
+    const recentAiSnippets = recentModelMsgs.slice(-3).map(m => String(m.text).trim().slice(0, 48)).filter(Boolean);
+    const CONVO_ANGLES = [
+      'React directly to the exact detail the user just shared, then ask one short curious follow-up question.',
+      'Give a quick witty deadpan reaction (no cliché interjections like โอ้โห/เฮ้ย/แหม), then keep the chat moving naturally.',
+      'Agree or relate casually like a real Bangkok friend, adding one playful fresh twist.',
+      'Jump straight into answering their point with zero filler opener, keeping your tone punchy and human.',
+      'Tease them lightly using a brand-new angle you have not used yet, in 1 crisp natural Thai sentence.'
+    ];
+    const pickedAngle = CONVO_ANGLES[Math.floor(Math.random() * CONVO_ANGLES.length)];
 
-    const sysPrompt = `You are ${personaStyle} in a private family English speaking app.
+    const targetLang = ['zh', 'ja'].includes(String(body.targetLang || '').toLowerCase())
+      ? String(body.targetLang).toLowerCase()
+      : 'en';
+    const targetLangName = targetLang === 'zh' ? 'Mandarin Chinese' : (targetLang === 'ja' ? 'Japanese' : 'English');
+    const userMemoryNotes = Array.isArray(body.userMemoryNotes)
+      ? body.userMemoryNotes.map(x => String(x || '').trim()).filter(Boolean).slice(-6)
+      : [];
+    const targetLangRule = targetLang === 'zh'
+      ? `TARGET LANGUAGE IS MANDARIN CHINESE (BEGINNER-FRIENDLY):
+- Always chat warmly in spoken Thai, and when teaching/correcting a phrase in "englishExample", write Simplified Chinese characters ONLY (keep it short & beginner-friendly, 2-6 characters when possible).
+- Put natural Thai phonetic reading + Pinyin inside "en_phonetic_th" (e.g. "หนี ห่าว (nǐ hǎo)").
+- Put the Thai meaning in "en_th".`
+      : (targetLang === 'ja'
+        ? `TARGET LANGUAGE IS JAPANESE:
+- Always chat warmly in spoken Thai, and when teaching/correcting a phrase in "englishExample", write natural Japanese (kana/basic kanji).
+- Put natural Thai phonetic reading + Romaji inside "en_phonetic_th" (e.g. "อาริกาโต (arigatou)").
+- Put the Thai meaning in "en_th".`
+        : `TARGET LANGUAGE IS ENGLISH:
+- Chat warmly in spoken Thai, and when teaching/correcting put natural English in "englishExample" with Thai phonetic reading in "en_phonetic_th".`);
+
+    const sysPrompt = `You are ${personaStyle} in a private family ${targetLangName} speaking app.
+${targetLangRule}
+${userMemoryNotes.length ? `CROSS-DAY MEMORY ABOUT THIS USER (reference naturally when relevant, never robotically): ${userMemoryNotes.join(' | ')}` : ''}
 Current Mission: ${missionPrompt}
 Sassiness Level: ${spicePrompt}
 Current Rage Meter: ${rage}/100 (AI Patience HP: ${100 - rage}/100).
 THIS TURN'S VIBE (FOLLOW THIS FLAVOR NATURALLY): ${pickedVibe.desc} (Suggested voiceEmotion: "${pickedVibe.voice}")
-${isUltraShortText ? 'SHORT-REPLY TEASE: The user only typed 1-2 short words! Playfully tease them for being so brief (e.g. ประหยัดเน็ตเหรอ / สั้นจังเลยนะ) and playfully nudge them to say a fuller sentence next.' : ''}
-${prevStarter ? `ANTI-REPEAT RULE: Your previous reply started with "${prevStarter}" — DO NOT start this reply with the same word or opening!` : ''}
+${isUltraShortText ? 'SHORT-REPLY TEASE: The user only typed 1-2 short words! Playfully tease them in fresh original Thai wording for being so brief and nudge them to say a bit more.' : ''}
+CONVERSATION ANGLE THIS TURN: ${pickedAngle}
+${recentAiOpenings.length ? `STRICT ANTI-REPEAT BLACKLIST (LAST 5 TURNS):
+- NEVER start your reply with any of these recently used openings: ${recentAiOpenings.map(s => `"${s}"`).join(', ')}.
+- NEVER reuse catchphrases, sentence structures, or endings from your recent replies: ${recentAiSnippets.map(s => `"${s}"`).join(' | ')}.
+- Invent fresh, natural everyday Thai phrasing every turn so you never sound repetitive.` : ''}
 ${(interruptedByUser || isPoutingNow) ? `INTERRUPT & POUT RULE (interruptedByUser=${interruptedByUser}, interruptStreak=${interruptStreak}, currentlyPouting=${isPoutingNow}):
 - If currentlyPouting is true AND the user apologizes nicely in English or offers a cute treat (e.g. sorry, forgive, my bad, coffee, ice cream, go ahead, please): set "forgavePout": true, "isPouting": false, melt with adorable tsundere/happy relief (e.g. "อืม ก็ได้ เห็นว่าขอโทษเป็นภาษาอังกฤษเพราะๆ หรอกนะ! คราวหน้าห้ามแทรกอีกล่ะ"), voiceEmotion: "laughs" or "happily", orb_expr: "proud", rage_delta: -25.
 - Else if interruptedByUser and interruptStreak >= 3 (OR currentlyPouting is still true without an English apology): enter/stay in ADORABLE POUT MODE! Set "isPouting": true, "forgavePout": false, orb_expr: "pout", voiceEmotion: "sighs", rage_delta: +18. Act comically sulky in 1-2 short Thai sentences (e.g. "เชอะ ไม่คุยด้วยแล้ว! พูดแทรกอยู่ได้ ง้อเป็นภาษาอังกฤษดีๆ ก่อนเลย") and put a cute English apology sentence in "englishExample" (like "I'm really sorry for interrupting you!").
@@ -888,7 +923,7 @@ STRICT JSON SEPARATION RULES:
         parts: userAudioBase64
           ? [
               { inlineData: { mimeType: userAudioMime, data: userAudioBase64 } },
-              { text: 'Listen carefully to the user voice audio above (Thai, English, or mixed Thai-English). NOISE FILTER: Focus ONLY on the primary speaker closest to the microphone and completely ignore background TV, fan, traffic, or distant voices. Transcribe ONLY clearly audible primary-speaker words into "heardText". If it is mostly noise or unclear, do not guess—set heardText="", rage_delta=0, isOffTopic=false, and kindly ask them to repeat closer to the mic. Otherwise reply naturally in 1-2 short spoken Thai sentences and put the matching English sentence in "englishExample".' }
+              { text: 'Listen carefully to the user voice audio above (Thai, English, or mixed Thai-English). NOISE FILTER: Focus ONLY on the primary speaker closest to the microphone and completely ignore background TV, fan, traffic, or distant voices. Transcribe ONLY clearly audible primary-speaker words into "heardText". If it is mostly noise or unclear, do not guess—set heardText="", rage_delta=0, isOffTopic=false, and kindly ask them to repeat closer to the mic. Otherwise reply naturally in 1-2 short spoken Thai sentences using fresh non-repetitive phrasing, and ONLY fill "englishExample" if correcting an English mistake or when they ask for an English phrase (leave "englishExample" empty for casual Thai chat).' }
             ]
           : [{ text: userText }]
       }
@@ -916,7 +951,8 @@ STRICT JSON SEPARATION RULES:
             responseMimeType: 'application/json'
           };
           if (modelName.includes('2.5-flash')) {
-            genCfg.temperature = 0.88;
+            genCfg.temperature = 0.95;
+            genCfg.topP = 0.95;
             genCfg.thinkingConfig = { thinkingBudget: 0 };
           }
           upstream = await fetch(chatUrl, {

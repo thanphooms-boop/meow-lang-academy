@@ -4557,6 +4557,170 @@
       background: rgba(255, 255, 255, 0.94) !important;
     }
 
+
+    /* === V16.4 MINIMAL FLAGSHIP MOBILE AI CALL (3-BTN HEADER + COLLAPSIBLE DETAIL + 1-ROW COMPOSER) === */
+    .aicall-top.v164-top {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 8px !important;
+    }
+    .aicall-top-right {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .orb-spice-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .aicall-detail-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 11px;
+      min-height: 34px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    body.light .aicall-detail-toggle {
+      background: rgba(15, 23, 42, 0.05);
+      border-color: rgba(15, 23, 42, 0.14);
+    }
+    .aicall-detail-drawer {
+      display: none;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.25);
+    }
+    .aicall-detail-drawer.open {
+      display: block;
+    }
+    .aicall-th-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .aicall-mini-replay {
+      flex-shrink: 0;
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.26);
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text);
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    body.light .aicall-mini-replay {
+      background: rgba(15, 23, 42, 0.05);
+    }
+    .pingo-bottom-dock.v164-dock {
+      padding-top: 2px !important;
+      gap: 4px !important;
+    }
+    .v164-rec-pill {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(239, 68, 68, 0.18);
+      border: 1px solid rgba(248, 113, 113, 0.5);
+      color: #fecaca;
+      font-size: 12.5px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+    body.light .v164-rec-pill {
+      background: rgba(239, 68, 68, 0.12);
+      color: #b91c1c;
+    }
+    .v164-rec-pill.active {
+      display: flex;
+    }
+    .v164-composer {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      padding: 5px 6px 5px 14px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.86);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+    }
+    body.light .v164-composer {
+      background: rgba(255, 255, 255, 0.96);
+      border-color: rgba(15, 23, 42, 0.14);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    }
+    .v164-composer input {
+      flex: 1 1 auto;
+      min-width: 0;
+      border: none !important;
+      background: transparent !important;
+      color: var(--text) !important;
+      font-size: 16px !important;
+      line-height: 1.35 !important;
+      padding: 8px 2px !important;
+      outline: none !important;
+      box-shadow: none !important;
+    }
+    .v164-action-btn {
+      flex-shrink: 0;
+      width: 46px;
+      height: 46px;
+      border-radius: 999px;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      font-weight: 900;
+      color: #fff;
+      cursor: pointer;
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .v164-action-btn.mic-mode {
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.35);
+    }
+    .v164-action-btn.mic-mode.holding {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      transform: scale(1.1);
+      box-shadow: 0 0 0 6px rgba(239, 68, 68, 0.25);
+    }
+    .v164-action-btn.send-mode {
+      background: linear-gradient(135deg, #22c55e, #0ea5e9);
+      box-shadow: 0 4px 14px rgba(34, 197, 94, 0.35);
+    }
+    .v164-action-btn.is-hidden {
+      display: none !important;
+    }
+
     /* === V16.3 FLAGSHIP MOBILE AI CALL: ZERO JITTER + PRO READABILITY + ZERO NESTED SCROLL === */
     .orb-stage-head {
       display: flex;
@@ -12970,53 +13134,60 @@ Reply ONLY with valid JSON:
       const spObj = SPICE_LEVELS[aiCallState.spice] || SPICE_LEVELS.sarcastic;
       const lastAi = [...aiCallState.messages].reverse().find(x => x.who === 'ai') || aiCallState.messages[0];
 
-      // Build Clean Flagship Mobile Subtitle Card
+      // Build Minimal Flagship Subtitle Card (short, clean, collapsible phonetic/translation)
       let subContent = '';
       if (aiCallState.status === 'listening') {
-        subContent = `<div style="font-size:12px;font-weight:900;color:#22c55e;">🎤 กำลังฟังอยู่...</div>
+        subContent = `<div style="font-size:12.5px;font-weight:900;color:#22c55e;">🎤 กำลังฟังอยู่...</div>
           <div id="liveTranscriptText" style="font-size:16.5px;font-weight:800;margin-top:6px;color:var(--text);line-height:1.5;">${esc(aiCallState.interimText || 'พูดไทยหรืออังกฤษได้เลยครับ')}</div>`;
       } else if (aiCallState.status === 'thinking') {
-        subContent = `<div style="display:flex;align-items:center;gap:8px;padding:6px 2px;font-size:15px;font-weight:800;color:#7dd3fc;">
-            <span>✨</span><span>${esc(p.name)} กำลังคิดคำตอบ...</span>
+        subContent = `<div style="display:flex;align-items:center;gap:8px;padding:6px 2px;font-size:15.5px;font-weight:800;color:#7dd3fc;">
+            <span>✨</span><span>${esc(p.name)} กำลังคิด...</span>
           </div>`;
       } else if (lastAi) {
         const diffBar = (aiCallState.lastDiff && (aiCallState.lastDiff.wrongWords.length || aiCallState.lastDiff.goodWords.length))
-          ? `<div style="margin-bottom:9px;display:flex;flex-wrap:wrap;align-items:center;gap:5px;">
+          ? `<div style="margin-bottom:8px;display:flex;flex-wrap:wrap;align-items:center;gap:5px;">
                ${aiCallState.lastDiff.wrongWords.map(w => `<span class="diff-bad">${esc(w)}</span>`).join('')}
                ${aiCallState.lastDiff.wrongWords.length && aiCallState.lastDiff.goodWords.length ? '<span style="color:var(--muted);font-weight:900;">→</span>' : ''}
                ${aiCallState.lastDiff.goodWords.map(w => `<span class="diff-good">${esc(w)}</span>`).join('')}
              </div>` : '';
         const shownTh = String(lastAi.displayText || lastAi.th_roast || '').trim();
         const shownEn = String(lastAi.englishExample || lastAi.en || '').trim();
-        const teachTitle = lastAi.isMistake ? '✏️ แก้เป็นประโยคนี้จะเป๊ะมาก' : '🎯 ประโยคแนะนำ / ลองพูดตาม';
+        const teachTitle = lastAi.isMistake ? '✏️ แก้ให้เป๊ะขึ้น' : '🎯 ลองพูดตาม';
+        const hasDetails = !!(lastAi.en_phonetic_th || lastAi.en_th || lastAi.grammar_th);
+        const detailOpenCls = aiCallState.detailOpen ? ' open' : '';
         subContent = `${diffBar}
-          ${shownTh ? `<div class="aicall-th-main">${esc(shownTh)}</div>` : ''}
+          <div class="aicall-th-header">
+            <div class="aicall-th-main">${esc(shownTh || 'ทักทายได้เลยครับ!')}</div>
+            <button type="button" class="aicall-mini-replay" id="btnSubReplay" title="ฟังเสียงบอทซ้ำ" aria-label="ฟังเสียงบอทซ้ำ">🔊</button>
+          </div>
           ${shownEn ? `<div class="aicall-teach-card">
             <div class="aicall-teach-head">
               <span class="aicall-teach-label">${teachTitle}</span>
             </div>
             <div class="aicall-teach-en">${buildWordSpans(shownEn).htmlStr}</div>
-            <div class="aicall-teach-actions">
-              <button type="button" class="slow-75-btn" id="btnSubEnSpeak">🔊 ฟังอังกฤษ</button>
-              <button type="button" class="slow-75-btn" id="btnSubSlow">🐢 ช้า 0.75x</button>
-              <button type="button" class="slow-75-btn" id="btnSubReplay">🗣️ ฟังบอทซ้ำ</button>
+            <div class="aicall-teach-actions" style="margin-bottom:0;">
+              <button type="button" class="slow-75-btn" id="btnSubEnSpeak">🔊 ฟัง</button>
+              <button type="button" class="slow-75-btn" id="btnSubSlow">🐢 ช้า</button>
+              ${hasDetails ? `<button type="button" class="aicall-detail-toggle" id="btnToggleAiDetail">${aiCallState.detailOpen ? 'ซ่อนคำอ่าน·คำแปล ▴' : 'คำอ่าน·คำแปล ▾'}</button>` : ''}
             </div>
-            ${lastAi.en_phonetic_th ? `<div class="aicall-meta-line phon">🗣️ <b>คำอ่าน:</b> ${esc(lastAi.en_phonetic_th)}</div>` : ''}
-            ${lastAi.en_th ? `<div class="aicall-meta-line">🇹🇭 <b>แปลไทย:</b> ${esc(lastAi.en_th)}</div>` : ''}
-          </div>` : `<div class="aicall-replay-row"><button type="button" class="slow-75-btn" id="btnSubReplay" style="padding:5px 11px;font-size:12px;">🗣️ ฟังซ้ำ</button></div>`}
-          ${lastAi.grammar_th ? `<div class="aicall-tip" style="text-align:left;margin-top:9px;font-size:13px;line-height:1.5;">💡 ${esc(lastAi.grammar_th)}</div>` : ''}`;
+            ${hasDetails ? `<div class="aicall-detail-drawer${detailOpenCls}" id="aiCallDetailDrawer">
+              ${lastAi.en_phonetic_th ? `<div class="aicall-meta-line phon">🗣️ <b>คำอ่าน:</b> ${esc(lastAi.en_phonetic_th)}</div>` : ''}
+              ${lastAi.en_th ? `<div class="aicall-meta-line">🇹🇭 <b>แปลไทย:</b> ${esc(lastAi.en_th)}</div>` : ''}
+              ${lastAi.grammar_th ? `<div class="aicall-meta-line">💡 ${esc(lastAi.grammar_th)}</div>` : ''}
+            </div>` : ''}
+          </div>` : (lastAi.grammar_th ? `<div class="aicall-meta-line" style="margin-top:9px;">💡 ${esc(lastAi.grammar_th)}</div>` : '')}`;
       }
 
       const alertHtml = `
         <div id="aiVoiceErrBanner">${aiCallState.lastAudioError ? `<div class="ai-voice-err-banner"><span>⚠️ ${esc(String(aiCallState.lastAudioError).slice(0, 80))}</span><button type="button" class="icon-pill" style="min-width:28px;min-height:28px;padding:2px 7px;flex-shrink:0;color:#fff;border-color:rgba(255,255,255,0.35);background:rgba(0,0,0,0.22);" onclick="if(typeof aiCallState!=='undefined')aiCallState.lastAudioError='';this.parentElement.remove()">✕</button></div>` : ''}</div>
-        ${aiCallState.rageLocked ? `<div class="ai-voice-err-banner" style="background:rgba(239,68,68,0.20);border-color:rgba(239,68,68,0.65);color:#fecaca;align-items:center;flex-wrap:wrap;"><span>🌋 <b>บอทหัวร้อนอยู่ (${aiCallState.rage}%)!</b> คุยต่อได้เมื่อต่ำกว่า <b>80%</b></span><button type="button" class="sd-btn on" id="btnApologizeEn" style="padding:6px 12px;font-size:12px;">🙏 ง้อเป็นภาษาอังกฤษ</button></div>` : ''}
-        ${aiCallState.isPouting && !aiCallState.rageLocked ? `<div style="display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin:2px auto;padding:5px 12px;max-width:96%;border-radius:999px;background:rgba(139,92,246,0.12);border:1px solid rgba(196,181,253,0.26);font-size:11.5px;color:#ddd6fe;"><span style="opacity:0.9;">😤 งอนอยู่ · ง้อเบาๆ:</span><button type="button" id="btnPoutSorry1" style="padding:3px 9px;border-radius:999px;border:1px solid rgba(196,181,253,0.38);background:rgba(139,92,246,0.18);color:#f5f3ff;font-size:11px;font-weight:700;cursor:pointer;">🙏 Sorry!</button><button type="button" id="btnPoutSorry2" style="padding:3px 9px;border-radius:999px;border:1px solid rgba(196,181,253,0.28);background:rgba(255,255,255,0.05);color:#e9d5ff;font-size:11px;font-weight:700;cursor:pointer;">☕ Iced coffee?</button></div>` : ''}
-        ${(() => { const nap = getActiveQuotaNap(); if (!nap) return ''; return `<div class="ai-voice-err-banner" style="background:rgba(79,70,229,0.22);border-color:rgba(129,140,248,0.65);color:#e0e7ff;align-items:center;flex-wrap:wrap;"><span>😴 <b>โควต้าเต็ม · บอทของีบก่อนนะ</b> ตื่นตอน <b>${esc(nap.resumeTimeTh)}</b></span><button type="button" class="sd-btn" id="btnWakeAiNap" style="padding:6px 12px;font-size:12px;border-color:rgba(165,180,252,0.65);color:#e0e7ff;">⏰ ลองปลุกดู</button></div>`; })()}
+        ${aiCallState.rageLocked ? `<div class="ai-voice-err-banner" style="background:rgba(239,68,68,0.20);border-color:rgba(239,68,68,0.65);color:#fecaca;align-items:center;flex-wrap:wrap;"><span>🌋 <b>บอทหัวร้อนอยู่ (${aiCallState.rage}%)!</b></span><button type="button" class="sd-btn on" id="btnApologizeEn" style="padding:6px 12px;font-size:12px;">🙏 ง้อเป็นภาษาอังกฤษ</button></div>` : ''}
+        ${aiCallState.isPouting && !aiCallState.rageLocked ? `<div style="display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin:2px auto;padding:5px 12px;max-width:96%;border-radius:999px;background:rgba(139,92,246,0.12);border:1px solid rgba(196,181,253,0.26);font-size:11.5px;color:#ddd6fe;"><span style="opacity:0.9;">😤 งอนอยู่:</span><button type="button" id="btnPoutSorry1" style="padding:3px 9px;border-radius:999px;border:1px solid rgba(196,181,253,0.38);background:rgba(139,92,246,0.18);color:#f5f3ff;font-size:11px;font-weight:700;cursor:pointer;">🙏 Sorry!</button><button type="button" id="btnPoutSorry2" style="padding:3px 9px;border-radius:999px;border:1px solid rgba(196,181,253,0.28);background:rgba(255,255,255,0.05);color:#e9d5ff;font-size:11px;font-weight:700;cursor:pointer;">☕ Iced coffee?</button></div>` : ''}
+        ${(() => { const nap = getActiveQuotaNap(); if (!nap) return ''; return `<div class="ai-voice-err-banner" style="background:rgba(79,70,229,0.22);border-color:rgba(129,140,248,0.65);color:#e0e7ff;align-items:center;flex-wrap:wrap;"><span>😴 <b>โควต้าเต็ม · บอทของีบก่อนนะ</b> ตื่นตอน <b>${esc(nap.resumeTimeTh)}</b></span><button type="button" class="sd-btn" id="btnWakeAiNap" style="padding:6px 12px;font-size:12px;border-color:rgba(165,180,252,0.65);color:#e0e7ff;">⏰ ปลุก</button></div>`; })()}
       `;
 
       const rescueHtml = aiCallState.rescueOpen ? `<div class="rescue-drawer">
         <div style="display:flex;justify-content:space-between;align-items:center;">
-          <span style="font-size:12px;font-weight:900;color:#fde68a;">🆘 โพยช่วยชีวิต (แตะเพื่อใช้พูดทันที)</span>
+          <span style="font-size:12px;font-weight:900;color:#fde68a;">🆘 โพยช่วยชีวิต</span>
           <button class="icon-pill" id="btnCloseRescue" style="padding:2px 8px;">✕</button>
         </div>
         ${(m.hints || []).map((h, i) => `<div class="rescue-opt">
@@ -13051,6 +13222,15 @@ Reply ONLY with valid JSON:
             requestAndPlayAiVoice(lastAi.englishExample || lastAi.en, 'en', 0.75, aiCallState.charKey);
           };
         }
+        const btnToggleDet = document.getElementById('btnToggleAiDetail');
+        if (btnToggleDet) {
+          btnToggleDet.onclick = () => {
+            aiCallState.detailOpen = !aiCallState.detailOpen;
+            const dr = document.getElementById('aiCallDetailDrawer');
+            if (dr) dr.classList.toggle('open', aiCallState.detailOpen);
+            btnToggleDet.textContent = aiCallState.detailOpen ? 'ซ่อนคำอ่าน·คำแปล ▴' : 'คำอ่าน·คำแปล ▾';
+          };
+        }
         const btnRep = document.getElementById('btnSubReplay');
         if (btnRep && lastAi) {
           btnRep.onclick = () => {
@@ -13070,7 +13250,7 @@ Reply ONLY with valid JSON:
           clearQuotaNapState();
           aiCallState.mood = 'warm';
           haptic('tap');
-          toast('☀️ ปลุกบอทแล้ว! ลองพูดหรือพิมพ์ทักทายได้เลยครับ');
+          toast('☀️ ปลุกบอทแล้ว! คุยต่อได้เลยครับ');
           renderAiCallScreen(document.getElementById('app'), true);
         };
         const cr = document.getElementById('btnCloseRescue');
@@ -13092,7 +13272,7 @@ Reply ONLY with valid JSON:
         });
       };
 
-      // V16.3 ZERO-LAG IN-PLACE PATCHING: Never destroy <input>/keyboard/orb when already on AI Call screen!
+      // V16.4 ZERO-LAG IN-PLACE PATCHING
       const existingShell = document.getElementById('aiCallShell');
       if (keepScroll && existingShell && existingShell.dataset.charKey === String(aiCallState.charKey)) {
         const subCard = document.getElementById('pingoSubCard');
@@ -13104,18 +13284,11 @@ Reply ONLY with valid JSON:
         if (alertsEl) alertsEl.innerHTML = alertHtml;
         const rescueEl = document.getElementById('aiCallRescueSlot');
         if (rescueEl) rescueEl.innerHTML = rescueHtml;
-        const rageHud = document.getElementById('aiCallHudRage');
-        if (rageHud) {
-          rageHud.textContent = '🔥 ' + aiCallState.rage + '%';
-          rageHud.style.borderColor = rageCol + '66';
-          rageHud.style.color = rageCol;
-        }
-        const spiceHud = document.getElementById('aiCallQuickSpice');
-        if (spiceHud) {
-          spiceHud.textContent = spObj.label;
-          spiceHud.style.borderColor = spObj.col + '88';
-          spiceHud.style.color = spObj.col;
-          spiceHud.style.background = spObj.bg;
+        const spiceTag = document.getElementById('aiCallQuickSpice');
+        if (spiceTag) {
+          spiceTag.textContent = '🔥 ' + aiCallState.rage + '% · ' + spObj.label;
+          spiceTag.style.borderColor = spObj.col + '66';
+          spiceTag.style.color = spObj.col;
         }
         const muteHud = document.getElementById('aiCallMuteBtn');
         if (muteHud) {
@@ -13128,11 +13301,9 @@ Reply ONLY with valid JSON:
         if (pNameEl) pNameEl.style.color = p.isOrb ? rageCol : c.col;
         const stEl = document.getElementById('aiCallStage');
         if (stEl) stEl.style.setProperty('--call-col', rageCol);
-        const pttEl = document.getElementById('aiCallPttBtn');
-        if (pttEl && !window._pttHoldingGlobal) {
-          pttEl.classList.toggle('holding', aiCallState.status === 'listening');
-          const sp1 = pttEl.querySelector('span');
-          if (sp1) sp1.textContent = aiCallState.status === 'listening' ? '🔴 กำลังฟัง... ปล่อยนิ้วเพื่อส่ง' : '🎙️ กดค้างเพื่อพูด';
+        const recPill = document.getElementById('v164RecPill');
+        if (recPill && !window._pttHoldingGlobal) {
+          recPill.classList.toggle('active', aiCallState.status === 'listening');
         }
         updateAiCallStageVisuals();
         bindDynamicSlots();
@@ -13141,18 +13312,16 @@ Reply ONLY with valid JSON:
 
       const centerVisual = p.isOrb
         ? renderTooterOrbSvg(aiCallState.mood, aiCallState.status === 'speaking', aiCallState.rage)
-        : `<div class="aicall-ring-wrap"><div class="aicall-aura"></div>${renderCartoonAvatar(p.slot, { size: 112, mood: aiCallState.mood, speaking: aiCallState.status === 'speaking', color: c.col })}</div>`;
+        : `<div class="aicall-ring-wrap"><div class="aicall-aura"></div>${renderCartoonAvatar(p.slot, { size: 96, mood: aiCallState.mood, speaking: aiCallState.status === 'speaking', color: c.col })}</div>`;
 
       app.innerHTML = `<div class="aicall-shell anim-in" id="aiCallShell" data-char-key="${esc(aiCallState.charKey)}">
-        <div class="aicall-top">
+        <div class="aicall-top v164-top">
           <button class="sd-btn" id="aiCallBack" style="padding:7px 12px;font-size:13px;">← กลับ</button>
-          <div style="display:flex;align-items:center;gap:6px;">
+          <div class="aicall-top-right">
             ${m.timed ? `<span class="hud-timer ${aiCallState.timerSec <= 15 ? 'urgent' : ''}" id="hudTimerVal">⏱️ ${aiCallState.timerSec}s</span>` : ''}
-            <span class="aicall-status" id="aiCallHudRage" style="border-color:${rageCol}66;color:${rageCol};">🔥 ${aiCallState.rage}%</span>
-            <button type="button" class="aicall-status" id="aiCallQuickSpice" style="cursor:pointer;border-color:${spObj.col}88;color:${spObj.col};background:${spObj.bg};" title="แตะเพื่อสลับระดับความแสบของบอท">${spObj.label}</button>
-            <button type="button" class="aicall-status" id="aiCallMuteBtn" style="cursor:pointer;border-color:${aiCallState.muted ? 'rgba(248,113,113,0.75)' : 'rgba(56,189,248,0.55)'};color:${aiCallState.muted ? '#fca5a5' : '#7dd3fc'};background:${aiCallState.muted ? 'rgba(239,68,68,0.18)' : 'rgba(56,189,248,0.12)'};" title="เปิด/ปิดเสียงลำโพง">${aiCallState.muted ? '🔇 เงียบ' : '🔊 เสียง'}</button>
+            <button type="button" class="aicall-status" id="aiCallMuteBtn" style="cursor:pointer;border-color:${aiCallState.muted ? 'rgba(248,113,113,0.75)' : 'rgba(56,189,248,0.55)'};color:${aiCallState.muted ? '#fca5a5' : '#7dd3fc'};background:${aiCallState.muted ? 'rgba(239,68,68,0.18)' : 'rgba(56,189,248,0.12)'};">${aiCallState.muted ? '🔇 เงียบ' : '🔊 เสียง'}</button>
+            <button class="sd-btn" id="aiCallHamburger" style="padding:7px 13px;font-size:16px;font-weight:900;" aria-label="เมนูเพิ่มเติม">☰</button>
           </div>
-          <button class="sd-btn" id="aiCallHamburger" style="padding:7px 13px;font-size:16px;font-weight:900;" aria-label="เมนูเพิ่มเติม">☰</button>
         </div>
         <div id="aiCallAlertSlots">${alertHtml}</div>
 
@@ -13162,6 +13331,7 @@ Reply ONLY with valid JSON:
               ${centerVisual}
               <div class="orb-stage-meta">
                 <div id="aiCallPersonaName" style="font-size:13.5px;font-weight:900;color:${p.isOrb ? rageCol : c.col};">${esc(p.name)}</div>
+                <button type="button" class="orb-spice-tag" id="aiCallQuickSpice" style="border-color:${spObj.col}66;color:${spObj.col};" title="แตะสลับโหมดความแสบ">🔥 ${aiCallState.rage}% · ${spObj.label}</button>
                 <div class="orb-viz" style="margin-top:0;"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
               </div>
             </div>
@@ -13171,20 +13341,17 @@ Reply ONLY with valid JSON:
 
         <div id="aiCallRescueSlot">${rescueHtml}</div>
 
-        <div class="pingo-bottom-dock">
-          <div class="mic-level-wrap ${aiCallState.status === 'listening' ? 'active' : ''}" id="micLevelWrap">
+        <div class="pingo-bottom-dock v164-dock">
+          <div class="v164-rec-pill ${aiCallState.status === 'listening' ? 'active' : ''}" id="v164RecPill">
+            <span>🔴 กำลังฟัง... ปล่อยนิ้วเพื่อส่ง</span>
+          </div>
+          <div class="mic-level-wrap ${aiCallState.status === 'listening' ? 'active' : ''}" id="micLevelWrap" style="height:14px;">
             <span class="mic-level-bar"></span><span class="mic-level-bar"></span><span class="mic-level-bar"></span><span class="mic-level-bar"></span><span class="mic-level-bar"></span><span class="mic-level-bar"></span><span class="mic-level-bar"></span>
           </div>
-          <div class="pingo-mic-row" style="justify-content:center;">
-            <button type="button" class="pingo-ptt-btn ${aiCallState.status === 'listening' ? 'holding' : ''}" id="aiCallPttBtn" title="กดค้างไว้ขณะพูด แล้วปล่อยนิ้วเพื่อส่งทันที">
-              <span>${aiCallState.status === 'listening' ? '🔴 กำลังฟัง... ปล่อยนิ้วเพื่อส่ง' : '🎙️ กดค้างเพื่อพูด'}</span>
-              <span class="ptt-sub">ปล่อยนิ้วเพื่อส่งทันที · หรือพิมพ์ด้านล่าง</span>
-            </button>
-          </div>
-          <div class="live-typing-preview" id="liveTypingPreview"></div>
-          <form class="pingo-type-row" id="aiCallTypeForm" action="javascript:void(0)">
-            <input id="aiCallInput" type="text" placeholder="พิมพ์ภาษาไทยหรืออังกฤษคุยได้เลย..." autocomplete="off" enterkeyhint="send" />
-            <button type="submit" class="pingo-send-btn" id="aiCallSendBtn" aria-label="ส่งข้อความ" title="ส่งข้อความ">➤</button>
+          <form class="v164-composer" id="aiCallTypeForm" action="javascript:void(0)">
+            <input id="aiCallInput" type="text" placeholder="พิมพ์ หรือกดไมค์ค้างเพื่อพูด..." autocomplete="off" enterkeyhint="send" />
+            <button type="button" class="v164-action-btn mic-mode" id="aiCallPttBtn" title="กดค้างเพื่อพูด" aria-label="กดค้างเพื่อพูด">🎙️</button>
+            <button type="submit" class="v164-action-btn send-mode is-hidden" id="aiCallSendBtn" title="ส่งข้อความ" aria-label="ส่งข้อความ">➤</button>
           </form>
         </div>
       </div>`;
@@ -13222,8 +13389,21 @@ Reply ONLY with valid JSON:
         renderAiCallScreen(app, true);
       };
 
-      // === PUSH-TO-TALK ===
+      // === SMART 1-ROW COMPOSER: MIC <-> SEND TOGGLE ===
+      const inpEl = document.getElementById('aiCallInput');
       const pttBtn = document.getElementById('aiCallPttBtn');
+      const sendBtn = document.getElementById('aiCallSendBtn');
+      const syncComposerBtn = () => {
+        const hasTxt = !!(inpEl && inpEl.value.trim().length > 0);
+        if (pttBtn) pttBtn.classList.toggle('is-hidden', hasTxt);
+        if (sendBtn) sendBtn.classList.toggle('is-hidden', !hasTxt);
+      };
+      if (inpEl) {
+        inpEl.oninput = syncComposerBtn;
+        syncComposerBtn();
+      }
+
+      // === PUSH-TO-TALK (Hold Mic Button to Speak, Release to Send) ===
       if (pttBtn) {
         let _pttHolding = false;
         let _pttDownTs = 0;
@@ -13244,8 +13424,8 @@ Reply ONLY with valid JSON:
           haptic('tap');
           stopAiCallAudio();
           pttBtn.classList.add('holding');
-          const lblSpan = pttBtn.querySelector('span');
-          if (lblSpan) lblSpan.textContent = '🔴 กำลังฟัง... ปล่อยนิ้วเพื่อส่ง';
+          const recPill = document.getElementById('v164RecPill');
+          if (recPill) recPill.classList.add('active');
           const wrapEl = document.getElementById('micLevelWrap');
           if (wrapEl) wrapEl.classList.add('active');
           if (_pttEchoTimer) clearTimeout(_pttEchoTimer);
@@ -13265,6 +13445,8 @@ Reply ONLY with valid JSON:
           const heldMs = Date.now() - _pttDownTs;
           if (_pttEchoTimer) { clearTimeout(_pttEchoTimer); _pttEchoTimer = null; }
           pttBtn.classList.remove('holding');
+          const recPill = document.getElementById('v164RecPill');
+          if (recPill) recPill.classList.remove('active');
           const wrapEl = document.getElementById('micLevelWrap');
           if (wrapEl) wrapEl.classList.remove('active');
 
@@ -13272,9 +13454,7 @@ Reply ONLY with valid JSON:
             cleanupRealMicStream(true);
             aiCallState.status = 'idle';
             aiCallState.interimText = '';
-            const lblSpan = pttBtn.querySelector('span');
-            if (lblSpan) lblSpan.textContent = '🎙️ กดค้างเพื่อพูด';
-            toast('🎙️ กดค้างไว้ขณะพูด แล้วปล่อยนิ้วเพื่อส่งครับ');
+            toast('🎙️ กดปุ่มไมค์ค้างไว้ขณะพูด แล้วปล่อยนิ้วเพื่อส่งครับ');
             return;
           }
 
@@ -13331,7 +13511,6 @@ Reply ONLY with valid JSON:
         };
       }
 
-      const inpEl = document.getElementById('aiCallInput');
       let _lastSendTs = 0;
       const sendNow = (ev) => {
         if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
@@ -13343,6 +13522,7 @@ Reply ONLY with valid JSON:
         _lastSendTs = nowTs;
         const txt = inp.value.trim();
         inp.value = '';
+        syncComposerBtn();
         try { inp.blur(); } catch (e) {}
         if (aiCallState.status === 'speaking' || (_aiAudioTag && !_aiAudioTag.paused && !_aiAudioTag.ended)) {
           aiCallState.pendingInterrupt = true;
@@ -13352,7 +13532,7 @@ Reply ONLY with valid JSON:
           cleanupRealMicStream(true);
           aiCallState.status = 'idle';
         }
-        // Defer 1 frame so iOS keyboard dismissal starts cleanly without competing with DOM patch
+        aiCallState.detailOpen = false;
         requestAnimationFrame(() => handleAiCallSend(txt));
       };
       const _typeFormEl = document.getElementById('aiCallTypeForm');

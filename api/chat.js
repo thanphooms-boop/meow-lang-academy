@@ -504,14 +504,19 @@ module.exports = async function handler(req, res) {
       const cmdAudio = String(body.userAudioBase64 || '').trim();
       const cmdMime = String(body.userAudioMime || 'audio/webm').split(';')[0].trim() || 'audio/webm';
       if (!cmdAudio) return res.status(400).json({ error: 'Missing audio', text: '' });
-      const cmdModels = [...new Set([process.env.GEMINI_CHAT_MODEL, 'gemini-2.5-flash-lite', 'gemini-3.5-flash-lite'].filter(Boolean))];
+      const cmdModels = [...new Set([process.env.GEMINI_CHAT_MODEL, 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-3.5-flash-lite'].filter(Boolean))];
       const cmdKeys = collectGeminiApiKeys(apiKey);
+      const cmdPrompt = [
+        'Transcribe ONLY what the primary speaker says in Thai or English as exact plain text (no quotes, no explanation, no translation).',
+        'Domain vocabulary hints (Meow Lang Academy app): ผู้ช่วยสมิต, สมิต, เปิดบทที่ 1-20, บทล่าสุด, เรียนต่อ, บทเรียน, คลังศัพท์, คำศัพท์, ฝึกพูด 1 นาที, คุยสด, คุยกับบอท, บทสนทนา, ทบทวน, สถิติ, สลับธีม, โหมดมืด, โหมดสว่าง, แปลว่าอะไร, ภาษาอังกฤษ, ภาษาจีน, ภาษาญี่ปุ่น.',
+        'Preserve Thai words accurately; do NOT translate Thai into English. Focus only on the closest speaker and ignore background noise. If silent or unintelligible, return empty string.'
+      ].join(' ');
       for (const k of cmdKeys) {
         for (const mName of cmdModels) {
           const ctrl = new AbortController();
-          const tmr = setTimeout(() => ctrl.abort(), 8000);
+          const tmr = setTimeout(() => ctrl.abort(), 9000);
           try {
-            const gCfg = { maxOutputTokens: 45, temperature: 0.0 };
+            const gCfg = { maxOutputTokens: 80, temperature: 0.0 };
             if (mName.includes('2.5-flash')) gCfg.thinkingConfig = { thinkingBudget: 0 };
             const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mName)}:generateContent`, {
               method: 'POST',
@@ -522,7 +527,7 @@ module.exports = async function handler(req, res) {
                   role: 'user',
                   parts: [
                     { inlineData: { mimeType: cmdMime, data: cmdAudio } },
-                    { text: 'Transcribe ONLY the primary speaker command in Thai or English as plain short text (no quotes, no explanation). Focus only on the closest voice and ignore background noise. If silent or unclear, return empty string.' }
+                    { text: cmdPrompt }
                   ]
                 }],
                 generationConfig: gCfg
@@ -542,20 +547,29 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ text: '' });
     }
 
-    // MODE 0B (V15.5): Ultra-Fast Conversational Q&A for ✦ S M I T H Floating Wave Assistant
+    // MODE 0B (V16.5): Smart AI Intent Router + Fast Q&A for ✦ S M I T H Floating Assistant
     if (mode === 'smith_quick') {
-      if (!apiKey) return res.status(500).json({ error: 'GEMINI_API_KEY_NOT_SET', reply: 'ยังไม่ได้ตั้งค่า API Key ครับ' });
+      if (!apiKey) return res.status(500).json({ error: 'GEMINI_API_KEY_NOT_SET', action: 'none', arg: '', reply: 'ยังไม่ได้ตั้งค่า API Key ครับ' });
       const q = String(body.userText || '').trim().slice(0, 400);
-      if (!q) return res.status(400).json({ error: 'Missing userText', reply: '' });
-      const hist = Array.isArray(body.history) ? body.history.slice(-4) : [];
+      if (!q) return res.status(400).json({ error: 'Missing userText', action: 'none', arg: '', reply: '' });
+      const hist = Array.isArray(body.history) ? body.history.slice(-6) : [];
       const curCourse = String(body.track || 'everyday');
       const curTargetLang = String(body.lang || 'en');
       const smithSys = [
-        'คุณคือ "สมิต (Smith)" ผู้ช่วย AI ส่วนตัวในแอปฝึกภาษา Meow Lang Academy',
-        'บุคลิก: สุภาพ เท่ เป็นกันเอง แอบขี้เล่นนิดๆ ใช้คำว่า "สมิต" และลงท้าย "ครับ"',
-        'กฎความไวสูงสุด: ตอบให้สั้น กระชับ 1-2 ประโยค (ไม่เกิน 140 ตัวอักษร) ห้ามเกริ่นยาว เพื่อให้ระบบแปลงเสียงพูดตอบกลับได้ไวที่สุด',
-        'ถ้าผู้ใช้ถามคำศัพท์ การแปล หรือประโยคภาษาอังกฤษ/จีน/ญี่ปุ่น ให้ยกตัวอย่างสั้นๆ ชัดเจนพร้อมคำอ่านหรือความหมายทันที',
-        'ถ้าผู้ใช้ชวนคุยเล่น ถามทั่วไป หรือขอคำแนะนำ ตอบอย่างเป็นธรรมชาติและสนุกได้เลย (ห้ามใส่ markdown ** หรือ bullet list)',
+        'คุณคือ "สมิต (Smith)" ผู้ช่วย AI อัจฉริยะในแอปฝึกภาษา Meow Lang Academy',
+        'หน้าที่หลัก: เข้าใจเจตนาผู้ใช้จากภาษาพูดไทยธรรมชาติอย่างแม่นยำ เลือก action ให้ตรงกับสิ่งที่ผู้ใช้ต้องการทำในแอป หรือช่วยตอบคำถาม/สอนศัพท์สั้นๆ อย่างฉลาด',
+        'ตอบเป็น JSON เท่านั้น: {"action":"none|open_lesson|open_latest|open_sprint|open_aicall|open_vocab|open_conv|open_review|open_stats|toggle_theme","arg":"","reply":"คำตอบภาษาไทยสุภาพ เป็นกันเอง สั้นกระชับไม่เกิน 140 ตัวอักษร แทนตัวว่าสมิต ลงท้ายครับ ห้ามมี markdown"}',
+        'กฎเลือก action (สำคัญมาก ห้ามเอาคำสั่งเปิดหน้าในแอปไปแปลเป็นคำศัพท์!):',
+        '- ถ้าพูดว่าอยากเปิดบทที่ X (เช่น เปิดบทที่ 2, เรียนบท 5, เอาบทแรก) -> action:"open_lesson", arg:"เลขบท เช่น 2", reply:"พาไปบทที่ 2 ให้แล้วครับ"',
+        '- ถ้าพูดว่าอยากเรียนต่อ / เปิดบทล่าสุด / กลับหน้าเรียน -> action:"open_latest", arg:"", reply:"พาไปบทเรียนล่าสุดให้แล้วครับ"',
+        '- ถ้าพูดว่าอยากดูคำศัพท์ / เปิดคลังศัพท์ / เรียนเรื่องคำศัพท์ -> action:"open_vocab", arg:"", reply:"เปิดคลังคำศัพท์ให้แล้วครับ"',
+        '- ถ้าพูดว่าอยากฝึกพูด / ฝึกพูด 1 นาที -> action:"open_sprint", arg:"", reply:"เปิดโหมดฝึกพูด 1 นาทีให้แล้วครับ"',
+        '- ถ้าพูดว่าอยากคุยกับบอท / คุยสด / โทรคุย AI -> action:"open_aicall", arg:"", reply:"เปิดห้องคุยกับตัวกลม AI ให้แล้วครับ"',
+        '- ถ้าพูดว่าอยากฝึกบทสนทนา / คุยสถานการณ์จริง -> action:"open_conv", arg:"", reply:"เปิดหน้าบทสนทนาให้แล้วครับ"',
+        '- ถ้าพูดว่าอยากทบทวน / เล่นเกมทบทวน / ดูคำที่เคยผิด -> action:"open_review", arg:"", reply:"เปิดหน้าทบทวนให้แล้วครับ"',
+        '- ถ้าพูดว่าอยากดูสถิติ / คะแนน / ความคืบหน้า -> action:"open_stats", arg:"", reply:"เปิดหน้าสถิติให้แล้วครับ"',
+        '- ถ้าพูดว่าสลับธีม / โหมดมืด / โหมดสว่าง -> action:"toggle_theme", arg:"", reply:"สลับธีมให้เรียบร้อยครับ"',
+        '- ถ้าถามคำศัพท์ การแปล ประโยคตัวอย่าง หรือชวนคุยทั่วไป -> action:"none", arg:"", แล้วตอบสั้น กระชับ ตรงประเด็นใน reply',
         `บริบทปัจจุบัน: คอร์ส=${curCourse}, ภาษาที่เรียน=${curTargetLang}`
       ].join('\n');
 
@@ -566,14 +580,14 @@ module.exports = async function handler(req, res) {
       }
       contents.push({ role: 'user', parts: [{ text: q }] });
 
-      const qModels = [...new Set([process.env.GEMINI_CHAT_MODEL, 'gemini-2.5-flash-lite', 'gemini-3.5-flash-lite'].filter(Boolean))];
+      const qModels = [...new Set([process.env.GEMINI_CHAT_MODEL, 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-3.5-flash-lite'].filter(Boolean))];
       const qKeys = collectGeminiApiKeys(apiKey);
       for (const k of qKeys) {
         for (const mName of qModels) {
           const ctrl = new AbortController();
-          const tmr = setTimeout(() => ctrl.abort(), 7000);
+          const tmr = setTimeout(() => ctrl.abort(), 8500);
           try {
-            const gCfg = { maxOutputTokens: 120, temperature: 0.72 };
+            const gCfg = { maxOutputTokens: 200, temperature: 0.35, responseMimeType: 'application/json' };
             if (mName.includes('2.5-flash')) gCfg.thinkingConfig = { thinkingBudget: 0 };
             const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mName)}:generateContent`, {
               method: 'POST',
@@ -588,18 +602,26 @@ module.exports = async function handler(req, res) {
             clearTimeout(tmr);
             if (r.ok) {
               const j = await r.json();
-              const reply = String(j?.candidates?.[0]?.content?.parts?.[0]?.text || '')
+              const raw = String(j?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
+              let parsed = null;
+              try {
+                const mJ = raw.replace(/^```json\s*|\s*```$/g, '').match(/\{[\s\S]*\}/);
+                parsed = JSON.parse(mJ ? mJ[0] : raw);
+              } catch (e) {}
+              const action = String((parsed && parsed.action) || 'none').trim();
+              const arg = String((parsed && parsed.arg) || '').trim();
+              const reply = String((parsed && parsed.reply) || raw)
                 .replace(/[*#_`]/g, '')
                 .replace(/\s+/g, ' ')
                 .trim();
-              if (reply) return res.status(200).json({ reply });
+              if (reply) return res.status(200).json({ action, arg, reply });
             }
           } catch (e) {
             clearTimeout(tmr);
           }
         }
       }
-      return res.status(200).json({ reply: 'ตอนนี้สัญญาณสมิตสะดุดนิดหน่อยครับ ลองถามใหม่อีกทีนะครับ' });
+      return res.status(200).json({ action: 'none', arg: '', reply: 'ตอนนี้สัญญาณสมิตสะดุดนิดหน่อยครับ ลองถามใหม่อีกทีนะครับ' });
     }
 
     // MODE 0C (V16.1): Ultra-Fast 1-Minute Speak Sprint Evaluator (Falou-style word-level diff & personal-answer aware!)

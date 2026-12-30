@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meow-lang-v16-5-loud-ios-smart-smith-clean-home';
+const CACHE_NAME = 'meow-lang-v16-6-turbo-premium-idb-cache';
 const CORE_ASSETS = [
   './',
   './index.html',

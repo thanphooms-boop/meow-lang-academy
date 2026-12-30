@@ -4559,6 +4559,77 @@
 
 
 
+
+    /* === V16.6 TURBO PREMIUM: NATIVE APP CARD POLISH + SMOOTH FADE-IN === */
+    @keyframes v166MsgFade {
+      0% { opacity: 0; transform: translate3d(0, 6px, 0); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    .v166-msg-enter {
+      animation: v166MsgFade 0.16s ease-out;
+    }
+    .pingo-sub-card {
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.78), rgba(15, 23, 42, 0.92)) !important;
+      border: 1px solid rgba(148, 163, 184, 0.16) !important;
+      box-shadow: 0 12px 32px rgba(2, 6, 23, 0.32) !important;
+      padding: 16px 16px 18px !important;
+    }
+    body.light .pingo-sub-card {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(248, 250, 252, 0.98)) !important;
+      border: 1px solid rgba(15, 23, 42, 0.08) !important;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.07) !important;
+    }
+    .aicall-th-main {
+      font-size: 16.5px !important;
+      font-weight: 700 !important;
+      line-height: 1.64 !important;
+      letter-spacing: 0.005em;
+    }
+    .aicall-teach-card {
+      position: relative;
+      margin-top: 13px !important;
+      padding: 13px 14px 12px 16px !important;
+      border-radius: 16px !important;
+      background: rgba(56, 189, 248, 0.09) !important;
+      border: 1px solid rgba(56, 189, 248, 0.22) !important;
+      border-left: 4px solid #38bdf8 !important;
+    }
+    body.light .aicall-teach-card {
+      background: rgba(14, 165, 233, 0.065) !important;
+      border-color: rgba(14, 165, 233, 0.18) !important;
+      border-left: 4px solid #0ea5e9 !important;
+    }
+    .v166-en-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .v166-en-play-circle {
+      flex-shrink: 0;
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #0ea5e9, #10b981);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(14, 165, 233, 0.32);
+    }
+    .v165-hero-btn {
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 8px 20px rgba(2, 6, 23, 0.18);
+      transition: transform 0.12s ease;
+    }
+    .v165-hero-btn:active {
+      transform: scale(0.975);
+    }
+
     /* === V16.5 CLEAN 3-ZONE MOBILE HOME LAYOUT (ZERO CLUTTER) === */
     .v165-home-top {
       display: flex;
@@ -6493,6 +6564,71 @@
     let _aiAudioTag = null;
     let _aiAudioObjUrl = null;
     const _aiTtsCache = new Map();
+    // === V16.6 PERSISTENT INDEXEDDB AUDIO CACHE (0ms repeat playback + saves ElevenLabs quota!) ===
+    let _ttsIdbPromise = null;
+    function openTtsIdb() {
+      if (_ttsIdbPromise) return _ttsIdbPromise;
+      _ttsIdbPromise = new Promise((resolve) => {
+        try {
+          if (!window.indexedDB) return resolve(null);
+          const req = indexedDB.open('meow_lang_tts_idb_v1', 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains('clips')) {
+              const os = db.createObjectStore('clips', { keyPath: 'k' });
+              os.createIndex('ts', 'ts', { unique: false });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        } catch (e) { resolve(null); }
+      });
+      return _ttsIdbPromise;
+    }
+    async function idbGetTts(key) {
+      try {
+        const db = await openTtsIdb();
+        if (!db) return null;
+        return await new Promise((resolve) => {
+          const tx = db.transaction('clips', 'readonly');
+          const req = tx.objectStore('clips').get(key);
+          req.onsuccess = () => {
+            const row = req.result;
+            if (row && row.buf) {
+              const blob = new Blob([row.buf], { type: row.mime || 'audio/mpeg' });
+              resolve({ blob, audioEngine: row.eng || 'elevenlabs' });
+            } else resolve(null);
+          };
+          req.onerror = () => resolve(null);
+        });
+      } catch (e) { return null; }
+    }
+    async function idbPutTts(key, blob, audioEngine) {
+      try {
+        if (!blob || blob.size < 64 || blob.size > 400000) return;
+        const db = await openTtsIdb();
+        if (!db) return;
+        const buf = await blob.arrayBuffer();
+        const tx = db.transaction('clips', 'readwrite');
+        const st = tx.objectStore('clips');
+        st.put({ k: key, buf, mime: blob.type || 'audio/mpeg', eng: audioEngine || 'elevenlabs', ts: Date.now() });
+        const cntReq = st.count();
+        cntReq.onsuccess = () => {
+          if (cntReq.result > 120) {
+            const idx = st.index('ts');
+            let toDel = cntReq.result - 105;
+            idx.openCursor().onsuccess = (ev) => {
+              const cur = ev.target.result;
+              if (cur && toDel > 0) {
+                cur.delete();
+                toDel--;
+                cur.continue();
+              }
+            };
+          }
+        };
+      } catch (e) {}
+    }
     let _speechToken = 0;
 
     function getSharedAudioTag() {
@@ -6868,6 +7004,8 @@
         const activeRage = Number((emoMeta && emoMeta.rage != null) ? emoMeta.rage : (typeof aiCallState !== 'undefined' ? aiCallState.rage : 0));
         const cacheKey = `v127|${normLang}|${ck}|${activeMood}|${Math.floor(activeRage/25)}|${normRate.toFixed(2)}|${clean}`;
         if (_aiTtsCache.has(cacheKey)) return;
+        const idbHit = await idbGetTts(cacheKey);
+        if (idbHit) { _aiTtsCache.set(cacheKey, idbHit); return; }
         const ctrl = new AbortController();
         const tm = setTimeout(() => ctrl.abort(), 12000);
         const res = await fetch('/api/tts', {
@@ -6892,7 +7030,7 @@
             const firstKey = _aiTtsCache.keys().next().value;
             _aiTtsCache.delete(firstKey);
           }
-          _aiTtsCache.set(cacheKey, { blob, audioEngine: engineHeader });
+          _aiTtsCache.set(cacheKey, { blob, audioEngine: engineHeader }); idbPutTts(cacheKey, blob, engineHeader);
         }
       } catch (e) {}
     }
@@ -6912,6 +7050,13 @@
         const cached = _aiTtsCache.get(cacheKey);
         if (tok !== _speechToken) return;
         playAudioBlobViaTag(cached.blob, normRate, onStartCb, onEndCb, null, { charKey: ck, audioEngine: cached.audioEngine || 'edge-tts' });
+        return;
+      }
+      const idbCached = await idbGetTts(cacheKey);
+      if (idbCached) {
+        _aiTtsCache.set(cacheKey, idbCached);
+        if (tok !== _speechToken) return;
+        playAudioBlobViaTag(idbCached.blob, normRate, onStartCb, onEndCb, null, { charKey: ck, audioEngine: idbCached.audioEngine || 'elevenlabs' });
         return;
       }
 
@@ -6982,7 +7127,7 @@
           const firstKey = _aiTtsCache.keys().next().value;
           _aiTtsCache.delete(firstKey);
         }
-        _aiTtsCache.set(cacheKey, { blob, audioEngine: engineHeader });
+        _aiTtsCache.set(cacheKey, { blob, audioEngine: engineHeader }); idbPutTts(cacheKey, blob, engineHeader);
         playAudioBlobViaTag(blob, normRate < 0.85 ? 1.0 : normRate, onStartCb, onEndCb, null, { charKey: ck, audioEngine: engineHeader });
       } catch (e) {
         clearTimeout(ttsTimer);
@@ -11268,22 +11413,8 @@
           }
         }
       };
-      const afterThai = () => {
-        if (enTxt && aiCallState.status === 'speaking' && ui.screen === 'ai_call') {
-          // Natural 460ms breathing pause between Thai "อย่างเช่น" and crisp English pronunciation
-          clearEnPauseTimer();
-          _enPauseTimer = setTimeout(() => {
-            _enPauseTimer = null;
-            if (aiCallState.status === 'speaking' && ui.screen === 'ai_call') {
-              requestAndPlayAiVoice(enTxt, 'en', enPace, aiCallState.charKey, null, finishAll, { mood: 'warm', rage: 0 });
-            } else {
-              finishAll();
-            }
-          }, 460);
-        } else {
-          finishAll();
-        }
-      };
+      // V16.6: Finish cleanly after Thai ends (zero awkward 'อย่างเช่น' bridge)
+      const afterThai = () => { finishAll(); };
       const playRate = Math.max(0.85, Math.min(1.2, Number(rate || (aiCallState.rage >= 85 ? 1.06 : (aiCallState.rage >= 60 ? 1.03 : 1.0)))));
       aiCallState.status = 'speaking';
       aiCallState.mood = mood || 'smirk';
@@ -11301,10 +11432,7 @@
       let speakTxt = String(fallbackSpeakText || '').trim();
       if (speakTxt) {
         const isTh = /[\u0E00-\u0E7F]/.test(speakTxt);
-        // Smoothly bridge Thai reply into the English example with "อย่างเช่น" when an English example follows
-        if (isTh && enTxt && !/(อย่างเช่น|เช่น|พูดว่า|ประโยคนี้)\s*$/.test(speakTxt)) {
-          speakTxt = speakTxt.replace(/[.!?\s]+$/, '') + ' ... อย่างเช่น';
-        }
+        // V16.6: Keep natural Thai ending clean without appending bridge word
         requestAndPlayAiVoice(speakTxt, isTh ? 'th' : 'en', playRate, aiCallState.charKey, null, isTh ? afterThai : finishAll, emoObj);
         return;
       }
@@ -11500,7 +11628,8 @@
       const prevMsgs = (aiCallState.messages.length && aiCallState.messages[aiCallState.messages.length - 1].who === 'user')
         ? aiCallState.messages.slice(0, -1)
         : aiCallState.messages;
-      const histSimple = prevMsgs.slice(-10).map(x => ({
+      const _spdMode = (store && store.aiSpeedMode === 'deep') ? 'deep' : 'turbo';
+      const histSimple = prevMsgs.slice(_spdMode === 'deep' ? -10 : -6).map(x => ({
         role: x.who === 'user' ? 'user' : 'model',
         text: (x.th_roast ? x.th_roast + ' ' : '') + (x.en || '')
       }));
@@ -11517,6 +11646,7 @@
         spice: aiCallState.spice,
         charKey: aiCallState.charKey,
         wantAudio: false,
+        aiSpeedMode: _spdMode,
         gibberishStreak: Number(aiCallState.gibberishStreak || 0),
         offTopicStreak: Number(aiCallState.offTopicStreak || 0),
         interruptedByUser: !!aiCallState._turnWasInterrupt,
@@ -12637,7 +12767,7 @@ Reply ONLY with valid JSON:
           }
         }
 
-        const recorder = chosenMime ? new MediaRecorder(stream, { mimeType: chosenMime }) : new MediaRecorder(stream);
+        const recorder = chosenMime ? new MediaRecorder(stream, { mimeType: chosenMime, audioBitsPerSecond: 24000 }) : new MediaRecorder(stream, { audioBitsPerSecond: 24000 });
         _activeMediaRecorder = recorder;
         _manualForceSend = false;
         let speechHeardInTurn = !autoVad; // In manual mode always send; in VAD mode send if speech heard OR user tapped stop
@@ -13177,6 +13307,10 @@ Reply ONLY with valid JSON:
           </div>
           <div class="rage-track"><div class="rage-fill" style="width:${aiCallState.rage}%;background:linear-gradient(90deg,#38bdf8,#f59e0b,${rageCol});"></div></div>
         </div>
+        <button type="button" class="sd-btn ${store.aiSpeedMode !== 'deep' ? 'on' : ''}" id="cmToggleSpeed" style="width:100%;justify-content:space-between;display:flex;align-items:center;padding:10px 14px;font-size:13px;">
+          <span>⚡ โหมดสมอง AI</span>
+          <span>${store.aiSpeedMode === 'deep' ? '🧠 ฉลาดลึก (2.5-Flash)' : '⚡ ตอบไวสุด (Turbo)'}</span>
+        </button>
         <button type="button" class="sd-btn ${store.useVocabInChat !== false ? 'on' : ''}" id="cmToggleVocab" style="width:100%;justify-content:space-between;display:flex;align-items:center;padding:10px 14px;font-size:13px;">
           <span>📚 แทรกศัพท์จากในเว็บในแชท</span>
           <span>${store.useVocabInChat !== false ? 'เปิดอยู่' : 'ปิดอยู่'}</span>
@@ -13223,6 +13357,15 @@ Reply ONLY with valid JSON:
 
       document.body.appendChild(bg);
       bg.onclick = (e) => { if (e.target === bg) bg.remove(); };
+      const spdBtn = bg.querySelector('#cmToggleSpeed');
+      if (spdBtn) spdBtn.onclick = () => {
+        store.aiSpeedMode = (store.aiSpeedMode === 'deep') ? 'turbo' : 'deep';
+        save();
+        haptic('tap');
+        toast(store.aiSpeedMode === 'deep' ? '🧠 สลับเป็นโหมดฉลาดลึก (Gemini 2.5 Flash)' : '⚡ สลับเป็นโหมดตอบไวสุด (Turbo) แล้วครับ');
+        bg.remove();
+        openCallHamburgerMenu();
+      };
       const _tvBtn = bg.querySelector('#cmToggleVocab');
       if (_tvBtn) _tvBtn.onclick = () => {
         store.useVocabInChat = (store.useVocabInChat === false);
@@ -13304,6 +13447,7 @@ Reply ONLY with valid JSON:
         const hasDetails = !!(lastAi.en_phonetic_th || lastAi.en_th || lastAi.grammar_th);
         const detailOpenCls = aiCallState.detailOpen ? ' open' : '';
         subContent = `${diffBar}
+          <div class="v166-msg-enter">
           <div class="aicall-th-header">
             <div class="aicall-th-main">${esc(shownTh || 'ทักทายได้เลยครับ!')}</div>
             <button type="button" class="aicall-mini-replay" id="btnSubReplay" title="ฟังเสียงบอทซ้ำ" aria-label="ฟังเสียงบอทซ้ำ">🔊</button>
@@ -13312,10 +13456,12 @@ Reply ONLY with valid JSON:
             <div class="aicall-teach-head">
               <span class="aicall-teach-label">${teachTitle}</span>
             </div>
-            <div class="aicall-teach-en">${buildWordSpans(shownEn).htmlStr}</div>
+            <div class="v166-en-row">
+              <div class="aicall-teach-en" style="margin-bottom:0;">${buildWordSpans(shownEn).htmlStr}</div>
+              <button type="button" class="v166-en-play-circle" id="btnSubEnSpeak" title="ฟังสำเนียงอังกฤษ" aria-label="ฟังสำเนียงอังกฤษ">▶</button>
+            </div>
             <div class="aicall-teach-actions" style="margin-bottom:0;">
-              <button type="button" class="slow-75-btn" id="btnSubEnSpeak">🔊 ฟัง</button>
-              <button type="button" class="slow-75-btn" id="btnSubSlow">🐢 ช้า</button>
+              <button type="button" class="slow-75-btn" id="btnSubSlow">🐢 ฟังช้า</button>
               ${hasDetails ? `<button type="button" class="aicall-detail-toggle" id="btnToggleAiDetail">${aiCallState.detailOpen ? 'ซ่อนคำอ่าน·คำแปล ▴' : 'คำอ่าน·คำแปล ▾'}</button>` : ''}
             </div>
             ${hasDetails ? `<div class="aicall-detail-drawer${detailOpenCls}" id="aiCallDetailDrawer">
@@ -13323,7 +13469,7 @@ Reply ONLY with valid JSON:
               ${lastAi.en_th ? `<div class="aicall-meta-line">🇹🇭 <b>แปลไทย:</b> ${esc(lastAi.en_th)}</div>` : ''}
               ${lastAi.grammar_th ? `<div class="aicall-meta-line">💡 ${esc(lastAi.grammar_th)}</div>` : ''}
             </div>` : ''}
-          </div>` : (lastAi.grammar_th ? `<div class="aicall-meta-line" style="margin-top:9px;">💡 ${esc(lastAi.grammar_th)}</div>` : '')}`;
+          </div>` : (lastAi.grammar_th ? `<div class="aicall-meta-line" style="margin-top:9px;">💡 ${esc(lastAi.grammar_th)}</div>` : '')}</div>`;
       }
 
       const alertHtml = `
@@ -15705,7 +15851,7 @@ Reply ONLY with valid JSON:
           if (typeof MediaRecorder.isTypeSupported === 'function') {
             for (const m of mList) { if (MediaRecorder.isTypeSupported(m)) { chosen = m; break; } }
           }
-          const mr = chosen ? new MediaRecorder(stream, { mimeType: chosen }) : new MediaRecorder(stream);
+          const mr = chosen ? new MediaRecorder(stream, { mimeType: chosen, audioBitsPerSecond: 24000 }) : new MediaRecorder(stream, { audioBitsPerSecond: 24000 });
           _sMr = mr;
           mr.ondataavailable = (e) => { if (e.data && e.data.size > 0) _sChunks.push(e.data); };
           mr.onstop = async () => {
@@ -15716,21 +15862,64 @@ Reply ONLY with valid JSON:
               setSiriReply('🎙️ เสียงสั้นไปนิด กดค้างแล้วพูดสั่งสมิตใหม่ได้เลยครับ', 'happily', false);
               return;
             }
-            setSiriReply('✦ สมิตกำลังฟังคำสั่ง...', 'happily', false);
+            setSiriReply('✦ สมิตกำลังฟัง...', 'happily', false);
             try {
               const b64 = await blobToBase64Pure(blob);
               const r = await fetch('/api/chat', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ mode: 'cmd_transcribe', userAudioBase64: b64, userAudioMime: mime })
+                body: JSON.stringify({
+                  mode: 'smith_quick',
+                  userAudioBase64: b64,
+                  userAudioMime: mime,
+                  history: siriState.chatHistory.slice(-4),
+                  track: store.track || 'everyday',
+                  lang: typeof curLang === 'function' ? curLang() : 'en'
+                })
               });
               const j = await r.json().catch(() => ({}));
-              const heard = String(j && j.text || '').trim();
-              if (!heard) {
+              const heard = String(j && j.heard || '').trim();
+              const act = String(j && j.action || 'none').trim();
+              const arg = String(j && j.arg || '').trim();
+              const ans = String(j && j.reply || '').trim();
+              if (!heard && !ans && act === 'none') {
                 setSiriReply('🎙️ ฟังไม่ชัดเลยครับ ลองกดค้างแล้วพูดใกล้ไมค์อีกทีนะ', 'happily', false);
                 return;
               }
-              handleSiriCommand(heard);
+              if (act && act !== 'none') {
+                if (act === 'open_lesson' && arg) {
+                  const n = parseInt(arg, 10);
+                  const code = curLang();
+                  const ls = getTrackLessons(curTrack());
+                  const idx = ls.findIndex(x => x.num === n);
+                  if (idx >= 0) {
+                    if (isUnlocked(idx, code)) scrollAndHighlightLesson(ls[idx].id);
+                    else { setSiriReply('🔒 บทที่ ' + n + ' ยังล็อกอยู่ครับ ลองผ่านบทก่อนหน้าก่อนนะ', 'sighs', true); return; }
+                  }
+                } else if (act === 'open_latest') {
+                  const code = curLang();
+                  const ls = getTrackLessons(curTrack());
+                  const p = prog(code);
+                  let nextIdx = ls.findIndex((l, i) => isUnlocked(i, code) && (p.stars[l.id] || 0) === 0);
+                  if (nextIdx < 0) nextIdx = Math.max(0, ls.length - 1);
+                  if (ls[nextIdx]) scrollAndHighlightLesson(ls[nextIdx].id);
+                } else if (act === 'open_sprint') {
+                  closeSiriDock();
+                  if (typeof openSpeakSprintModal === 'function') openSpeakSprintModal();
+                } else if (act === 'open_aicall') {
+                  closeSiriDock();
+                  openAiCallScreen(false);
+                } else if (act === 'open_vocab') { ui.screen = 'home'; ui.tab = 'vocab'; render(); }
+                else if (act === 'open_conv') { ui.screen = 'home'; ui.tab = 'conv'; render(); }
+                else if (act === 'open_review') { ui.screen = 'home'; ui.tab = 'review'; render(); }
+                else if (act === 'open_stats') { ui.screen = 'home'; ui.tab = 'stats'; render(); }
+                else if (act === 'toggle_theme') { store.light = !store.light; applyTheme(); save(); }
+              }
+              if (ans) {
+                if (heard) siriState.chatHistory.push({ role: 'user', text: heard }, { role: 'model', text: ans });
+                if (siriState.chatHistory.length > 8) siriState.chatHistory = siriState.chatHistory.slice(-8);
+                setSiriReply('✦ ' + ans, 'happily', true);
+              }
             } catch (err) {
               setSiriReply('⚠️ เน็ตสะดุดนิดหน่อย ลองพิมพ์คำสั่งในช่องด้านข้างแทนได้ครับ', 'happily', false);
             }
@@ -16307,7 +16496,7 @@ Reply ONLY with valid JSON:
           if (typeof MediaRecorder.isTypeSupported === 'function') {
             for (const m of mList) { if (MediaRecorder.isTypeSupported(m)) { chosen = m; break; } }
           }
-          const mr = chosen ? new MediaRecorder(stream, { mimeType: chosen }) : new MediaRecorder(stream);
+          const mr = chosen ? new MediaRecorder(stream, { mimeType: chosen, audioBitsPerSecond: 24000 }) : new MediaRecorder(stream, { audioBitsPerSecond: 24000 });
           _spMr = mr;
           mr.ondataavailable = (e) => { if (e.data && e.data.size > 0) _spChunks.push(e.data); };
           mr.onstop = async () => {

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meow-lang-v16-1-speak-sprint-1min';
+const CACHE_NAME = 'meow-lang-v16-3-smart-ai-zero-lag-mobile-ui';
 const CORE_ASSETS = [
   './',
   './index.html',

@@ -269,7 +269,7 @@ async function synthesizeWithElevenLabs(elevenKey, cleanText, lang, rage, isMale
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 6000);
   try {
-    const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}?output_format=mp3_44100_128`, {
+    const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}?output_format=mp3_44100_64`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -802,7 +802,13 @@ ULTRA-HUMAN THAI BEST-FRIEND VOICE COMPANION:
 - LENGTH LIMIT: Keep "speechText" crisp and natural (strictly 1 to 2 short spoken Thai sentences) so the live voice call flows effortlessly.
 - ZERO EMOJIS RULE (CRITICAL): NEVER include ANY emojis, emoticons, or special symbols anywhere in "speechText", "displayText", or "englishExample".
 - PROFANITY GUARD (ALL LANGUAGES): If the user uses harsh profanity in any language, NEVER repeat profanity back; respond playfully/firmly like a friendly tutor encouraging polite English instead.
-- ALSO include 1 clear, natural, everyday English sentence in "englishExample" (plus Thai phonetic & Thai translation) that matches the topic — keep "englishExample" smooth, polite, and easy to pronounce aloud right after a Thai "อย่างเช่น" bridge!
+- SELECTIVE ENGLISH TEACHING RULE (CRITICAL — DO NOT FORCE ENGLISH EVERY TURN!):
+  * Chat naturally like an intelligent, perceptive, witty Thai close friend & English coach (remembering full conversation context from history!).
+  * ONLY include a non-empty "englishExample" (plus "en_phonetic_th" and "en_th") when:
+    (a) the user made an English mistake that needs correction (isMistake=true), OR
+    (b) the user asked how to say something / asked for a word / asked to practice an English phrase, OR
+    (c) it is a genuinely natural, helpful moment to teach a new useful word or expression (NOT on every casual Thai reply or quick reaction!).
+  * For normal Thai banter, reactions, answers, or casual back-and-forth where no new English phrase is needed right now: set "englishExample": "", "en_phonetic_th": "", "en_th": "", "grammar_th": "" so the conversation flows like talking to a real smart human!
 - LESSON VOCAB WEAVE (vocabWords=${vocabWords.length ? JSON.stringify(vocabWords) : '[]'}): If vocabWords is non-empty, naturally weave 1 word from it into "englishExample" when relevant.
 - USER-TAUGHT MEMORY (customBrain=${customBrain.length ? JSON.stringify(customBrain) : '[]'}): The user personally taught you these terms/jokes! If relevant to the conversation, naturally recognize and use them so you feel like a friend who remembers what they taught you. Keep "slang_joke" items for fun Thai banter ONLY (never corrupt English grammar in "englishExample"), while "en_vocab" items can be woven into "englishExample".
 - ESCALATING OFF-TOPIC FUN RULE (offTopicStreak=${offTopicStreak}, currentRage=${rage}/100):
@@ -816,8 +822,8 @@ ULTRA-HUMAN THAI BEST-FRIEND VOICE COMPANION:
 STRICT JSON SEPARATION RULES:
 1. "speechText": Playful, natural spoken Thai ONLY (strictly 1-2 short sentences, ZERO emojis, ZERO English words inside speechText).
 2. "displayText": Same natural Thai message as speechText (strictly ZERO emojis).
-3. "englishExample": The exact natural English sentence you are teaching (1-2 crisp, real-life native sentences) for SCREEN DISPLAY ONLY (the user taps a separate speaker button to hear it in native English).
-4. ALWAYS include clear Thai phonetic pronunciation ("en_phonetic_th") and natural Thai translation ("en_th") for "englishExample".
+3. "englishExample": Leave EMPTY ("") during casual Thai conversation when not teaching a phrase right now. Populate with 1 crisp, natural native English sentence ONLY when correcting a mistake, answering a "how to say..." question, or deliberately teaching a useful new expression.
+4. Whenever "englishExample" is non-empty, ALWAYS include clear Thai phonetic pronunciation ("en_phonetic_th") and natural Thai translation ("en_th"); when "englishExample" is "", leave both "". 
 4b. VOICE INPUT RULE (CRITICAL FOR MOBILE): If the user sent an audio recording (they may speak Thai, English, or mixed Thai-English), transcribe ONLY clearly audible words into "heardText". If the audio is mostly silence, speaker echo, fan/background noise, clipped, or unclear, DO NOT invent/guess words and DO NOT raise rage! Instead set heardText="", isMistake=false, isOffTopic=false, rage_delta=0, orb_expr="curious", and reply politely in 1 short Thai sentence asking them to speak a bit closer and clearer to the mic.
 5. GIBBERISH / UNREADABLE INPUT RULE (CRITICAL — detected=${isGibberishDetected}, consecutiveGibberishStreak=${gibberishStreak}):
    If the user typed unreadable gibberish, keyboard smash (e.g. "asdfgh", "ฟหกด่าสว", random letters/symbols), or nonsense that cannot be read as normal Thai or English:
@@ -831,8 +837,8 @@ STRICT JSON SEPARATION RULES:
    - Put a super easy starter English sentence in "englishExample" so they can recover.
 6. If the user typed readable English with a mistake (or readable Thai/Tinglish):
    set isMistake=true, isGibberish=false, react naturally like a witty Thai conversation partner in "speechText" & "displayText", explain briefly in "grammar_th", list "wrong_words" & "good_words", set rage_delta (+14 to +28), set orb_expr ("eyeroll"|"annoyed"|"rage"), and put the exact corrected English sentence in "englishExample".
-7. If the user spoke good natural English:
-   set isMistake=false, isGibberish=false, react warmly and conversationally in Thai ("speechText" & "displayText") like a real friend chatting, lower rage_delta (-20), set orb_expr ("proud"|"smirk"), and put the natural English follow-up in "englishExample".
+7. If the user spoke good natural English or chatted naturally in Thai:
+   set isMistake=false, isGibberish=false, react intelligently, warmly, and conversationally in Thai ("speechText" & "displayText") like a smart friend chatting (referencing what they actually said!), lower rage_delta (-20 if practicing English, 0 if normal chat), set orb_expr ("proud"|"smirk"|"warm"). Only fill "englishExample" if you are teaching a great new phrase/upgrade; otherwise leave "englishExample": "".
 8. Reply ONLY with valid JSON:
 {"isMistake":true,"isGibberish":false,"speechText":"คำพูดภาษาไทยล้วนที่เป็นธรรมชาติ มีอารมณ์เหมือนคนคุยกันจริง สำหรับอ่านออกเสียงเท่านั้น ห้ามมีประโยคอังกฤษต่อท้าย","displayText":"คำซับไตเติลภาษาไทยสำหรับแสดงบนหน้าจอ","englishExample":"Exact corrected or conversational English sentence for screen display only","en_phonetic_th":"คำอ่านภาษาไทยของ englishExample","en_th":"คำแปลภาษาไทยของ englishExample","grammar_th":"สรุปหลักไวยากรณ์สั้นๆ ภาษาไทย","wrong_words":["คำผิด"],"good_words":["คำถูก"],"rage_delta":20,"orb_expr":"normal|smirk|eyeroll|annoyed|rage|proud|pout","voiceEmotion":"laughs|giggles|gasps|whispers|sighs|excited|happily|angry","isPouting":false,"forgavePout":false,"suggestions":["ประโยคแนะนำ 1","ประโยคแนะนำ 2"]}`;
 
@@ -852,7 +858,7 @@ STRICT JSON SEPARATION RULES:
       }
     ];
 
-    const chatModels = [...new Set([process.env.GEMINI_CHAT_MODEL, 'gemini-2.5-flash-lite', 'gemini-3.5-flash-lite', 'gemini-3.8-flash'].filter(Boolean))];
+    const chatModels = [...new Set([process.env.GEMINI_CHAT_MODEL, 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-3.5-flash-lite', 'gemini-3.8-flash'].filter(Boolean))];
     const chatKeys = collectGeminiApiKeys(apiKey);
     let upstream = null;
     let lastChatErr = '';
@@ -867,7 +873,7 @@ STRICT JSON SEPARATION RULES:
         const chatTimer = setTimeout(() => chatCtrl.abort(), 12000);
         try {
           const genCfg = {
-            maxOutputTokens: 270,
+            maxOutputTokens: 680,
             responseMimeType: 'application/json'
           };
           if (modelName.includes('2.5-flash')) {
@@ -938,7 +944,27 @@ STRICT JSON SEPARATION RULES:
     try {
       parsed = JSON.parse(jsonMatch ? jsonMatch[0] : strippedJson);
     } catch (parseErr) {
-      parsed = { isMistake: false, speechText: strippedJson.slice(0, 220), displayText: strippedJson.slice(0, 220), englishExample: 'Tell me more about that!', en_phonetic_th: 'เทล มี มอร์ อะ-เบาท์ แดท', en_th: 'เล่าเพิ่มให้ฟังหน่อยสิ!', orb_expr: 'warm' };
+      // V16.2 Bulletproof partial-JSON extractor: NEVER dump raw JSON or double-speak!
+      const pickJsonStr = (key) => {
+        const m = strippedJson.match(new RegExp('"' + key + '"\s*:\s*"((?:[^"\\]|\\.)*)'));
+        if (!m || !m[1]) return '';
+        return m[1].replace(/\\n/g, ' ').replace(/\\"/g, '"').replace(/\\\\/g, '\\').trim();
+      };
+      const recSpeech = pickJsonStr('speechText') || pickJsonStr('th_roast') || pickJsonStr('displayText');
+      const recDisplay = pickJsonStr('displayText') || recSpeech;
+      const recEn = pickJsonStr('englishExample') || pickJsonStr('en') || '';
+      const recPhon = recEn ? pickJsonStr('en_phonetic_th') : '';
+      const recEnTh = recEn ? pickJsonStr('en_th') : '';
+      const cleanFallback = recSpeech || strippedJson.replace(/[{}\[\]"]/g, ' ').replace(/\b(isMistake|isGibberish|speechText|displayText|englishExample|true|false)\b\s*:?/gi, '').replace(/\s+/g, ' ').trim().slice(0, 140) || 'ไหนลองพูดใหม่อีกทีสิครับ!';
+      parsed = {
+        isMistake: /"isMistake"\s*:\s*true/i.test(strippedJson),
+        speechText: cleanFallback,
+        displayText: recDisplay || cleanFallback,
+        englishExample: recEn,
+        en_phonetic_th: recPhon,
+        en_th: recEnTh,
+        orb_expr: pickJsonStr('orb_expr') || 'warm'
+      };
     }
     const speechText = stripEmojiForSpeech(parsed.speechText || parsed.th_roast || parsed.displayText || '');
     const displayText = stripEmojiForSpeech(parsed.displayText || parsed.th_roast || speechText);

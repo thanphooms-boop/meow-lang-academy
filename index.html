@@ -6007,7 +6007,132 @@
            : { flag: '🇬🇧', name: 'อังกฤษ', bcp: 'en-US' };
     }
     function getText(obj, code) { return code === 'zh' ? obj.zh : (code === 'ja' ? obj.ja : obj.en); }
-    function getRead(obj, code) { return code === 'zh' ? (obj.zhPy || '') : (code === 'ja' ? (obj.jaRo || '') : ''); }
+    const PY_TH_MAP = {
+      a:'อา',o:'โอ',e:'เออ',ai:'ไอ',ei:'เอย',ao:'เอา',ou:'โอว',an:'อัน',en:'เอิน',ang:'อาง',eng:'เอิง',er:'เออร์',
+      yi:'อี',ya:'ยา',yao:'เย่า',ye:'เย่',you:'โหย่ว',yan:'เหยียน',yin:'ยิน',yang:'หยาง',ying:'อิง',yong:'ย่ง',
+      wu:'อู',wa:'วา',wo:'หว่อ',wai:'ไหว้',wei:'เว่ย',wan:'หวาน',wen:'เวิ่น',wang:'หวัง',weng:'เวิง',
+      yu:'อวี๋',yue:'เยว่',yuan:'หยวน',yun:'อวิ๋น',
+      ba:'ปา',bo:'ปัว',bi:'ปี่',bu:'ปู้',bai:'ไป่',bei:'เปย',bao:'เปา',ban:'ปั้น',ben:'เปิ่น',bang:'ปัง',beng:'เปิง',bie:'เปี๋ย',biao:'เปี่ยว',bian:'เปี้ยน',bin:'ปิน',bing:'ปิง',
+      pa:'พา',po:'พัว',pi:'พี',pu:'ผู',pai:'ไพ',pei:'เพ่ย',pao:'เพา',pou:'โพว',pan:'พัน',pen:'เพิน',pang:'พาง',peng:'เผิง',pie:'เพีย',piao:'เพี่ยว',pian:'เพี่ยน',pin:'พิน',ping:'ผิง',
+      ma:'มา',mo:'มัว',me:'เมอะ',mi:'หมี่',mu:'มู่',mai:'ไม่',mei:'เหมย',mao:'เหมา',mou:'โหมว',man:'ม่าน',men:'เมิน',mang:'หมัง',meng:'เมิ่ง',mie:'เมี่ย',miao:'เหมี่ยว',miu:'มิว',mian:'เมี่ยน',min:'หมิน',ming:'หมิง',
+      fa:'ฟา',fo:'ฟัว',fu:'ฟู่',fei:'เฟย',fou:'โฝว',fan:'ฟ่าน',fen:'เฟิน',fang:'ฟาง',feng:'เฟิง',
+      da:'ต้า',de:'เตอะ',di:'ตี้',du:'ตู',dai:'ไต้',dei:'เต่ย',dao:'เต้า',dou:'โตว',dan:'ตาน',den:'เติ่น',dang:'ตัง',deng:'เติ่ง',die:'เตีย',diao:'เตี้ยว',diu:'ติว',dian:'เตี่ยน',ding:'ติ้ง',duo:'ตัว',dui:'ตุ้ย',duan:'ต่วน',dun:'ตุ้น',dong:'ตง',
+      ta:'ทา',te:'เท่อ',ti:'ที',tu:'ถู',tai:'ไท่',tei:'เทย',tao:'เทา',tou:'โถว',tan:'ทัน',tang:'ถาง',teng:'เถิง',tie:'เถี่ย',tiao:'เถียว',tian:'เทียน',ting:'ทิง',tuo:'ทัว',tui:'ทุ่ย',tuan:'ถวน',tun:'ทุน',tong:'ทง',
+      na:'น่า',ne:'เนอ',ni:'หนี่',nu:'หนู',nv:'หนวี่',nai:'ไหน่',nei:'เน่ย',nao:'เหนา',nou:'โนว',nan:'หนาน',nen:'เนิน',nang:'หนาง',neng:'เหนิง',nie:'เนีย',niao:'เหนี่ยว',niu:'หนิว',nian:'เหนียน',nin:'หนิน',niang:'เหนียง',ning:'หนิง',nuo:'นัว',nuan:'หน่วน',nong:'หนง',nve:'เนว่',
+      la:'ลา',le:'เลอ',li:'หลี่',lu:'ลู่',lv:'ลวี่',lai:'ไหล',lei:'เล่ย',lao:'เหล่า',lou:'โหลว',lan:'หลาน',lang:'หลาง',leng:'เหลิ่ง',lia:'เหลีย',lie:'เลี่ย',liao:'เหลียว',liu:'ลิ่ว',lian:'เหลียน',lin:'หลิน',liang:'เหลี่ยง',ling:'หลิง',luo:'ลั่ว',luan:'ล่วน',lun:'หลุน',long:'หลง',lve:'เลว่',
+      ga:'กา',ge:'เกอะ',gu:'กู',gai:'ไก',gei:'เก่ย',gao:'เกา',gou:'โก่ว',gan:'ก่าน',gen:'เกิน',gang:'กัง',geng:'เกิ้ง',gua:'กวา',guo:'กั๋ว',guai:'ไกว',gui:'กุ้ย',guan:'กวาน',gun:'กุ่น',guang:'กวาง',gong:'กง',
+      ka:'คา',ke:'เข่อ',ku:'คู',kai:'ไค',kei:'เคอ',kao:'ข่าว',kou:'โข่ว',kan:'คั่น',ken:'เขิ่น',kang:'คาง',keng:'เคิง',kua:'ควา',kuo:'คั่ว',kuai:'ไคว่',kui:'คุย',kuan:'ควาน',kun:'คุ่น',kuang:'ควาง',kong:'คง',
+      ha:'ฮา',he:'เฮอ',hu:'ฮู',hai:'ไห',hei:'เฮย',hao:'ห่าว',hou:'โฮ่ว',han:'หาน',hen:'เหิ่น',hang:'หาง',heng:'เหิง',hua:'ฮวา',huo:'ฮั่ว',huai:'ไหว้',hui:'ฮุ่ย',huan:'ฮวาน',hun:'หุน',huang:'หวง',hong:'หง',
+      ji:'จี',ju:'จวี',jia:'เจีย',jie:'เจี่ย',jiao:'เจี้ยว',jiu:'จิ่ว',jian:'เจี้ยน',jin:'จิน',jiang:'เจี่ยง',jing:'จิง',jue:'เจว๋',juan:'เจวี่ยน',jun:'จวิน',jiong:'จ่ง',
+      qi:'ชี',qu:'ชวี่',qia:'เชีย',qie:'เชี่ย',qiao:'เชียว',qiu:'ชิว',qian:'เฉียน',qin:'ชิน',qiang:'เชียง',qing:'ฉิ่ง',que:'เชว่',quan:'เฉวียน',qun:'ชวิน',qiong:'ฉง',
+      xi:'ซี',xu:'ซวี',xia:'เซี่ย',xie:'เซี่ย',xiao:'เสี่ยว',xiu:'ซิว',xian:'เซี่ยน',xin:'ซิน',xiang:'เสี่ยง',xing:'ซิ่ง',xue:'เสวีย',xuan:'เสวี่ยน',xun:'ซวิน',xiong:'ซง',
+      zhi:'จือ',zha:'จา',zhe:'เจ้อ',zhu:'จู้',zhai:'ไจ',zhei:'เจ้ย',zhao:'จ่าว',zhou:'โจว',zhan:'จ้าน',zhen:'เจิน',zhang:'จาง',zheng:'เจิ้ง',zhua:'จวา',zhuo:'จัว',zhuai:'ไจว',zhui:'จุย',zhuan:'จ่วน',zhun:'จุ่น',zhuang:'จวง',zhong:'จง',
+      chi:'ชือ',cha:'ชา',che:'เชอ',chu:'ชู',chai:'ไช',chao:'เชา',chou:'โชว',chan:'ฉัน',chen:'เฉิน',chang:'ฉาง',cheng:'เฉิง',chua:'ชวา',chuo:'ชัว',chuai:'ไชว',chui:'ชุย',chuan:'ชวน',chun:'ชุน',chuang:'ชวง',chong:'ชง',
+      shi:'ซื่อ',sha:'ซา',she:'เซอ',shu:'ซู',shai:'ไซ',shei:'เสย',shao:'เส่า',shou:'โส่ว',shan:'ซาน',shen:'เสิน',shang:'ซ่าง',sheng:'เซิง',shua:'ซวา',shuo:'ซัว',shuai:'ไซว่',shui:'สุ่ย',shuan:'ซวน',shun:'ซุ่น',shuang:'ซวง',
+      ri:'ยื่อ',re:'เย่อ',ru:'หยู',rao:'เย่า',rou:'โย่ว',ran:'หยาน',ren:'เยิ่น',rang:'ย่าง',reng:'เยิง',ruo:'ยั่ว',rui:'ยุ่ย',ruan:'หย่วน',run:'ยุ่น',rong:'ยง',
+      zi:'จื่อ',za:'จา',ze:'เจ๋อ',zu:'จู',zai:'ไจ้',zei:'เจ๋ย',zao:'เจ่า',zou:'โจ่ว',zan:'จ่าน',zen:'เจิ่น',zang:'จาง',zeng:'เจิง',zuo:'จั้ว',zui:'จุ้ย',zuan:'จวน',zun:'จุน',zong:'จง',
+      ci:'ชื่อ',ca:'ชา',ce:'เช่อ',cu:'ชู',cai:'ไช่',cao:'เชา',cou:'โชว',can:'ชาน',cen:'เชิน',cang:'ชาง',ceng:'เชิง',cuo:'ชั่ว',cui:'ชุ่ย',cuan:'ชวน',cun:'ชุน',cong:'ชง',
+      si:'ซือ',sa:'ซา',se:'เซ่อ',su:'ซู',sai:'ไซ่',sao:'เซา',sou:'โซว',san:'ซาน',sen:'เซิน',sang:'ซาง',seng:'เซิง',suo:'สั่ว',sui:'สุย',suan:'ซ่วน',sun:'ซุน',song:'ซ่ง'
+    };
+    const PY_TH_KEYS = Object.keys(PY_TH_MAP).sort((a, b) => b.length - a.length);
+    const BRAND_KEEP_RE = /^(PromptPay|Visa|Grab|WhatsApp|Instagram|TikTok|Facebook|Discord|Excel|ERP|SWIFT|LINE|Alipay|WeChat|Mastercard|Wise|PayPal|Vandal|Phantom|Operator|Eco|Spike|Ult|Flash|Smoke|Mid|Site)$/i;
+    function pinyinToThai(py) {
+      if (!py) return '';
+      return String(py).replace(/[A-Za-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü']+/g, (tok) => {
+        if (/^[A-Z]{1,5}$/.test(tok) || BRAND_KEEP_RE.test(tok)) return tok;
+        const clean = tok.replace(/[üǖǘǚǜ]/g, 'v').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/'/g, '').toLowerCase();
+        if (!clean) return tok;
+        if (PY_TH_MAP[clean]) return PY_TH_MAP[clean];
+        const memo = {};
+        const solve = (idx) => {
+          if (idx === clean.length) return [];
+          if (memo[idx] !== undefined) return memo[idx];
+          for (let i = 0; i < PY_TH_KEYS.length; i++) {
+            const k = PY_TH_KEYS[i];
+            if (clean.startsWith(k, idx)) {
+              const rest = solve(idx + k.length);
+              if (rest !== null) { memo[idx] = [PY_TH_MAP[k], ...rest]; return memo[idx]; }
+            }
+          }
+          memo[idx] = null;
+          return null;
+        };
+        const seg = solve(0);
+        return seg ? seg.join('-') : tok;
+      });
+    }
+    const JA_TH_MAP = {
+      sha:'ชะ',shu:'ชุ',sho:'โชะ',cha:'ชะ',chu:'ชุ',cho:'โชะ',ja:'จะ',ju:'จุ',jo:'โจะ',
+      kya:'เคียะ',kyu:'คิว',kyo:'เคียว',gya:'เกียะ',gyu:'กิว',gyo:'เกียว',nya:'เนียะ',nyu:'นิว',nyo:'เนียว',
+      hya:'เฮียะ',hyu:'ฮิว',hyo:'เฮียว',bya:'เบียะ',byu:'บิว',byo:'เบียว',pya:'เพียะ',pyu:'พิว',pyo:'เพียว',
+      mya:'เมียะ',myu:'มิว',myo:'เมียว',rya:'เรียะ',ryu:'ริว',ryo:'เรียว',tsu:'ซึ',chi:'จิ',shi:'ชิ',
+      kai:'ไค',sai:'ไซ',tai:'ไท',nai:'ไน',hai:'ไฮ',mai:'ไม',rai:'ไร',gai:'ไก',dai:'ได',bai:'ไบ',pai:'ไป',
+      ka:'คะ',ki:'คิ',ku:'คุ',ke:'เคะ',ko:'โคะ',ga:'กะ',gi:'กิ',gu:'กุ',ge:'เกะ',go:'โกะ',
+      sa:'ซะ',su:'สุ',se:'เซะ',so:'โซะ',za:'ซะ',ji:'จิ',zu:'ซึ',ze:'เซะ',zo:'โซะ',
+      ta:'ทะ',te:'เทะ',to:'โท',da:'ดะ',de:'เดะ',do:'โดะ',na:'นะ',ni:'นิ',nu:'นุ',ne:'เนะ',no:'โนะ',
+      ha:'ฮะ',hi:'ฮิ',fu:'ฟุ',he:'เฮะ',ho:'โฮะ',ba:'บะ',bi:'บิ',bu:'บุ',be:'เบะ',bo:'โบะ',
+      pa:'ปะ',pi:'ปิ',pu:'ปุ',pe:'เปะ',po:'โปะ',ma:'มะ',mi:'มิ',mu:'มุ',me:'เมะ',mo:'โมะ',
+      ya:'ยะ',yu:'ยุ',yo:'โยะ',ra:'ระ',ri:'ริ',ru:'รุ',re:'เระ',ro:'โระ',wa:'วะ',wo:'โอะ',
+      ai:'ไอ',ou:'โอ',oo:'โอ',ei:'เอ',a:'อะ',i:'อิ',u:'อุ',e:'เอะ',o:'โอะ',n:'น'
+    };
+    const JA_TH_KEYS = Object.keys(JA_TH_MAP).sort((a, b) => b.length - a.length);
+    const JA_EXACT = {
+      desu:'เดส',masu:'มัส',deshita:'เดชิตะ',mashita:'มาชิตะ',masen:'มาเซ็น',kudasai:'คุดะไซ',
+      arigatou:'อาริกาโต',gozaimasu:'โกะไซมัส',sumimasen:'ซุมิมาเซ็น',konnichiwa:'คนนิจิวะ',
+      yoroshiku:'โยโระชิคุ',onegaishimasu:'โอเนะไกชิมัส',daijoubu:'ไดโจบุ',wakarimasen:'วะคะริมาเซ็น',
+      kimashita:'คิมาชิตะ',genki:'เก็งคิ',ogenki:'โอเก็งคิ'
+    };
+    function romajiToThai(ro) {
+      if (!ro) return '';
+      return String(ro).replace(/[A-Za-zāīūēōĀĪŪĒŌ']+/g, (tok) => {
+        if (/^[A-Z]{1,5}$/.test(tok) || BRAND_KEEP_RE.test(tok)) return tok;
+        let s = tok.toLowerCase().replace(/ā/g,'aa').replace(/ī/g,'ii').replace(/ū/g,'uu').replace(/ē/g,'ee').replace(/ō/g,'oo').replace(/'/g,'');
+        if (JA_EXACT[s]) return JA_EXACT[s];
+        let suffix = '';
+        if (s.endsWith('masu') && s.length > 4) { s = s.slice(0, -4); suffix = 'มัส'; }
+        else if (s.endsWith('desu') && s.length > 4) { s = s.slice(0, -4); suffix = 'เดส'; }
+        else if (s.endsWith('masen') && s.length > 5) { s = s.slice(0, -5); suffix = 'มาเซ็น'; }
+        else if (s.endsWith('mashita') && s.length > 7) { s = s.slice(0, -7); suffix = 'มาชิตะ'; }
+        let out = '', i = 0;
+        while (i < s.length) {
+          if (i + 1 < s.length && s[i] === s[i + 1] && 'ktps'.includes(s[i])) {
+            out += ({ k:'ก', t:'ต', p:'ป', s:'ส' }[s[i]] || '');
+            i++; continue;
+          }
+          let matched = false;
+          for (let j = 0; j < JA_TH_KEYS.length; j++) {
+            const k = JA_TH_KEYS[j];
+            if (s.startsWith(k, i)) {
+              out += (k === 'n' && i + 1 < s.length && 'bpm'.includes(s[i + 1])) ? 'ม' : JA_TH_MAP[k];
+              i += k.length; matched = true; break;
+            }
+          }
+          if (!matched) { out += s[i]; i++; }
+        }
+        return out + suffix;
+      });
+    }
+    function getThaiPhonetic(raw, code) {
+      if (!raw) return '';
+      if (code === 'zh') return pinyinToThai(raw);
+      if (code === 'ja') return romajiToThai(raw);
+      return '';
+    }
+    function getRead(obj, code) {
+      if (code === 'zh') {
+        const py = obj.zhPy || '';
+        if (!py) return '';
+        const th = pinyinToThai(py);
+        return th ? `${th}  (${py})` : py;
+      }
+      if (code === 'ja') {
+        const ro = obj.jaRo || '';
+        if (!ro) return '';
+        const th = romajiToThai(ro);
+        return th ? `${th}  (${ro})` : ro;
+      }
+      return '';
+    }
 
     
     // ===== V9.2 PINGO CLEAN: HAPTIC, STUDIO UI SFX, PRONUNCIATION SCORER, TAP-TO-TRANSLATE & SYNC CODE =====
@@ -6879,8 +7004,18 @@
       a.onplay = () => { if (onStartCb) onStartCb(); };
       a.onplaying = () => { startRealLipSync(a); };
       a.onpause = () => { stopRealLipSync(); };
-      a.onended = () => { stopRealLipSync(); done(); };
-      a.onerror = () => {
+      let _wdTimer = setTimeout(() => {
+        if (!finished && window._aiPlayGen === myPlayGen) {
+          try { a.pause(); } catch (e) {}
+          stopRealLipSync();
+          done();
+        }
+      }, 15000);
+      const clearWd = () => { if (_wdTimer) { clearTimeout(_wdTimer); _wdTimer = null; } };
+      const origDone = done;
+      const safeDone = () => { clearWd(); origDone(); };
+      a.onended = () => { stopRealLipSync(); safeDone(); };
+      a.onerror = () => { clearWd();
         const msg = 'เบราว์เซอร์ไม่สามารถถอดรหัสไฟล์เสียง AI ได้ กรุณาลองกดปุ่มฟังอีกครั้ง';
         showAiVoiceErrorBanner(msg);
         if (onErrCb) onErrCb(msg);
@@ -7102,7 +7237,7 @@
         let res = null;
         for (let attempt = 0; attempt < 2; attempt++) {
           const ttsCtrl = new AbortController();
-          ttsTimer = setTimeout(() => ttsCtrl.abort(), 12000);
+          ttsTimer = setTimeout(() => ttsCtrl.abort(), 5500);
           try {
             res = await fetch('/api/tts', {
               method: 'POST',
@@ -7578,12 +7713,46 @@
         };
       }
 
+      const isBeginnerExam = (lesson.num || 1) <= 5;
+      const mkListenMcq = (w) => {
+        const wrongL = pickDistinctDistractors(otherWords, w.th, getText(w, lang), lang, 3);
+        return {
+          kind: 'mcq', subKind: 'listen', wordId: w.id, lang,
+          badge: 'ขั้นเริ่มต้น • ฟังเสียงแล้วเลือกความหมาย',
+          promptTxt: getText(w, lang),
+          promptRead: getRead(w, lang),
+          promptTh: '',
+          task: 'ฟังเสียงด้านบน แล้วเลือกความหมายภาษาไทยที่ตรงที่สุด:',
+          highlight: '',
+          opts: shuffle([...wrongL, w]).map(o => ({
+            label: o.th, sub: '', th: '', isOk: o.id === w.id
+          })),
+          displayAns: getText(w, lang), readAns: getRead(w, lang)
+        };
+      };
+      const mkMeaningMcq = (w) => {
+        const wrongM = pickDistinctDistractors(otherWords, w.th, getText(w, lang), lang, 3);
+        return {
+          kind: 'mcq', subKind: 'meaning', wordId: w.id, lang,
+          badge: 'ขั้นเริ่มต้น • เลือกวลีให้ตรงความหมาย',
+          promptTxt: '', promptRead: '', promptTh: '',
+          task: `ถ้าต้องการพูดว่า:`,
+          highlight: `“${w.th}”`,
+          opts: shuffle([...wrongM, w]).map(o => ({
+            label: getText(o, lang), sub: getRead(o, lang), th: o.th, isOk: o.id === w.id
+          })),
+          displayAns: getText(w, lang), readAns: getRead(w, lang)
+        };
+      };
+
       const mkWB = (w, dir) => {
         const ans = lang === 'en' ? w.en : (lang === 'zh' ? w.zhPy : w.jaRo);
         const tokens = ans.trim().split(/\s+/).filter(Boolean);
         return {
           kind: 'wb', dir, wordId: w.id, lang,
-          badge: dir === 'ask' ? 'ขั้นกลาง • เรียงบล็อกคำ (คำถาม/เริ่มพูด)' : 'ขั้นกลาง • เรียงบล็อกคำ (ตอบกลับ)',
+          badge: isBeginnerExam
+            ? 'ขั้นเริ่มต้น • เรียงคำ (มีคำอ่านไทย + ฟังเสียงช่วย)'
+            : (dir === 'ask' ? 'ขั้นกลาง • เรียงบล็อกคำ (คำถาม/เริ่มพูด)' : 'ขั้นกลาง • เรียงบล็อกคำ (ตอบกลับ)'),
           task: `เรียงคำให้ตรงกับความหมาย:`,
           highlight: `“${w.th}”`,
           pool: shuffle(tokens),
@@ -7605,8 +7774,13 @@
         };
       };
 
+      const examQs = isBeginnerExam
+        ? [q1, mkMeaningMcq(wReal1), q2, mkListenMcq(wReal2), mkWB(wWb1, 'ask'), mkWB(wWb2, 'respond')]
+        : [q1, q2, mkWB(wWb1, 'ask'), mkWB(wWb2, 'respond'), mkReal(wReal1, 'ask'), mkReal(wReal2, 'respond')];
+
       return {
-        qs: [q1, q2, mkWB(wWb1, 'ask'), mkWB(wWb2, 'respond'), mkReal(wReal1, 'ask'), mkReal(wReal2, 'respond')],
+        qs: examQs,
+        isBeginner: isBeginnerExam,
         idx: 0, score: 0, wrongQs: [], finished: false,
         pendingOpt: null, locked: false, wbPicked: [], typed: '', fb: null
       };
@@ -7642,6 +7816,68 @@
       save();
       const lbl = store.speed < 0.9 ? '🐢 ช้า 0.6x' : (store.speed > 1.1 ? '⚡ เร็ว 1.35x' : '🔊 ปกติ 1.0x');
       toast(`ความเร็วเสียง: ${lbl}`);
+    }
+    function openZhStarterModal() {
+      let m = document.getElementById('zhStarterModal');
+      if (!m) {
+        m = document.createElement('div');
+        m.id = 'zhStarterModal';
+        m.className = 'modal-bg';
+        m.innerHTML = `<div class="modal-card" style="max-width:460px;max-height:85dvh;overflow-y:auto;text-align:left;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <div style="font-size:17px;font-weight:900;">🇨🇳 ปูพื้นจีนจาก 0 (อ่านออกใน 1 นาที)</div>
+            <button type="button" class="icon-pill" id="closeZhStarter">✕</button>
+          </div>
+          <div style="font-size:12.5px;color:var(--muted);margin-bottom:12px;line-height:1.5;">
+            ตอนนี้ทุกบทและข้อสอบมี <b>คำอ่านภาษาไทย</b> กำกับให้หมดแล้วครับ รู้แค่ 6 ตัวพินอินที่ชอบหลอกตา + 10 คำสั้นด้านล่าง ก็เริ่มเรียนได้เลย!
+          </div>
+          <div style="font-size:13px;font-weight:800;margin-bottom:6px;color:var(--accent);">1) 6 ตัวพินอินที่คนไทยชอบอ่านพลาด</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:14px;font-size:12.5px;">
+            <div style="padding:8px;border-radius:10px;background:var(--surface2);border:1px solid var(--border);"><b>q = ช</b> <span style="color:var(--muted);">เช่น qǐng (ฉิ่ง)</span></div>
+            <div style="padding:8px;border-radius:10px;background:var(--surface2);border:1px solid var(--border);"><b>x = ซ</b> <span style="color:var(--muted);">เช่น xiè (เซี่ย)</span></div>
+            <div style="padding:8px;border-radius:10px;background:var(--surface2);border:1px solid var(--border);"><b>zh = จ</b> <span style="color:var(--muted);">เช่น zhè (เจ้อ)</span></div>
+            <div style="padding:8px;border-radius:10px;background:var(--surface2);border:1px solid var(--border);"><b>c = ช (พ่นลม)</b> <span style="color:var(--muted);">เช่น cài (ไช่)</span></div>
+            <div style="padding:8px;border-radius:10px;background:var(--surface2);border:1px solid var(--border);"><b>z = จ (ไม่พ่นลม)</b> <span style="color:var(--muted);">เช่น zài (ไจ้)</span></div>
+            <div style="padding:8px;border-radius:10px;background:var(--surface2);border:1px solid var(--border);"><b>r = ย/ร</b> <span style="color:var(--muted);">เช่น rén (เยิ่น)</span></div>
+          </div>
+          <div style="font-size:13px;font-weight:800;margin-bottom:6px;color:var(--accent);">2) 4 วรรณยุกต์จีน เทียบเสียงไทย</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:14px;font-size:12px;">
+            <div style="padding:7px 8px;border-radius:10px;background:var(--surface2);border:1px solid var(--border);"><b>ā (เสียง 1)</b> สามัญสูง-นิ่ง</div>
+            <div style="padding:7px 8px;border-radius:10px;background:var(--surface2);border:1px solid var(--border);"><b>á (เสียง 2)</b> จัตวาขึ้นสูง</div>
+            <div style="padding:7px 8px;border-radius:10px;background:var(--surface2);border:1px solid var(--border);"><b>ǎ (เสียง 3)</b> เอก-ลากต่ำ</div>
+            <div style="padding:7px 8px;border-radius:10px;background:var(--surface2);border:1px solid var(--border);"><b>à (เสียง 4)</b> โท-ตกเร็วสั้น</div>
+          </div>
+          <div style="font-size:13px;font-weight:800;margin-bottom:6px;color:var(--accent);">3) 10 คำสั้นเอาตัวรอด (แตะฟังเสียงได้เลย)</div>
+          <div id="zhStarterList" style="display:grid;gap:6px;"></div>
+        </div>`;
+        document.body.appendChild(m);
+        m.onclick = (e) => { if (e.target === m) m.classList.remove('open'); };
+        document.getElementById('closeZhStarter').onclick = () => m.classList.remove('open');
+        const items = [
+          ['你好', 'หนี ห่าว', 'nǐ hǎo', 'สวัสดี'],
+          ['谢谢', 'เซี่ย เซียะ', 'xiè xie', 'ขอบคุณ'],
+          ['对', 'ตุ้ย', 'duì', 'ใช่ / ถูกต้อง'],
+          ['不', 'ปู้', 'bù', 'ไม่'],
+          ['要', 'เย่า', 'yào', 'เอา / ต้องการ'],
+          ['不要', 'ปู๋ เย่า', 'bú yào', 'ไม่เอา'],
+          ['好的', 'ห่าว เตอะ', 'hǎo de', 'โอเค / ได้เลย'],
+          ['好吃', 'ห่าว ชือ', 'hǎo chī', 'อร่อย'],
+          ['多少钱', 'ตัว เส่า เฉียน', 'duō shao qián', 'เท่าไหร่'],
+          ['拜拜', 'ป้าย ปาย', 'bài bài', 'บ๊ายบาย']
+        ];
+        const box = document.getElementById('zhStarterList');
+        box.innerHTML = items.map((it, idx) => `<button type="button" class="opt-btn" data-zhs="${idx}" style="padding:9px 11px;display:flex;justify-content:space-between;align-items:center;">
+          <div><b>${it[0]}</b> <span style="color:var(--accent);font-weight:800;margin-left:4px;">${it[1]}</span> <span style="font-size:11px;color:var(--muted);">(${it[2]})</span></div>
+          <div style="font-size:12px;color:var(--muted);">${it[3]} 🔊</div>
+        </button>`).join('');
+        box.querySelectorAll('[data-zhs]').forEach(btn => {
+          btn.onclick = () => {
+            const it = items[Number(btn.dataset.zhs)];
+            if (it) speak(it[0], 'zh');
+          };
+        });
+      }
+      m.classList.add('open');
     }
     function openQuickSearch() {
       const m = document.getElementById('searchModal');
@@ -7959,6 +8195,7 @@
           ? `<button type="button" class="v165-tool-pill" id="qdComms">🎯 คอลเกม</button>`
           : '');
       const cleanToolsStrip = `<div class="v165-tools-strip">
+        ${code === 'zh' ? `<button type="button" class="v165-tool-pill warn" id="goZhStarter">🇨🇳 ปูพื้นจีน 1 นาที</button>` : ''}
         ${due.length ? `<button type="button" class="v165-tool-pill warn" id="goDueBtn">🔥 ทบทวนวันนี้ (${due.length})</button>` : ''}
         ${getWeakWords(code).length > 0 ? `<button type="button" class="v165-tool-pill warn" id="goSmartRevToday">🧠 คำใกล้ลืม (${Math.min(12, getWeakWords(code).length)})</button>` : ''}
         <button type="button" class="v165-tool-pill" id="goConvBanner">💬 บทสนทนา</button>
@@ -8057,6 +8294,7 @@
           if (first && first.who === 'ai') setTimeout(() => speakAiCallBilingual(first.th_roast, first.en, aiCallState.charKey, first.mood || 'smirk'), 220);
         }
       };
+      prewarmAiGreetingOnce();
       const lcBtn = document.getElementById('btnLaunchAiCall');
       if (lcBtn) lcBtn.onclick = () => openOrbScreen(false);
       const liveLaunchBtn = document.getElementById('btnLaunchAiLiveCall');
@@ -8072,6 +8310,8 @@
         render();
       };
       area.querySelectorAll('[data-lpick]').forEach(b => b.onclick = () => { trState().lang = b.dataset.lpick; save(); render(); });
+      const zhStartBtn = document.getElementById('goZhStarter');
+      if (zhStartBtn) zhStartBtn.onclick = () => openZhStarterModal();
       const gdb = document.getElementById('goDueBtn');
       if (gdb) gdb.onclick = () => { ui.tab = 'review'; ui.reviewMode = 'srs'; ui.srsQueue = due.slice(); ui.srsIdx = 0; ui.fcFlip = false; render(); };
       const sgg = document.getElementById('sideGoGames');
@@ -8330,8 +8570,9 @@
       const lesson = curLesson(), ex = ui.exam, lang = curLang();
       if (ex.finished) {
         const pct = Math.round((ex.score / ex.qs.length) * 100);
-        const passed = pct >= 80;
-        const stars = pct >= 95 ? 3 : (pct >= 80 ? 2 : 0);
+        const passMin = ex.isBeginner ? 65 : 80;
+        const passed = pct >= passMin;
+        const stars = pct >= 95 ? 3 : (pct >= 80 ? 2 : (passed ? 1 : 0));
         const p = lp(lang);
         const isNewPass = passed && !(p.stars[lesson.id] >= 1);
         if (passed && stars > (p.stars[lesson.id] || 0)) p.stars[lesson.id] = stars;
@@ -8354,7 +8595,7 @@
               <div style="font-size:14px;color:var(--muted);line-height:1.5;">
                 ${passed
                   ? `ผ่านเกณฑ์แล้วครับ! <b>ปลดล็อกบทถัดไปของภาษา${langMeta(lang).name}เรียบร้อย</b> 🎉`
-                  : 'ต้องได้ <b>80% ขึ้นไป (5/6 ข้อ)</b> ถึงปลดล็อกบทถัดไปครับ ซ่อมเฉพาะข้อที่ผิดได้เลย!'}
+                  : (ex.isBeginner ? 'บทเริ่มต้นขอแค่ <b>4/6 ข้อ (67%)</b> ก็ผ่านปลดล็อกบทถัดไปแล้วครับ ซ่อมเฉพาะข้อที่ผิดได้เลย!' : 'ต้องได้ <b>80% ขึ้นไป (5/6 ข้อ)</b> ถึงปลดล็อกบทถัดไปครับ ซ่อมเฉพาะข้อที่ผิดได้เลย!')}
               </div>
               <div style="display:grid;gap:8px;margin-top:16px;">
                 ${!passed && ex.wrongQs.length ? `<button class="btn-primary" id="exRepair">🔁 ซ่อมเฉพาะข้อที่ผิด (${ex.wrongQs.length} ข้อ)</button>` : ''}
@@ -8368,7 +8609,7 @@
         const rep = document.getElementById('exRepair');
         if (rep) rep.onclick = () => {
           ui.showPromptTh = false; ui.showOptThQ2 = false;
-          ui.exam = { qs: ex.wrongQs, idx: 0, score: 0, wrongQs: [], finished: false, pendingOpt: null, locked: false, wbPicked: [], typed: '', fb: null };
+          ui.exam = { qs: ex.wrongQs, isBeginner: ex.isBeginner, idx: 0, score: 0, wrongQs: [], finished: false, pendingOpt: null, locked: false, wbPicked: [], typed: '', fb: null };
           render();
         };
         const sum = document.getElementById('exSummary'); if (sum) sum.onclick = () => { ui.screen = 'summary'; render(); };
@@ -8386,9 +8627,9 @@
         bodyHtml = `
           ${q.promptTxt ? `<div class="focus-card" style="padding:14px 16px;text-align:left;">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
-              <div style="font-size:11px;font-weight:800;color:var(--muted);">คู่สนทนาถาม/พูดว่า:</div>
+              <div style="font-size:11px;font-weight:800;color:var(--muted);">${q.subKind === 'listen' ? '🎧 กดฟังเสียงแล้วเลือกคำแปลไทย:' : 'คู่สนทนาถาม/พูดว่า:'}</div>
               <div style="display:flex;gap:5px;">
-                <button class="icon-pill" id="qToggleTh" style="padding:3px 7px;font-size:11px;">${ui.showPromptTh ? '🙈 ซ่อนแปล' : '👁️ แปลไทย'}</button>
+                ${q.promptTh ? `<button class="icon-pill" id="qToggleTh" style="padding:3px 7px;font-size:11px;">${ui.showPromptTh ? '🙈 ซ่อนแปล' : '👁️ แปลไทย'}</button>` : ''}
                 <button class="icon-pill" id="qListen" style="padding:3px 7px;font-size:11px;">🔊</button>
               </div>
             </div>
@@ -8427,15 +8668,22 @@
           <div class="kbd-hint">กด 1–4 เลือก (พร้อมเสียงอ่าน) • Enter ตรวจ/ถัดไป</div>`;
       } else if (q.kind === 'wb') {
         const avail = q.pool.map((tok, i) => ({ tok, i })).filter(x => !ex.wbPicked.includes(x.i));
+        const chipLbl = (tok) => {
+          const th = getThaiPhonetic(tok, q.lang);
+          return th ? `<span style="display:block;font-weight:800;line-height:1.15;">${esc(th)}</span><span style="display:block;font-size:10.5px;opacity:0.75;font-weight:600;">${esc(tok)}</span>` : esc(tok);
+        };
         bodyHtml = `
           <div class="focus-card" style="padding:18px 14px;">
-            <div class="scene-tag">${q.dir === 'ask' ? 'ฝ่ายเราถาม/เริ่มพูด' : 'ฝ่ายเราตอบกลับ'}</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
+              <div class="scene-tag" style="margin:0;">${q.dir === 'ask' ? 'ฝ่ายเราถาม/เริ่มพูด' : 'ฝ่ายเราตอบกลับ'}</div>
+              <button type="button" class="icon-pill" id="wbListen" style="padding:4px 9px;font-size:11.5px;">🔊 ฟังเสียงช่วย</button>
+            </div>
             <div style="font-size:13.5px;color:var(--muted);font-weight:700;">${esc(q.task)}</div>
             <div style="font-size:20px;font-weight:900;margin-top:4px;">${esc(q.highlight)}</div>
             <div class="wb-answer">
-              ${ex.wbPicked.length ? ex.wbPicked.map(pi => `<button class="wb-chip" data-wrm="${pi}">${esc(q.pool[pi])}</button>`).join('') : `<span style="font-size:12px;color:var(--muted);">แตะบล็อกคำด้านล่างเพื่อเรียงประโยค</span>`}
+              ${ex.wbPicked.length ? ex.wbPicked.map(pi => `<button class="wb-chip" data-wrm="${pi}">${chipLbl(q.pool[pi])}</button>`).join('') : `<span style="font-size:12px;color:var(--muted);">แตะบล็อกคำด้านล่างเพื่อเรียงประโยค (กด 🔊 ฟังเสียงช่วยได้)</span>`}
             </div>
-            <div class="wb-pool">${avail.map(x => `<button class="wb-chip" data-wadd="${x.i}">${esc(x.tok)}</button>`).join('')}</div>
+            <div class="wb-pool">${avail.map(x => `<button class="wb-chip" data-wadd="${x.i}">${chipLbl(x.tok)}</button>`).join('')}</div>
           </div>
           ${(!ex.fb || ex.fb.status === 'order') ? `<button class="btn-primary" id="wbCheck" ${!ex.wbPicked.length ? 'disabled' : ''}>ตรวจคำตอบ ✓</button>` : ''}`;
       } else {
@@ -8457,7 +8705,7 @@
             <div style="margin-top:9px;">
               <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">🧩 ไม่มั่นใจสะกด? แตะเรียงคำได้เลย:</div>
               <div style="display:flex;flex-wrap:wrap;gap:6px;">
-                ${q.wbPool.map(t => `<button class="wb-chip" style="padding:5px 10px;font-size:12.5px;" data-radd="${encodeURIComponent(t)}">${esc(t)}</button>`).join('')}
+                ${q.wbPool.map(t => { const th = getThaiPhonetic(t, q.lang); return `<button class="wb-chip" style="padding:5px 10px;font-size:12.5px;" data-radd="${encodeURIComponent(t)}">${th ? `<b>${esc(th)}</b> <span style="font-size:10.5px;opacity:0.75;">(${esc(t)})</span>` : esc(t)}</button>`; }).join('')}
               </div>
             </div>
           </div>
@@ -8496,6 +8744,7 @@
         render();
       };
       const ql = document.getElementById('qListen'); if (ql) ql.onclick = () => speak(q.promptTxt, q.lang);
+      const wbl = document.getElementById('wbListen'); if (wbl) wbl.onclick = () => speak(q.displayAns, q.lang);
       const qt = document.getElementById('qToggleTh'); if (qt) qt.onclick = () => { ui.showPromptTh = !ui.showPromptTh; render(); };
       const ot = document.getElementById('optThToggle'); if (ot) ot.onclick = () => { ui.showOptThQ2 = !ui.showOptThQ2; render(); };
       const fbl = document.getElementById('fbListen'); if (fbl) fbl.onclick = () => speak(q.displayAns, q.lang);
@@ -8504,7 +8753,7 @@
         if (ex.locked) return;
         const oi = Number(b.dataset.opt);
         ex.pendingOpt = oi;
-        if (store.readOpt && !store.quiet) speak(q.opts[oi].label, q.lang, null, true);
+        if (store.readOpt && !store.quiet && q.subKind !== 'listen') speak(q.opts[oi].label, q.lang, null, true);
         render();
       });
       const mc = document.getElementById('mcqConfirm');
@@ -11304,6 +11553,30 @@
     let _enPauseTimer = null;
     function clearEnPauseTimer() {
       if (_enPauseTimer) { clearTimeout(_enPauseTimer); _enPauseTimer = null; }
+    }
+
+    function speakAiCallBilingual(thText, enText, charKey, mood) {
+      if (charKey) aiCallState.charKey = charKey;
+      const th = String(thText || '').trim();
+      const en = String(enText || '').trim();
+      if (!th && !en) return;
+      playAiVoiceOnly('', '', '', mood || aiCallState.mood || 'smirk', 1.0, 'elevenlabs', th || en, en);
+    }
+
+    let _didPrewarmAiGreeting = false;
+    function prewarmAiGreetingOnce() {
+      if (_didPrewarmAiGreeting || !navigator.onLine) return;
+      _didPrewarmAiGreeting = true;
+      setTimeout(() => {
+        try {
+          if (ui.screen === 'ai_call' || document.hidden) return;
+          const m = SURVIVAL_MISSIONS[aiCallState.missionId || 'free'] || SURVIVAL_MISSIONS.free;
+          const ck = aiCallState.charKey || 'orb';
+          if (m && m.openerTh) {
+            prefetchAiVoiceBlob(m.openerTh, 'th', 1.0, ck, { mood: 'smirk', rage: aiCallState.rage || 0 });
+          }
+        } catch (e) {}
+      }, 1200);
     }
 
     function playAiVoiceOnly(audioBase64, audioMime, audioError, mood, rate, audioEngine, fallbackSpeakText, englishSpeakText = '') {
@@ -16405,7 +16678,7 @@ Reply ONLY with valid JSON:
           who: 'bot',
           prefix: isSolo ? '🔥 ตอบเองแบบไม่มีตัวช่วย:' : '',
           text: it.q,
-          sub: isSolo ? '' : `${it.read} · ${it.th}`
+          sub: isSolo ? '' : `${(lang==='zh'||lang==='ja') ? (getThaiPhonetic(it.read, lang) + ' (' + it.read + ')') : it.read} · ${it.th}`
         });
         renderSprintMsgs();
         speakSprintLine(it.q, sp.lang);
@@ -16553,7 +16826,7 @@ Reply ONLY with valid JSON:
               isHint: true,
               prefix: `💡 ${j.feedbackTh || 'เกือบเป๊ะแล้ว! ลองพูดว่า:'}`,
               text: sayPrompt,
-              sub: sp.phase === 1 ? `${it.sayRead} · ${it.sayTh}` : 'ฟังแล้วพูดตามอีกครั้งครับ'
+              sub: sp.phase === 1 ? `${(lang==='zh'||lang==='ja') ? (getThaiPhonetic(it.sayRead, lang) + ' (' + it.sayRead + ')') : it.sayRead} · ${it.sayTh}` : 'ฟังแล้วพูดตามอีกครั้งครับ'
             });
             renderSprintMsgs();
             speakSprintLine(sayPrompt, sp.lang, () => { sp.busy = false; });
@@ -16607,7 +16880,7 @@ Reply ONLY with valid JSON:
           isHint: true,
           prefix: '💡 ลองพูดตามนี้ครับ:',
           text: it.say,
-          sub: `${it.sayRead} · ${it.sayTh}`
+          sub: `${(lang==='zh'||lang==='ja') ? (getThaiPhonetic(it.sayRead, lang) + ' (' + it.sayRead + ')') : it.sayRead} · ${it.sayTh}`
         });
         renderSprintMsgs();
         speakSprintLine(it.say, sp.lang);

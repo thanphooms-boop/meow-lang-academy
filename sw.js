@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meow-lang-v16-7-sprint-16-scenes-xp-mistake-deck';
+const CACHE_NAME = 'meow-lang-v16-9-instant-voice-zero-freeze-anti-repeat';
 const CORE_ASSETS = [
   './',
   './index.html',

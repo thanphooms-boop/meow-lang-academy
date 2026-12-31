@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meow-lang-v17-0-3d-orb-flagship-3lang-memory';
+const CACHE_NAME = 'meow-lang-v17-2-mobile-zero-horizontal-overflow';
 const CORE_ASSETS = [
   './',
   './index.html',

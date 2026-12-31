@@ -5645,6 +5645,54 @@
       box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9);
     }
 
+  
+    /* === V17.2 BULLETPROOF MOBILE ZERO HORIZONTAL OVERFLOW FIX === */
+    html, body {
+      max-width: 100% !important;
+      overflow-x: clip !important;
+    }
+    #app, .shell, .learn-layout, .learn-layout > *, .side-panel,
+    .v165-home-top, .lang-bar, .v17-flagship-stage, .hero-next, .stage-banner {
+      min-width: 0 !important;
+      max-width: 100% !important;
+      box-sizing: border-box !important;
+    }
+    .learn-layout {
+      grid-template-columns: minmax(0, 1fr) !important;
+    }
+    @media (min-width: 960px) {
+      .learn-layout {
+        grid-template-columns: minmax(0, 1fr) 310px !important;
+      }
+    }
+    .v165-tools-strip {
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      box-sizing: border-box !important;
+    }
+    .v17-flagship-actions {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) !important;
+      gap: 8px !important;
+    }
+    .v17-cta-primary, .v17-cta-secondary {
+      min-width: 0 !important;
+      padding: 11px 10px !important;
+      font-size: 13px !important;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    @media (max-width: 400px) {
+      .v17-flagship-stage { padding: 15px 13px 14px !important; }
+      .v17-orb3d-wrap { width: 66px !important; height: 66px !important; }
+      .v17-orb3d-ring { width: 74px !important; height: 74px !important; }
+      .v17-orb3d-sphere { width: 54px !important; height: 54px !important; }
+      .v17-flagship-title { font-size: 16.5px !important; }
+      .v17-flagship-sub { font-size: 11.8px !important; }
+      .v17-cta-primary, .v17-cta-secondary { font-size: 12.5px !important; padding: 10px 8px !important; }
+    }
+
   </style>
 </head>
 <body>
@@ -7202,7 +7250,7 @@
       const clearWd = () => { if (_wdTimer) { clearTimeout(_wdTimer); _wdTimer = null; } };
       const origDone = done;
       const safeDone = () => { clearWd(); origDone(); };
-      a.onended = () => { stopRealLipSync(); safeDone(); };
+      a.onended = () => { setTimeout(() => { if (window._aiPlayGen === myPlayGen) { stopRealLipSync(); safeDone(); } }, 140); };
       a.onerror = () => { clearWd();
         const msg = 'เบราว์เซอร์ไม่สามารถถอดรหัสไฟล์เสียง AI ได้ กรุณาลองกดปุ่มฟังอีกครั้ง';
         showAiVoiceErrorBanner(msg);
@@ -7264,12 +7312,13 @@
       }
       const isFallbackMale = !!(voiceMeta && voiceMeta.audioEngine === 'free-mp3' && (voiceMeta.charKey === 'm1' || voiceMeta.charKey === 'm2' || voiceMeta.charKey === 'orb'));
       const baseRate = Math.max(0.65, Math.min(1.45, Number(rate || 1.0)));
+      const isNaturalStudio = !!(voiceMeta && (voiceMeta.audioEngine === 'elevenlabs' || voiceMeta.audioEngine === 'gemini-tts'));
       if (isFallbackMale) {
         try { a.preservesPitch = false; a.mozPreservesPitch = false; a.webkitPreservesPitch = false; } catch (e) {}
         a.playbackRate = Math.max(0.72, Math.min(1.15, baseRate * 0.88));
       } else {
         try { a.preservesPitch = true; a.mozPreservesPitch = true; a.webkitPreservesPitch = true; } catch (e) {}
-        a.playbackRate = baseRate;
+        a.playbackRate = (isNaturalStudio && baseRate > 0.95 && baseRate <= 1.08) ? 1.0 : baseRate;
       }
       a.onplay = () => { if (onStartCb) onStartCb(); };
       a.onplaying = () => { startRealLipSync(a); };
@@ -7354,7 +7403,7 @@
         const ck = charKey || 'f1';
         const activeMood = String((emoMeta && emoMeta.mood) || (typeof aiCallState !== 'undefined' ? aiCallState.mood : 'warm') || 'warm').toLowerCase();
         const activeRage = Number((emoMeta && emoMeta.rage != null) ? emoMeta.rage : (typeof aiCallState !== 'undefined' ? aiCallState.rage : 0));
-        const cacheKey = `v127|${normLang}|${ck}|${activeMood}|${Math.floor(activeRage/25)}|${normRate.toFixed(2)}|${clean}`;
+        const cacheKey = `v171|${normLang}|${ck}|${activeMood}|${Math.floor(activeRage/25)}|${normRate.toFixed(2)}|${clean}`;
         if (_aiTtsCache.has(cacheKey)) return;
         const idbHit = await idbGetTts(cacheKey);
         if (idbHit) { _aiTtsCache.set(cacheKey, idbHit); return; }
@@ -7396,7 +7445,7 @@
       const ck = charKey || 'f1';
       const activeMood = String((emoMeta && emoMeta.mood) || (typeof aiCallState !== 'undefined' ? aiCallState.mood : 'warm') || 'warm').toLowerCase();
       const activeRage = Number((emoMeta && emoMeta.rage != null) ? emoMeta.rage : (typeof aiCallState !== 'undefined' ? aiCallState.rage : 0));
-      const cacheKey = `v127|${normLang}|${ck}|${activeMood}|${Math.floor(activeRage/25)}|${normRate.toFixed(2)}|${clean}`;
+      const cacheKey = `v171|${normLang}|${ck}|${activeMood}|${Math.floor(activeRage/25)}|${normRate.toFixed(2)}|${clean}`;
 
       if (_aiTtsCache.has(cacheKey)) {
         const cached = _aiTtsCache.get(cacheKey);
@@ -13869,7 +13918,7 @@ Reply ONLY with valid JSON:
         const shownEn = String(lastAi.englishExample || lastAi.en || '').trim();
         const teachTitle = lastAi.isMistake ? '✏️ แก้ให้เป๊ะขึ้น' : '🎯 ลองพูดตาม';
         const hasDetails = !!(lastAi.en_phonetic_th || lastAi.en_th || lastAi.grammar_th);
-        const detailOpenCls = aiCallState.detailOpen ? ' open' : '';
+        const isDetOpen = aiCallState.detailOpen !== false; const detailOpenCls = isDetOpen ? ' open' : '';
         subContent = `${diffBar}
           <div class="v166-msg-enter">
           <div class="aicall-th-header">
@@ -13886,7 +13935,7 @@ Reply ONLY with valid JSON:
             </div>
             <div class="aicall-teach-actions" style="margin-bottom:0;">
               <button type="button" class="slow-75-btn" id="btnSubSlow">🐢 ฟังช้า</button>
-              ${hasDetails ? `<button type="button" class="aicall-detail-toggle" id="btnToggleAiDetail">${aiCallState.detailOpen ? 'ซ่อนคำอ่าน·คำแปล ▴' : 'คำอ่าน·คำแปล ▾'}</button>` : ''}
+              ${hasDetails ? `<button type="button" class="aicall-detail-toggle" id="btnToggleAiDetail">${isDetOpen ? 'ซ่อนคำอ่าน·คำแปล ▴' : 'คำอ่าน·คำแปล ▾'}</button>` : ''}
             </div>
             ${hasDetails ? `<div class="aicall-detail-drawer${detailOpenCls}" id="aiCallDetailDrawer">
               ${lastAi.en_phonetic_th ? `<div class="aicall-meta-line phon">🗣️ <b>คำอ่าน:</b> ${esc(lastAi.en_phonetic_th)}</div>` : ''}
@@ -13944,7 +13993,7 @@ Reply ONLY with valid JSON:
         const btnToggleDet = document.getElementById('btnToggleAiDetail');
         if (btnToggleDet) {
           btnToggleDet.onclick = () => {
-            aiCallState.detailOpen = !aiCallState.detailOpen;
+            aiCallState.detailOpen = (aiCallState.detailOpen === false) ? true : false;
             const dr = document.getElementById('aiCallDetailDrawer');
             if (dr) dr.classList.toggle('open', aiCallState.detailOpen);
             btnToggleDet.textContent = aiCallState.detailOpen ? 'ซ่อนคำอ่าน·คำแปล ▴' : 'คำอ่าน·คำแปล ▾';
@@ -14251,7 +14300,7 @@ Reply ONLY with valid JSON:
           cleanupRealMicStream(true);
           aiCallState.status = 'idle';
         }
-        aiCallState.detailOpen = false;
+        aiCallState.detailOpen = true;
         requestAnimationFrame(() => handleAiCallSend(txt));
       };
       const _typeFormEl = document.getElementById('aiCallTypeForm');
